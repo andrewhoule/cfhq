@@ -1,4 +1,4 @@
-:where([data-admin-view="/admin/contacts/"], [data-admin-maintenance-agreements]) {
+:where([data-admin-view="/contacts/"], [data-admin-maintenance-agreements]) {
   .audience-search {
     @apply box-border h-11 w-48 max-w-full py-2 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
   }
@@ -32,7 +32,7 @@
   }
 }
 
-:where([data-admin-view="/admin/contacts/"]) {
+:where([data-admin-view="/contacts/"]) {
   .audience-header__count {
     @apply text-[#4a4a4a] text-lg font-normal leading-[1.4];
   }

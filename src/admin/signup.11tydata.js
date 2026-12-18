@@ -1,5 +1,5 @@
 export default {
   eleventyComputed: {
-    permalink: ({ env }) => env.neonSignup ? "/admin/signup/index.html" : false,
+    permalink: ({ env }) => env.neonSignup ? "/signup/index.html" : false,
   },
 };

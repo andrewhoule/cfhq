@@ -1,4 +1,4 @@
-:where([data-admin-view="/admin/"]) {
+:where([data-admin-view="/"]) {
   .audience-form {
     @apply grid gap-4 mb-[0];
   }

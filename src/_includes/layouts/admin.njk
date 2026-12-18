@@ -7,7 +7,7 @@
 {% block body_attributes %} class="font-admin-body text-base"{% endblock %}
 
 {% block header %}
-  {% if (page.url == "/admin/" or page.url == "/admin/signup/") %}
+  {% if (page.url == "/" or page.url == "/signup/") %}
   <div class="flex min-h-dvh flex-col bg-admin-khaki text-admin-navy [&>main]:flex [&>main]:flex-1 [&>main]:flex-col">
   {% else %}
   <div class="[&>main]:min-h-dvh [&>main]:bg-admin-khaki [&>main]:text-admin-navy">
@@ -16,66 +16,66 @@
 
 {% block body %}
   {% set adminUrl = page.url or "" %}
-  {% set contactsActive = adminUrl.indexOf("/admin/contacts/") == 0 %}
-  {% set emailsActive = adminUrl.indexOf("/admin/emails/") == 0 %}
-  {% set agreementsActive = adminUrl.indexOf("/admin/maintenance-agreements/") == 0 %}
+  {% set contactsActive = adminUrl.indexOf("/contacts/") == 0 %}
+  {% set emailsActive = adminUrl.indexOf("/emails/") == 0 %}
+  {% set agreementsActive = adminUrl.indexOf("/maintenance-agreements/") == 0 %}
   {% set navLink = "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-base font-semibold text-white no-underline hover:bg-white/10 aria-[current=page]:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" %}
   {% set subLink = "block rounded-md px-3 py-2.5 text-sm text-white no-underline hover:bg-white/10 aria-[current=page]:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" %}
   {% set toggle = "absolute top-0 right-0 grid h-12 w-10 cursor-pointer list-none place-items-center hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden" %}
   {% set chevron = "size-2 -rotate-45 border-0 border-r-2 border-b-2 border-solid group-open:rotate-45 motion-safe:transition-transform" %}
   {% set sessionControl = "box-border block w-full cursor-pointer border border-solid border-white/35 bg-transparent px-3 py-2.5 text-center text-sm font-semibold text-white no-underline hover:border-white/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&[hidden]]:hidden" %}
-  <div class="{% if (page.url == "/admin/" or page.url == "/admin/signup/") %}flex flex-1 flex-col{% else %}grid min-[900px]:grid-cols-[256px_minmax(0,1fr)]{% endif %}">
-    {% if page.url != "/admin/" and page.url != "/admin/signup/" %}
+  <div class="{% if (page.url == "/" or page.url == "/signup/") %}flex flex-1 flex-col{% else %}grid min-[900px]:grid-cols-[256px_minmax(0,1fr)]{% endif %}">
+    {% if page.url != "/" and page.url != "/signup/" %}
     <aside class="box-border flex flex-col gap-6 bg-admin-blue px-4 py-6 text-white min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:self-start min-[900px]:overflow-y-auto min-[900px]:pt-8">
       <a href="/" class="mx-auto block w-full max-w-[202px] rounded-md px-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
         <img eleventy:ignore src="/assets/img/logo-stacked.svg" alt="Craft and Function" width="709" height="377" class="block h-auto w-full max-w-[170px]">
       </a>
       <nav class="space-y-1.5" aria-label="Admin navigation" data-admin-layout-nav hidden>
-        <a class="{{ navLink }}" href="/admin/dashboard/"{% if page.url == "/admin/dashboard/" %} aria-current="page"{% endif %}>
+        <a class="{{ navLink }}" href="/dashboard/"{% if page.url == "/dashboard/" %} aria-current="page"{% endif %}>
           <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           <span>Dashboard</span>
         </a>
         <div class="relative">
-          <a class="{{ navLink }} mr-10" href="/admin/contacts/"{% if contactsActive %} aria-current="page"{% endif %}>
+          <a class="{{ navLink }} mr-10" href="/contacts/"{% if contactsActive %} aria-current="page"{% endif %}>
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m4 8v-2a4 4 0 0 0-3-3.9"/></svg>
             <span>Contacts</span>
           </a>
           <details class="admin-sidebar-menu group"{% if audienceActive %} open{% endif %}>
             <summary class="{{ toggle }}" aria-label="Contacts Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
             <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-              <li><a class="{{ subLink }}" href="/admin/contacts/?action=add">Add Contact</a></li>
+              <li><a class="{{ subLink }}" href="/contacts/?action=add">Add Contact</a></li>
             </ul>
           </details>
         </div>
         <div class="relative">
-          <a class="{{ navLink }} mr-10" href="/admin/emails/manage/"{% if page.url == "/admin/emails/manage/" %} aria-current="page"{% endif %}>
+          <a class="{{ navLink }} mr-10" href="/emails/manage/"{% if page.url == "/emails/manage/" %} aria-current="page"{% endif %}>
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
             <span>Emails</span>
           </a>
           <details class="admin-sidebar-menu group"{% if emailsActive %} open{% endif %}>
             <summary class="{{ toggle }}" aria-label="Emails Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
             <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-              <li><a class="{{ subLink }}" href="/admin/emails/manage/?action=create">Create Email</a></li>
-              <li><a class="{{ subLink }}" href="/admin/emails/"{% if page.url == "/admin/emails/" %} aria-current="page"{% endif %}>Send Latest Post</a></li>
-              <li><a class="{{ subLink }}" href="/admin/emails/settings/"{% if page.url == "/admin/emails/settings/" %} aria-current="page"{% endif %}>Settings</a></li>
+              <li><a class="{{ subLink }}" href="/emails/manage/?action=create">Create Email</a></li>
+              <li><a class="{{ subLink }}" href="/emails/"{% if page.url == "/emails/" %} aria-current="page"{% endif %}>Send Latest Post</a></li>
+              <li><a class="{{ subLink }}" href="/emails/settings/"{% if page.url == "/emails/settings/" %} aria-current="page"{% endif %}>Settings</a></li>
             </ul>
           </details>
         </div>
         <div class="relative">
-          <a class="{{ navLink }} mr-10" href="/admin/maintenance-agreements/"{% if page.url == "/admin/maintenance-agreements/" or page.url == "/admin/maintenance-agreements/detail/" %} aria-current="page"{% endif %}>
+          <a class="{{ navLink }} mr-10" href="/maintenance-agreements/"{% if page.url == "/maintenance-agreements/" or page.url == "/maintenance-agreements/detail/" %} aria-current="page"{% endif %}>
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 22q-1.25 0-2.125-.875T3 19v-3h3V2h15v17q0 1.25-.875 2.125T18 22zm12-2q.425 0 .713-.288T19 19V4H8v12h9v3q0 .425.288.713T18 20M9 9V7h9v2zm0 3v-2h9v2zm-3 8h9v-2H5v1q0 .425.288.713T6 20m0 0H5h10z"/></svg>
             <span>Agreements</span>
           </a>
           <details class="admin-sidebar-menu group"{% if agreementsActive %} open{% endif %}>
             <summary class="{{ toggle }}" aria-label="Agreements Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
             <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-              <li><a class="{{ subLink }}" href="/admin/maintenance-agreements/create/"{% if page.url == "/admin/maintenance-agreements/create/" %} aria-current="page"{% endif %}>Create Agreement</a></li>
+              <li><a class="{{ subLink }}" href="/maintenance-agreements/create/"{% if page.url == "/maintenance-agreements/create/" %} aria-current="page"{% endif %}>Create Agreement</a></li>
             </ul>
           </details>
         </div>
       </nav>
       <div class="mt-auto">
-        <a class="{{ sessionControl }}" href="/admin/#admin-email" data-button data-admin-layout-login>Log In</a>
+        <a class="{{ sessionControl }}" href="/#admin-email" data-button data-admin-layout-login>Log In</a>
         <button class="{{ sessionControl }}" type="button" data-admin-layout-logout hidden>
           <span class="inline-flex items-center gap-2 align-middle">
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" transform="translate(24 0) scale(-1 1)"/></svg>
@@ -85,7 +85,7 @@
       </div>
     </aside>
     {% endif %}
-    <div class="min-w-0 [&>section]:px-10 [&>section]:pt-12 [&>section]:pb-20 md:[&>section]:px-12{% if page.url == '/admin/' or page.url == '/admin/signup/' %} flex flex-1 flex-col{% endif %}" data-admin-view="{{ page.url }}">
+    <div class="min-w-0 [&>section]:px-10 [&>section]:pt-12 [&>section]:pb-20 md:[&>section]:px-12{% if page.url == '/' or page.url == '/signup/' %} flex flex-1 flex-col{% endif %}" data-admin-view="{{ page.url }}">
       {{ content | safe }}
     </div>
   </div>
@@ -96,7 +96,7 @@
 
 {% block scripts %}
   {{ super() }}
-  {% if page.url != "/admin/" and page.url != "/admin/signup/" %}
+  {% if page.url != "/" and page.url != "/signup/" %}
   <script type="module">
     import { getUser, logout } from '/admin/js/neon-signup.bundle.js';
 
@@ -115,7 +115,7 @@
 
     logoutButton.addEventListener('click', async () => {
       await logout();
-      window.location.href = '/admin/';
+      window.location.href = '/';
     });
   </script>
   {% endif %}

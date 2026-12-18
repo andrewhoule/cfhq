@@ -31,3 +31,14 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# Keep old bookmarks working. Existing static files under /admin/ take precedence.
+[[redirects]]
+  from = "/admin"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/:splat"
+  status = 301

@@ -71,8 +71,8 @@
     <script>
       const hasAdminAuthToken = ['invite_token=', 'recovery_token=']
         .some((token) => window.location.hash.includes(token));
-      if (hasAdminAuthToken && window.location.pathname !== '/admin/') {
-        window.location.replace(`/admin/${window.location.hash}`);
+      if (hasAdminAuthToken && window.location.pathname !== '/') {
+        window.location.replace(`/${window.location.hash}`);
       }
     </script>
     <script src="/scripts.js" defer></script>

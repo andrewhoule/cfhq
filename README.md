@@ -1,6 +1,6 @@
 # Craft and Function HQ
 
-Standalone clone of the Craft and Function admin. The root opens `/admin/`; existing admin routes and the public maintenance agreement signing route are preserved. The Netlify `/feed.xml` proxy reads the public site's current RSS feed.
+Standalone clone of the Craft and Function admin. Login is at `/` and the dashboard is at `/dashboard/`. Netlify redirects old `/admin/` page links. The public maintenance agreement signing route is unchanged. The Netlify `/feed.xml` proxy reads the public site's current RSS feed.
 
 The copied local `.env` uses the existing Neon development branch and local SMTP transport. The clone and original therefore share development data. Trust `http://localhost:8890` in Neon Auth before signing in. This project has no copied Netlify site link. Link it to its own Netlify project when deploying. Configure the HQ origin and production environment for that project, and coordinate the email and reminder schedules with the original site before enabling production deployment.
 
@@ -42,7 +42,7 @@ Set a local `NEON_AUTH_COOKIE_SECRET` of at least 32 characters and put your Neo
 development user ID in `NEON_ADMIN_USER_IDS`. The development account signup is
 available from the admin login. Trust `http://localhost:8890` in development Neon Auth.
 
-Run `npm start` to open [the local admin](http://localhost:8890/admin/).
+Run `npm start` to open [the local admin](http://localhost:8890/).
 Netlify Dev runs Eleventy on port 8090 and serves the admin and its Netlify
 Functions on port 8890.
 

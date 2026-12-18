@@ -1,4 +1,5 @@
 ---
+permalink: /emails/
 title: Admin Send Latest Post
 layout: layouts/admin.njk
 meta_description: Admin emails.
@@ -8,7 +9,7 @@ meta_description: Admin emails.
 
 <section data-admin-emails>
   <nav class="mb-3" aria-label="Breadcrumb">
-    <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/admin/emails/manage/">← Back to Emails</a>
+    <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/emails/manage/">← Back to Emails</a>
   </nav>
   <div class="admin-page-header">
     <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Send Latest Post</h1>
@@ -158,7 +159,7 @@ meta_description: Admin emails.
     const loadSession = async () => {
       const user = await getUser();
       if (!user?.roles?.includes('admin')) {
-        window.location.href = '/admin/';
+        window.location.href = '/';
         return null;
       }
 
@@ -290,7 +291,7 @@ meta_description: Admin emails.
 
     run().then(updateRecipientCount).catch(() => {
       errorEl.textContent = 'Session expired. Please sign in again.';
-      window.location.href = '/admin/';
+      window.location.href = '/';
     });
   });
 </script>

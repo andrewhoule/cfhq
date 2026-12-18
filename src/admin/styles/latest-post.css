@@ -1,4 +1,4 @@
-:where([data-admin-view="/admin/emails/"]) {
+:where([data-admin-view="/emails/"]) {
   .admin-email-fieldset {
     @apply min-w-0 m-0 rounded-lg border border-solid border-admin-blue/45 p-3;
   }

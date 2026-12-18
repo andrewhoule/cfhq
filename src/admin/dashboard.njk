@@ -1,13 +1,14 @@
 ---
+permalink: /dashboard/
 title: Admin Dashboard
 layout: layouts/admin.njk
 meta_description: Admin dashboard.
 ---
 
 {% set cards = [
-  { title: "Contacts", href: "/admin/contacts/", description: "View and manage contacts and tags." },
-  { title: "Emails", href: "/admin/emails/manage/", description: "Create, edit, and send emails to your audience." },
-  { title: "Maintenance Agreements", href: "/admin/maintenance-agreements/", description: "Create agreements and track signatures." }
+  { title: "Contacts", href: "/contacts/", description: "View and manage contacts and tags." },
+  { title: "Emails", href: "/emails/manage/", description: "Create, edit, and send emails to your audience." },
+  { title: "Maintenance Agreements", href: "/maintenance-agreements/", description: "Create agreements and track signatures." }
 ] %}
 
 <section data-admin-dashboard>
@@ -48,7 +49,7 @@ meta_description: Admin dashboard.
     const loadSession = async () => {
       const user = await getUser();
       if (!user?.roles?.includes('admin')) {
-        window.location.href = '/admin/';
+        window.location.href = '/';
         return;
       }
 
@@ -56,7 +57,7 @@ meta_description: Admin dashboard.
 
     loadSession().catch(() => {
       setMessage('Session expired. Please sign in again.');
-      window.location.href = '/admin/';
+      window.location.href = '/';
     });
   });
 </script>

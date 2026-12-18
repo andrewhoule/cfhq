@@ -101,7 +101,7 @@
   }
 }
 
-@source "../../admin.njk";
+@source "../../index.njk";
 @source "..";
 @source "../../_includes/layouts/admin.njk";
 @source "../../_includes/components/_tag-picker.njk";

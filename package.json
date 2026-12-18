@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "concurrently \"npx netlify dev --port 8890 --no-open --internal-disable-edge-functions\" \"wait-on http://localhost:8890/admin/ && npx open-cli http://localhost:8890/admin/?dev-logout=1\"",
+    "start": "concurrently \"npx netlify dev --port 8890 --no-open --internal-disable-edge-functions\" \"wait-on http://localhost:8890/ && npx open-cli http://localhost:8890/?dev-logout=1\"",
     "mailhog": "node scripts/start-mailhog.mjs",
     "build": "ELEVENTY_ENV=production npx @11ty/eleventy"
   },

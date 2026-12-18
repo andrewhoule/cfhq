@@ -1,4 +1,5 @@
 ---
+permalink: /maintenance-agreements/detail/
 title: Maintenance Agreement
 layout: layouts/admin.njk
 meta_description: View a maintenance agreement.
@@ -151,7 +152,7 @@ meta_description: View a maintenance agreement.
   <section data-agreement-detail>
     {% include "components/_admin-flash.njk" %}
     <nav class="mb-3" aria-label="Breadcrumb">
-      <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/admin/maintenance-agreements/">← Back to Agreements</a>
+      <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/">← Back to Agreements</a>
     </nav>
     <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]" data-agreement-title>Maintenance Agreement</h1>
@@ -395,7 +396,7 @@ meta_description: View a maintenance agreement.
   try {
     const user = await getUser();
     if (!user?.roles?.includes('admin')) {
-      window.location.href = '/admin/';
+      window.location.href = '/';
     } else {
       const id = new URLSearchParams(window.location.search).get('id');
       if (!id) throw new Error('Maintenance agreement not found.');

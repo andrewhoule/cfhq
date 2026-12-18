@@ -1,4 +1,5 @@
 ---
+permalink: /maintenance-agreements/
 title: Maintenance Agreements
 layout: layouts/admin.njk
 meta_description: Manage maintenance agreements.
@@ -38,7 +39,7 @@ meta_description: Manage maintenance agreements.
         Sync
       </button>
       {% endif %}
-      <a class="admin-list-add rounded-(--button-radius) no-underline" href="/admin/maintenance-agreements/create/">
+      <a class="admin-list-add rounded-(--button-radius) no-underline" href="/maintenance-agreements/create/">
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 22q-1.25 0-2.125-.875T3 19v-3h3V2h15v17q0 1.25-.875 2.125T18 22zm12-2q.425 0 .713-.288T19 19V4H8v12h9v3q0 .425.288.713T18 20M9 9V7h9v2zm0 3v-2h9v2zm-3 8h9v-2H5v1q0 .425.288.713T6 20m0 0H5h10z"/></svg>
         Create An Agreement
       </a>
@@ -109,8 +110,8 @@ meta_description: Manage maintenance agreements.
   let sortDirection = -1;
 
   const agreementUrl = (agreement) => agreement.deliveryStatus === 'draft'
-    ? `/admin/maintenance-agreements/create/?id=${encodeURIComponent(agreement.id)}`
-    : `/admin/maintenance-agreements/detail/?id=${encodeURIComponent(agreement.id)}`;
+    ? `/maintenance-agreements/create/?id=${encodeURIComponent(agreement.id)}`
+    : `/maintenance-agreements/detail/?id=${encodeURIComponent(agreement.id)}`;
 
   const updateColumns = () => {
     const visible = columnToggles.filter((toggle) => toggle.checked);
@@ -143,7 +144,7 @@ meta_description: Manage maintenance agreements.
       const clientCell = row.insertCell();
       const client = document.createElement('a');
       client.className = 'wrap-anywhere font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
-      client.href = `/admin/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}`;
+      client.href = `/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}`;
       client.textContent = agreement.clientName;
       clientCell.append(client);
 
@@ -298,7 +299,7 @@ meta_description: Manage maintenance agreements.
   try {
     const user = await getUser();
     if (!user?.roles?.includes('admin')) {
-      window.location.href = '/admin/';
+      window.location.href = '/';
     } else {
       isAdmin = true;
       await loadAgreements();

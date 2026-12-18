@@ -11,7 +11,7 @@ export async function requestEmailAdmin(body, { settingsOnly = false, statsId, s
     body: JSON.stringify(body),
   } : { signal });
   if (response.status === 401 || response.status === 403) {
-    if (response.status === 401 && !body) window.location.replace('/admin/');
+    if (response.status === 401 && !body) window.location.replace('/');
     if (response.status === 401) throw new Error('Your admin session could not be verified.');
   }
   const responseText = await response.text();

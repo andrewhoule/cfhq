@@ -1,11 +1,12 @@
 ---
+permalink: /maintenance-agreements/create/
 title: Create Maintenance Agreement
 layout: layouts/admin.njk
 meta_description: Create a maintenance agreement.
 ---
 
 <section data-create-maintenance-agreement>
-    <a class="mb-3 inline-flex items-center gap-1.5 text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/admin/maintenance-agreements/">
+    <a class="mb-3 inline-flex items-center gap-1.5 text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/">
       <span aria-hidden="true">←</span> Back to Agreements
     </a>
     <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
@@ -225,7 +226,7 @@ meta_description: Create a maintenance agreement.
     const run = async () => {
       const user = await getUser();
       if (!user?.roles?.includes('admin')) {
-        window.location.href = '/admin/';
+        window.location.href = '/';
         return;
       }
 

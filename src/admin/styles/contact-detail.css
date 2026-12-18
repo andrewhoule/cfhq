@@ -1,4 +1,4 @@
-:where([data-admin-view="/admin/contacts/detail/"]) {
+:where([data-admin-view="/contacts/detail/"]) {
   .audience-detail-back {
     @apply inline-block mb-3;
   }

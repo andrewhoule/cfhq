@@ -1,4 +1,4 @@
-:where([data-admin-view="/admin/emails/manage/"]) {
+:where([data-admin-view="/emails/manage/"]) {
   .campaign-admin h1,
   .campaign-admin h2,
   .campaign-admin p {
