@@ -6,7 +6,8 @@
   "scripts": {
     "start": "concurrently \"npx netlify dev --port 8890 --no-open --internal-disable-edge-functions\" \"wait-on http://localhost:8890/ && npx open-cli http://localhost:8890/?dev-logout=1\"",
     "mailhog": "node scripts/start-mailhog.mjs",
-    "build": "ELEVENTY_ENV=production npx @11ty/eleventy"
+    "build": "ELEVENTY_ENV=production npx @11ty/eleventy",
+    "setup-2fa": "node --env-file-if-exists=.env scripts/setup-2fa.mjs"
   },
   "keywords": [],
   "license": "ISC",
@@ -47,6 +48,8 @@
     "@tiptap/starter-kit": "^3.35.2",
     "aos": "^2.3.4",
     "nodemailer": "^6.9.15",
+    "otpauth": "^9.6.0",
+    "qrcode": "^1.5.4",
     "rss-parser": "^3.13.0"
   }
 }

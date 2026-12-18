@@ -8,6 +8,7 @@ meta_description: Admin login.
   <div class="w-full max-w-sm">
     <img eleventy:ignore src="/admin/img/admin-logo.svg" alt="Craft and Function" width="709" height="377" class="mb-8 block h-auto w-full max-w-[170px]">
     <h1 class="sr-only">Log in</h1>
+    {% include "./admin/factor.inc" %}
     <div data-audience-locked>
       <form class="audience-form" method="post" data-audience-form>
         <div class="mb-4 flex items-start gap-2.5 rounded-lg border border-admin-blue/20 bg-admin-blue/5 px-4 py-3 text-sm text-admin-blue has-[p:empty]:hidden" role="status">
@@ -62,7 +63,7 @@ meta_description: Admin login.
         <div class="mt-3 grid justify-items-start gap-5">
           <button class="audience-form__submit inline-flex items-center gap-2" type="submit" disabled>
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h10m-4-4 4 4-4 4"/></svg>
-            <span data-login-submit-label>Log in</span>
+            <span data-login-submit-label>Log In</span>
           </button>
           <div class="grid justify-items-start gap-1">
             <button type="button" class="audience-form__forgot-password underline" data-forgot-password>Forgot your password?</button>
@@ -76,116 +77,4 @@ meta_description: Admin login.
   </div>
 </section>
 
-
-<script type="module">
-  import { getUser, login, logout, requestPasswordReset, resetPassword } from '/admin/js/neon-signup.bundle.js';
-
-  const gate = document.querySelector('[data-admin-login]');
-  const form = gate.querySelector('[data-audience-form]');
-  const emailInput = gate.querySelector('[data-audience-email]');
-  const passwordInput = gate.querySelector('[data-audience-password]');
-  const passwordToggle = gate.querySelector('[data-password-toggle]');
-  const passwordField = gate.querySelector('[data-admin-password-field]');
-  const passwordLabel = gate.querySelector('[data-admin-password-label]');
-  const codeField = gate.querySelector('[data-reset-code-field]');
-  const codeInput = form.elements.otp;
-  const error = gate.querySelector('[data-audience-error]');
-  const message = gate.querySelector('[data-audience-message]');
-  const switchMode = gate.querySelector('[data-forgot-password]');
-  const submitLabel = form.querySelector('[data-login-submit-label]');
-  const submitButton = submitLabel.closest('button');
-  let mode = 'login';
-
-  function setMode(nextMode) {
-    mode = nextMode;
-    const requestCode = mode === 'request';
-    const reset = mode === 'reset';
-    codeField.hidden = !reset;
-    codeInput.disabled = !reset;
-    codeInput.required = reset;
-    passwordField.hidden = requestCode;
-    passwordInput.disabled = requestCode;
-    passwordInput.required = !requestCode;
-    passwordInput.value = '';
-    passwordInput.type = 'password';
-    passwordToggle.setAttribute('aria-pressed', 'false');
-    passwordToggle.setAttribute('aria-label', 'Show password');
-    passwordInput.autocomplete = reset ? 'new-password' : 'current-password';
-    passwordInput.minLength = reset ? 8 : 0;
-    passwordLabel.textContent = reset ? 'New password' : 'Password';
-    submitLabel.textContent = reset ? 'Set password' : requestCode ? 'Email a code' : 'Log in';
-    switchMode.textContent = mode === 'login' ? 'Forgot your password?' : 'Back to login';
-    error.textContent = '';
-    message.textContent = '';
-  }
-
-  passwordToggle.addEventListener('click', () => {
-    const show = passwordInput.type === 'password';
-    passwordInput.type = show ? 'text' : 'password';
-    passwordToggle.setAttribute('aria-pressed', String(show));
-    passwordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    passwordInput.focus();
-  });
-
-  switchMode.addEventListener('click', () => {
-    setMode(mode === 'login' ? 'request' : 'login');
-    emailInput.focus();
-  });
-
-  async function openDashboard(user) {
-    if (!user?.roles?.includes('admin')) {
-      if (user) await logout();
-      throw new Error('This account does not have admin access.');
-    }
-    window.location.href = '/dashboard/';
-  }
-
-  submitButton.disabled = true;
-  try {
-    const url = new URL(window.location.href);
-    if (url.origin === 'http://localhost:8888' && url.searchParams.get('dev-logout') === '1') {
-      await logout();
-      url.searchParams.delete('dev-logout');
-      window.history.replaceState(window.history.state, '', url);
-    } else {
-      const user = await getUser();
-      if (user) await openDashboard(user);
-    }
-  } catch (cause) {
-    error.textContent = cause.message || 'Session check failed. Please try again.';
-  } finally {
-    submitButton.disabled = false;
-  }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (submitButton.disabled) return;
-    submitButton.disabled = true;
-    switchMode.disabled = true;
-    error.textContent = '';
-    message.textContent = '';
-
-    const email = emailInput.value.trim();
-    try {
-      if (mode === 'request') {
-        await requestPasswordReset(email);
-        setMode('reset');
-        message.textContent = 'If this email has an account, a reset code is on its way.';
-        codeInput.focus();
-      } else if (mode === 'reset') {
-        await resetPassword(email, codeInput.value.trim(), passwordInput.value);
-        codeInput.value = '';
-        setMode('login');
-        message.textContent = 'Password updated. Log in with your new password.';
-        passwordInput.focus();
-      } else {
-        await openDashboard(await login(email, passwordInput.value));
-      }
-    } catch (cause) {
-      error.textContent = cause.message || 'Authentication failed. Please try again.';
-    } finally {
-      submitButton.disabled = false;
-      switchMode.disabled = false;
-    }
-  });
-</script>
+<script type="module" src="/admin/js/neon-signup.bundle.js"></script>

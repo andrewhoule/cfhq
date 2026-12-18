@@ -23,6 +23,37 @@ The copied local `.env` uses the existing Neon development branch and local SMTP
 Neon stores the audience and authenticates admins. Audience edits, campaign
 recipient selection, and maintenance reminders use the same database.
 
+### Admin two-factor authentication
+
+Local sign-in with `npm start` requires a Neon password and an allowlisted
+admin ID. HQ skips 2FA only on loopback addresses when Netlify Dev is running
+with `NEON_BRANCH=development`. No local 2FA key or enrollment is needed.
+
+Production and hosted previews require 2FA. Before deploying, apply
+`db/migrations/009_admin_two_factor.sql` to that environment's database using
+the same owner role as the Functions. Set `ADMIN_2FA_KEY` to the output of
+`openssl rand -hex 32` in Netlify Functions secrets.
+Use a separate key for each environment and keep it backed up. Changing the
+key makes existing authenticator secrets unreadable.
+
+1. Sign in with an allowlisted Neon account.
+2. Run `npm run setup-2fa` in a private terminal with that environment's
+   `ADMIN_2FA_KEY` and `NEON_ADMIN_USER_IDS`. Shell variables override the local
+   development defaults. Give each verified admin only their own setup code.
+   Codes last 15–30 minutes and only work before enrollment.
+3. Enter the matching code, scan the QR code in an authenticator app, and
+   confirm the six-digit code. Save the eight single-use recovery codes offline.
+
+HQ checks the second factor on its server for each Neon session. Verification
+expires after 12 hours or when the session ends. Password resets leave 2FA in
+place. If a device is lost, use a recovery code. To replace the device, verify
+the admin's identity, revoke their Neon sessions, and remove only their row
+from `hq_admin_factors` before repeating enrollment. Other applications sharing
+the Neon database must enforce their own access checks.
+
+Run `node --env-file=.env tests/admin-factor.test.mjs` against development
+to test with a temporary factor record. The test mocks Neon sign-in.
+
 ### Local development
 
 Link the Netlify project, check out the Neon development branch, and start the

@@ -127,3 +127,219 @@ async function initSignup(page) {
     message.textContent = "";
   }
 }
+
+const loginPage = document.querySelector("[data-admin-login]");
+if (loginPage) await initLogin(loginPage);
+
+async function initLogin(gate) {
+  const form = gate.querySelector('[data-audience-form]');
+  const emailInput = gate.querySelector('[data-audience-email]');
+  const passwordInput = gate.querySelector('[data-audience-password]');
+  const passwordToggle = gate.querySelector('[data-password-toggle]');
+  const passwordField = gate.querySelector('[data-admin-password-field]');
+  const passwordLabel = gate.querySelector('[data-admin-password-label]');
+  const codeField = gate.querySelector('[data-reset-code-field]');
+  const codeInput = form.elements.otp;
+  const error = gate.querySelector('[data-audience-error]');
+  const message = gate.querySelector('[data-audience-message]');
+  const switchMode = gate.querySelector('[data-forgot-password]');
+  const submitLabel = form.querySelector('[data-login-submit-label]');
+  const submitButton = submitLabel.closest('button');
+  let mode = 'login';
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    const requestCode = mode === 'request';
+    const reset = mode === 'reset';
+    codeField.hidden = !reset;
+    codeInput.disabled = !reset;
+    codeInput.required = reset;
+    passwordField.hidden = requestCode;
+    passwordInput.disabled = requestCode;
+    passwordInput.required = !requestCode;
+    passwordInput.value = '';
+    passwordInput.type = 'password';
+    passwordToggle.setAttribute('aria-pressed', 'false');
+    passwordToggle.setAttribute('aria-label', 'Show password');
+    passwordInput.autocomplete = reset ? 'new-password' : 'current-password';
+    passwordInput.minLength = reset ? 8 : 0;
+    passwordLabel.textContent = reset ? 'New password' : 'Password';
+    submitLabel.textContent = reset ? 'Set Password' : requestCode ? 'Email a Code' : 'Log In';
+    switchMode.textContent = mode === 'login' ? 'Forgot your password?' : 'Back to Login';
+    error.textContent = '';
+    message.textContent = '';
+  }
+
+  passwordToggle.addEventListener('click', () => {
+    const show = passwordInput.type === 'password';
+    passwordInput.type = show ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(show));
+    passwordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    passwordInput.focus();
+  });
+
+  switchMode.addEventListener('click', () => {
+    setMode(mode === 'login' ? 'request' : 'login');
+    emailInput.focus();
+  });
+
+  async function openDashboard(user) {
+    if (user?.factor) {
+      passwordInput.value = '';
+      gate.querySelector("[data-audience-locked]").hidden = true;
+      showFactor(gate, user);
+      return;
+    }
+    if (!user?.roles?.includes('admin')) {
+      if (user) await logout();
+      throw new Error('This account does not have admin access.');
+    }
+    window.location.href = '/dashboard/';
+  }
+
+  submitButton.disabled = true;
+  try {
+    const url = new URL(window.location.href);
+    if (url.hostname === 'localhost' && url.searchParams.get('dev-logout') === '1') {
+      await logout();
+      url.searchParams.delete('dev-logout');
+      window.history.replaceState(window.history.state, '', url);
+    } else {
+      const user = await getUser();
+      if (user) await openDashboard(user);
+    }
+  } catch (cause) {
+    error.textContent = cause.message || 'Session check failed. Please try again.';
+  } finally {
+    submitButton.disabled = false;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
+    switchMode.disabled = true;
+    error.textContent = '';
+    message.textContent = '';
+
+    const email = emailInput.value.trim();
+    try {
+      if (mode === 'request') {
+        await requestPasswordReset(email);
+        setMode('reset');
+        message.textContent = 'If this email has an account, a reset code is on its way.';
+        codeInput.focus();
+      } else if (mode === 'reset') {
+        await resetPassword(email, codeInput.value.trim(), passwordInput.value);
+        codeInput.value = '';
+        setMode('login');
+        message.textContent = 'Password updated. Log in with your new password.';
+        passwordInput.focus();
+      } else {
+        await openDashboard(await login(email, passwordInput.value));
+      }
+    } catch (cause) {
+      error.textContent = cause.message || 'Authentication failed. Please try again.';
+    } finally {
+      submitButton.disabled = false;
+      switchMode.disabled = false;
+    }
+  });
+}
+
+function showFactor(gate, user) {
+  const panel = gate.querySelector("[data-factor]");
+  const form = panel.querySelector("form");
+  const input = form.querySelector("input");
+  const error = form.querySelector("[role=alert]");
+  const toggle = form.querySelector("[data-recovery]");
+  const pair = form.querySelector("[data-pair]");
+  const submit = form.querySelector("[type=submit]");
+  let setup = "";
+  let mode;
+  panel.hidden = false;
+  // Keep setup secrets and recovery codes out of restored login pages.
+  window.addEventListener("pagehide", () => {
+    panel.remove();
+    gate.querySelector("[data-backup]").remove();
+  }, { once: true });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
+
+  function changeMode(next) {
+    mode = next;
+    const enrolling = mode === "setup";
+    const recovery = mode === "recovery";
+    const numeric = !enrolling && !recovery;
+    panel.querySelector("h2").textContent = user.factor === "setup" ? "Set Up Two-Factor Authentication" : "Two-Factor Authentication";
+    form.querySelector("[data-help]").textContent = enrolling
+      ? `Run npm run setup-2fa in the project terminal. Enter the setup code for user ${user.id}.`
+      : recovery ? "Enter one of your unused recovery codes."
+      : setup ? "Scan the QR code with your authenticator app, then enter the six-digit code."
+      : "Enter the six-digit code from your authenticator app.";
+    form.querySelector("label").textContent = enrolling ? "Setup code" : recovery ? "Recovery code" : "Authenticator code";
+    submit.textContent = enrolling ? "Show QR Code" : "Verify Code";
+    toggle.hidden = user.factor === "setup";
+    toggle.textContent = recovery ? "Use Authenticator App" : "Use a Recovery Code";
+    input.inputMode = numeric ? "numeric" : "text";
+    input.value = "";
+    input.focus();
+    error.textContent = "";
+  }
+
+  changeMode(user.factor);
+  toggle.onclick = () => changeMode(mode === "recovery" ? "verify" : "recovery");
+  form.querySelector("[data-cancel]").onclick = async () => {
+    try {
+      await logout();
+      location.replace("/");
+    } catch (cause) {
+      error.textContent = cause.message;
+    }
+  };
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const code = input.value.replace(/[\s-]/g, "").toLowerCase();
+    if (!(mode === "verify" ? /^\d{6}$/ : /^[a-f0-9]{20}$/).test(code)) {
+      error.textContent = mode === "verify" ? "Enter six digits." : "Enter all 20 characters.";
+      return;
+    }
+    error.textContent = "";
+    submit.disabled = toggle.disabled = true;
+    try {
+      const response = await fetch("/api/auth/admin-factor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, setup }),
+      });
+      if (response.status === 401) return location.replace("/");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message);
+      if (result.qr) {
+        setup = code;
+        pair.querySelector("img").src = result.qr;
+        pair.querySelector("code").textContent = result.secret;
+        pair.hidden = false;
+        changeMode("verify");
+        return;
+      }
+      if (result.recoveryCodes) {
+        panel.remove();
+        const backup = gate.querySelector("[data-backup]");
+        backup.querySelector("pre").textContent = result.recoveryCodes.join("\n");
+        backup.hidden = false;
+        return;
+      }
+      if (!(await getUser())?.roles?.includes("admin")) throw new Error("Check your browser cookies and sign in again.");
+      location.replace("/dashboard/");
+    } catch (cause) {
+      error.textContent = cause.message || "Verification failed. Try again.";
+      input.select();
+    } finally {
+      submit.disabled = toggle.disabled = false;
+    }
+  };
+}
