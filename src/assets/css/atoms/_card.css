@@ -1,0 +1,90 @@
+@keyframes reveal-mask {
+  from {
+    mask-position: 0 0;
+  }
+
+  to {
+    mask-position: 100% 0;
+  }
+}
+
+@keyframes reverse-mask {
+  from {
+    mask-position: 100% 0;
+  }
+
+  to {
+    mask-position: 0 0;
+  }
+}
+
+.card {
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap--sm);
+    }
+  }
+
+  &--has-img-2 {
+    &:hover {
+      .card__img {
+        &--1 {
+          animation: reveal-mask 0.7s steps(29) forwards;
+        }
+      }
+    }
+  }
+}
+
+.card__img-wrap {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  width: 100%;
+
+  &--icon {
+    aspect-ratio: 1 / 1;
+    max-width: 100px;
+
+    .card__img {
+      border-radius: 50%;
+    }
+  }
+}
+
+.card__img {
+  height: 100%;
+  left: 0;
+  object-fit: cover;
+  object-position: center;
+  position: absolute;
+  top: 0;
+  width: 100%;
+
+  &--1 {
+    animation: reverse-mask 0.7s steps(29) forwards;
+    background-color: #000;
+    mask-image: url('/assets/img/urban-sprite.png');
+    mask-size: 3000%, 100%;
+    z-index: 2;
+  }
+
+  &--2 {
+    z-index: 1;
+  }
+}
+
+.card__details {
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap-static--xs);
+    }
+  }
+}
+
+.card__title {
+  @apply (--h4);
+}
+
+.card__content {
+  margin-top: var(--gap-static--sm);
+}

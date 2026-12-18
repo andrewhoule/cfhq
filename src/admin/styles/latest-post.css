@@ -1,0 +1,42 @@
+:where([data-admin-view="/admin/emails/"]) {
+  .admin-email-fieldset {
+    @apply min-w-0 m-0 rounded-lg border border-solid border-admin-blue/45 p-3;
+  }
+
+  .admin-email-fieldset legend {
+    @apply px-2 text-[0.82rem] font-bold tracking-[0.06em] text-admin-blue uppercase;
+  }
+
+  .admin-email-fieldset label {
+    @apply grid gap-1.25 font-semibold;
+  }
+
+  .admin-email-input {
+    @apply box-border w-full py-2.25 px-2.75 border border-solid border-[#a5a5a5] rounded-md bg-white font-admin-body text-base font-normal text-admin-navy;
+  }
+
+  .admin-email-input:focus-visible {
+    @apply border-admin-tangerine outline-2 outline-admin-tangerine;
+  }
+
+  .email-actions {
+    @apply flex flex-wrap gap-3 mt-4;
+  }
+
+  .email-actions button {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-(--button-radius) bg-admin-blue px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-admin-navy disabled:cursor-default disabled:opacity-75;
+  }
+
+  .email-preview {
+    @apply mt-2 overflow-hidden rounded-md border border-solid border-admin-border bg-white;
+  }
+
+  .email-preview iframe {
+    @apply block w-full border-0;
+    height: min(720px, 70vh);
+  }
+
+  .recipient-count {
+    @apply mt-3 mb-0 font-semibold text-admin-blue;
+  }
+}

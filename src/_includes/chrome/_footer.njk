@@ -1,0 +1,50 @@
+{% set contact_nav__classes = "footer__contact-nav" %}
+{% set logo__classes = "footer__logo" %}
+{% set social_nav__classes = "footer__social-nav" %}
+
+<footer
+  class="footer"
+  role="contentinfo"
+>
+  <div class="footer__logo-mark"></div>
+
+  <div class="footer__container container container--md container--theme-blue">
+    <div class="container__inner">
+      <div class="footer__top asymmetrical-columns asymmetrical-columns">
+
+        {# {% include "chrome/_logo.njk" %} #}
+        {% include "chrome/_logo-stacked.njk" %}
+
+        <div class="grid grid--2-cols">
+
+          <section class="footer__top__nav footer__top__nav--1">
+            <h3 class="footer__title">Here &amp; There</h3>
+            {% include "chrome/_footer-nav.njk" %}
+          </section><!-- /.footer__top__nav footer__top__nav--1 -->
+
+          <section class="footer__top__nav footer__top__nav--2">
+            <h3 class="footer__title">Get in Touch</h3>
+            {% include "chrome/_contact-nav.njk" %}
+            {% include "chrome/_social-nav.njk" %}
+          </section><!-- /.footer__top__nav footer__top__nav--2 -->
+
+        </div><!-- /.grid grid--2-cols -->
+
+      </div><!-- /.footer__top asymmetrical-columns asymmetrical-columns -->
+
+      <div class="footer__bottom">
+        <div class="grid grid--2-cols">
+
+          <div class="rich-text">
+            <p>&copy; 2022 - <span class="current-year"></span>. All rights reserved.</p>
+          </div>
+
+          <div class="rich-text">
+            <p class="text-right--on-lg">Craft and Function, founded by <a href="https://andrewhoule.me" target="_blank">Andrew Houle</a>.</p>
+          </div>
+
+        </div><!-- /.grid grid--2-cols grid--push-last -->
+      </div><!-- /.footer__bottom -->
+    </div><!-- /.container__inner -->
+  </div><!-- /.footer__container container container--md container--theme-blue -->
+</footer><!-- .footer -->

@@ -1,0 +1,13 @@
+:root {
+  --logo-stacked__width: clamp(10.938rem, calc(8.929rem + 5.357vw), 15.625rem); /* min: 175px, max: 250px */
+}
+
+.logo-stacked__link {
+  aspect-ratio: 924 / 490;
+  background-image: url('/assets/img/logo-stacked.svg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: block;
+  width: var(--logo-stacked__width);
+}

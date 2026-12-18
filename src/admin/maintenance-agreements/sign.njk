@@ -1,0 +1,293 @@
+---
+title: Sign Maintenance Agreement
+permalink: /maintenance-agreement/sign/
+layout: layouts/base.njk
+eleventyExcludeFromCollections: true
+meta_description: Review and sign a Craft and Function maintenance agreement.
+---
+
+{% from "layouts/_container.njk" import container %}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe&amp;display=swap">
+<style>
+  .sign-agreement-shell {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .sign-agreement-error {
+    padding: 24px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #b00020;
+    font-weight: 700;
+  }
+
+  .sign-agreement-document {
+    padding: clamp(32px, 7vw, 72px);
+    background: #ffffff;
+    color: #26343d;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .sign-agreement-document[hidden],
+  .sign-agreement-error[hidden] {
+    display: none;
+  }
+
+  .sign-agreement-document__logo {
+    display: block;
+    width: 180px;
+    margin-bottom: 36px;
+  }
+
+  .sign-agreement-document h1,
+  .sign-agreement-document h2 {
+    font-family: 'Literata', serif;
+    letter-spacing: -1px;
+    color: #26343d;
+  }
+
+  .sign-agreement-document h1 {
+    font-weight: 900;
+    margin: 0 0 28px;
+    font-size: 1.5rem;
+  }
+
+  .sign-agreement-document h2 {
+    font-weight: 700;
+    margin: 28px 0 12px;
+    font-size: 1.35rem;
+  }
+
+  .sign-agreement-document p {
+    margin: 0 0 16px;
+  }
+
+  .sign-agreement-document dl {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 4px 20px;
+    margin: 0 0 32px;
+  }
+
+  .sign-agreement-document dt {
+    font-weight: 700;
+  }
+
+  .sign-agreement-document dd {
+    margin: 0;
+  }
+
+  .sign-agreement-signatures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+    margin-top: 72px;
+  }
+
+  .sign-agreement-signature {
+    display: block;
+    min-height: 42px;
+    margin-bottom: 4px;
+    color: #26343d;
+    font-family: 'Mr Dafoe', cursive;
+    font-weight: 400;
+    font-size: 2rem;
+    text-align: center;
+  }
+
+  .sign-agreement-signature-line {
+    border-top: 1px solid #777777;
+    padding-top: 8px;
+  }
+
+  .sign-agreement-form {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid #cccccc;
+  }
+
+  .sign-agreement-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .sign-agreement-form button {
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sign-agreement-form__status {
+    margin-top: 16px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .sign-agreement-document dl,
+    .sign-agreement-signatures {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% call container({ size: 'md', theme: 'khaki' }) %}
+  <section class="sign-agreement-shell">
+    <p class="sign-agreement-error" hidden data-agreement-error>This agreement link is invalid.</p>
+    <article class="sign-agreement-document" hidden data-agreement-document>
+      <img class="sign-agreement-document__logo" src="/admin/img/admin-logo.svg" alt="Craft and Function">
+      <h1>Ongoing Maintenance Agreement</h1>
+      <dl>
+        <dt>BETWEEN:</dt><dd data-client-name></dd>
+        <dt>AND:</dt><dd>Craft and Function</dd>
+        <dt>EFFECTIVE:</dt><dd data-effective-dates></dd>
+      </dl>
+
+      <div class="[&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-agreement-terms></div>
+
+      <div class="sign-agreement-signatures">
+        <div>
+          <span class="sign-agreement-signature" data-provider-signature></span>
+          <div class="sign-agreement-signature-line">Andrew Houle<br>Craft and Function</div>
+        </div>
+        <div>
+          <span class="sign-agreement-signature" data-client-signature></span>
+          <div class="sign-agreement-signature-line"><span data-client-signature-name></span><br><span data-client-organization></span></div>
+        </div>
+      </div>
+
+      <form class="sign-agreement-form" data-signature-form>
+        <div data-signature-prompt>
+          <p>Click below to sign as <strong data-signer-name></strong>.</p>
+          <button class="btn btn--pill btn--lg" type="submit" data-sign-agreement>Sign Agreement</button>
+        </div>
+        <p class="sign-agreement-form__status" aria-live="polite" data-signature-status></p>
+      </form>
+    </article>
+  </section>
+{% endcall %}
+
+<script>
+  (() => {
+    if (['localhost', '127.0.0.1'].includes(window.location.hostname)
+      && window.location.port === '8080') {
+      const proxyUrl = new URL(window.location.href);
+      proxyUrl.port = '8888';
+      window.location.replace(proxyUrl.href);
+      return;
+    }
+
+    const documentEl = document.querySelector('[data-agreement-document]');
+    const errorEl = document.querySelector('[data-agreement-error]');
+    const form = document.querySelector('[data-signature-form]');
+    const signaturePrompt = document.querySelector('[data-signature-prompt]');
+    const status = document.querySelector('[data-signature-status]');
+
+    const formatDate = (date) => new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric',
+    }).format(new Date(`${date}T00:00:00Z`));
+
+    const appendTermsNode = (parent, node) => {
+      if (node.type === 'doc') {
+        node.content?.forEach((child) => appendTermsNode(parent, child));
+        return;
+      }
+      if (node.type === 'text') {
+        let textNode = document.createTextNode(node.text || '');
+        for (const mark of node.marks || []) {
+          const tag = mark.type === 'bold' ? 'strong' : mark.type === 'italic' ? 'em' : null;
+          if (!tag) continue;
+          const wrapper = document.createElement(tag);
+          wrapper.append(textNode);
+          textNode = wrapper;
+        }
+        parent.append(textNode);
+        return;
+      }
+
+      const tagByType = {
+        paragraph: 'p',
+        heading: 'h2',
+        bulletList: 'ul',
+        orderedList: 'ol',
+        listItem: 'li',
+        hardBreak: 'br',
+      };
+      const tag = tagByType[node.type];
+      if (!tag) return;
+      const element = document.createElement(tag);
+      node.content?.forEach((child) => appendTermsNode(element, child));
+      parent.append(element);
+    };
+
+    const url = new URL(window.location.href);
+    const token = new URLSearchParams(url.hash.slice(1)).get('token') || url.searchParams.get('token');
+    if (url.searchParams.has('token')) {
+      url.hash = new URLSearchParams({ token }).toString();
+      url.searchParams.delete('token');
+      window.history.replaceState({}, '', url);
+    }
+    const endpoint = '/.netlify/functions/maintenance-agreement-sign';
+    const authorization = { Authorization: `Bearer ${token}` };
+
+    const renderAgreement = (agreement) => {
+      documentEl.querySelector('[data-client-name]').textContent = agreement.clientName;
+      documentEl.querySelector('[data-effective-dates]').textContent = `${formatDate(agreement.startDate)} - ${formatDate(agreement.endDate)}`;
+      documentEl.querySelector('[data-client-signature]').textContent = agreement.clientSignature || '';
+      documentEl.querySelector('[data-provider-signature]').textContent = agreement.providerSignature || '';
+      documentEl.querySelector('[data-client-organization]').textContent = agreement.organization || '';
+      documentEl.querySelector('[data-client-signature-name]').textContent = agreement.clientName;
+      documentEl.querySelector('[data-signer-name]').textContent = agreement.signerName;
+      form.querySelector('[data-sign-agreement]').textContent = `Sign Agreement As ${agreement.signerName}`;
+      const terms = documentEl.querySelector('[data-agreement-terms]');
+      terms.replaceChildren();
+      appendTermsNode(terms, agreement.termsContent);
+      documentEl.hidden = false;
+    };
+
+    const loadAgreement = async () => {
+      if (!token) throw new Error('Agreement link is invalid.');
+      const response = await fetch(endpoint, { headers: authorization });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Unable to load the agreement.');
+      renderAgreement(result.agreement);
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Signing…';
+      status.textContent = '';
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { ...authorization, 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Unable to sign the agreement.');
+        documentEl.querySelector('[data-client-signature]').textContent = result.agreement.clientSignature || '';
+        documentEl.querySelector('[data-provider-signature]').textContent = result.agreement.providerSignature || '';
+        signaturePrompt.hidden = true;
+        status.textContent = result.agreement.deliveryStatus === 'signed'
+          ? 'Thank you. Both parties have signed the agreement.'
+          : 'Thank you. Your signature has been added. The other party still needs to sign.';
+      } catch (error) {
+        button.disabled = false;
+        const signerName = documentEl.querySelector('[data-signer-name]').textContent;
+        button.textContent = `Sign Agreement As ${signerName}`;
+        status.textContent = error.message || 'Unable to sign the agreement.';
+      }
+    });
+
+    loadAgreement().catch((error) => {
+      errorEl.textContent = error.message || 'This agreement link is invalid.';
+      errorEl.hidden = false;
+    });
+  })();
+</script>

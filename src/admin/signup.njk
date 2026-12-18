@@ -1,0 +1,42 @@
+---
+title: Create a development account
+layout: layouts/admin.njk
+meta_description: Development account signup.
+eleventyExcludeFromCollections: true
+---
+
+<section class="grid flex-1 place-items-center py-12!">
+  <div class="w-full max-w-sm">
+    <div data-neon-signup>
+      <h1 class="mb-4 text-2xl" data-neon-heading>Create a development account</h1>
+      <form class="audience-form" data-neon-form hidden>
+        <div class="audience-form__fields text-left">
+          <div class="audience-form__field" data-neon-name-field>
+            <label for="neon-name">Name</label>
+            <input id="neon-name" name="name" autocomplete="name" required>
+          </div>
+          <div class="audience-form__field">
+            <label for="neon-email">Email</label>
+            <input id="neon-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="audience-form__field">
+            <label for="neon-password">Password</label>
+            <input id="neon-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button class="audience-form__submit" type="submit" data-neon-submit>Create Account</button>
+          <button class="audience-form__forgot-password underline" type="button" data-neon-toggle>Sign In Instead</button>
+        </div>
+      </form>
+      <div data-neon-session hidden>
+        <p class="mb-3">Signed in as <strong data-neon-email></strong>.</p>
+        <button class="audience-form__submit" type="button" data-neon-signout>Sign Out</button>
+      </div>
+      <p class="audience-message empty:hidden" data-neon-message role="status">Checking session…</p>
+      <p class="audience-error empty:hidden" data-neon-error role="alert"></p>
+    </div>
+    <script type="module" src="/admin/js/neon-signup.bundle.js"></script>
+    <p class="mt-5"><a class="underline transition-colors duration-200" href="/admin/">Return to admin login</a></p>
+  </div>
+</section>

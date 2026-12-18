@@ -1,0 +1,24 @@
+{% from "atoms/_rich-text.njk" import rich_text %}
+
+{% macro testimonial(args) %}
+  <figure
+    class="quote"
+    hidden
+  >
+    <blockquote class="quote__content">
+      {{ rich_text({
+        content: args.text
+      })}}
+    </blockquote>
+
+    <figcaption class="quote__caption">
+      {{ args.name }},
+      <a
+        href="{{ args.link_url }}"
+        target="_blank"
+      >
+        {{ args.company }}
+      </a>
+    </figcaption><!-- /.quote__caption -->
+  </figure>
+{% endmacro %}

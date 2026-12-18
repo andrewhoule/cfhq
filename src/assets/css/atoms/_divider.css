@@ -1,0 +1,13 @@
+.divider {
+  --container__padding-bottom: 0;
+  --container__padding-top: 0;
+}
+
+.divider__line {
+  background-color: var(--color--beige);
+  border: 0;
+  height: 2px;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}

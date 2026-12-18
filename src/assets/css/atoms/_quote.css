@@ -1,0 +1,44 @@
+:root {
+  --qoute-icon-size: clamp(36px, calc(2.25rem + ((1vw - 7.68px) * 2.1858)), 52px);
+}
+
+.quote {
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap);
+    }
+  }
+}
+
+.quote__content {
+  font-size: var(--font-size--h4);
+
+  &::before {
+    background-color: var(--quote-icon__background-color, var(--color--turquoise));
+    content: "";
+    display: block;
+    height: var(--qoute-icon-size);
+    margin-bottom: var(--gap--sm);
+    mask-image: url('/assets/icons/quote.svg');
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    width: var(--qoute-icon-size);
+  }
+
+  span {
+    font-weight: 700;
+  }
+}
+
+.quote__caption {
+  font-size: var(--font-size--p-sm);
+
+  &::before {
+    content: "\00a0—";
+  }
+
+  a {
+    @apply (--link);
+  }
+}

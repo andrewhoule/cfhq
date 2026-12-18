@@ -1,0 +1,190 @@
+---
+title: Contact
+layout: layouts/admin.njk
+meta_description: Contact details.
+---
+
+<section class="max-w-250 my-0" data-admin-audience-detail>
+  <a class="audience-detail-back transition-colors duration-200" href="/admin/contacts/">← Back to Contacts</a>
+  <div class="audience-detail-header flex items-start justify-between flex-wrap gap-4 mb-7 pb-5 border-b border-solid border-b-[#dedede]">
+    <h1 data-detail-title>Contact</h1>
+    <div class="audience-detail-actions" data-detail-actions hidden>
+      <a class="audience-detail-action transition-colors duration-200" href="/admin/contacts/" data-button data-detail-edit>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Edit</span>
+      </a>
+      <button class="audience-detail-action audience-detail-action--delete" type="button" data-detail-delete>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+  <aside class="audience-detail-note" data-detail-note hidden>
+    <h2>Notes</h2>
+    <p data-detail-note-text></p>
+  </aside>
+  <div class="audience-detail-error" data-detail-error aria-live="polite"></div>
+  <dl class="audience-detail-list" data-detail-content hidden></dl>
+</section>
+
+<script type="module">
+  import { getUser } from '/admin/js/neon-signup.bundle.js';
+  import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
+
+  window.addEventListener('load', async () => {
+    const gate = document.querySelector('[data-admin-audience-detail]');
+    if (!gate) return;
+
+    const titleEl = gate.querySelector('[data-detail-title]');
+    const contentEl = gate.querySelector('[data-detail-content]');
+    const errorEl = gate.querySelector('[data-detail-error]');
+    const noteEl = gate.querySelector('[data-detail-note]');
+    const noteTextEl = gate.querySelector('[data-detail-note-text]');
+    const actionsEl = gate.querySelector('[data-detail-actions]');
+    const editLink = gate.querySelector('[data-detail-edit]');
+    const deleteButton = gate.querySelector('[data-detail-delete]');
+    let selectedPerson = null;
+
+    const normalizeWebsite = (website) => {
+      const value = String(website || '').trim();
+      if (!value) return null;
+      try {
+        const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const formatDate = (date) => date ? new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date(`${date}T00:00:00Z`)) : '';
+
+    const getTodayInNewYork = () => {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date()).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    };
+
+    const getMaintenanceStatus = (person) => {
+      if (person.maintenanceAgreementEndsOn) {
+        return person.maintenanceAgreementEndsOn >= getTodayInNewYork() ? 'active' : 'expired';
+      }
+      return person.maintenanceAgreementSentOn ? 'pending' : null;
+    };
+
+    const addItem = (label, value, { href = null, external = false, full = false, status = null } = {}) => {
+      const item = document.createElement('div');
+      item.className = `audience-detail-item${full ? ' audience-detail-item--full' : ''}`;
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+
+      if (status) {
+        const badge = document.createElement('span');
+        badge.className = `audience-detail-status audience-detail-status--${status}`;
+        badge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+        description.appendChild(badge);
+      } else if (href && value) {
+        const link = document.createElement('a');
+        link.href = href;
+        link.textContent = value;
+        if (external) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+        description.appendChild(link);
+      } else {
+        description.textContent = value || '—';
+      }
+
+      item.append(term, description);
+      contentEl.appendChild(item);
+    };
+
+    try {
+      const user = await getUser();
+      if (!user?.roles?.includes('admin')) {
+        window.location.href = '/admin/';
+        return;
+      }
+
+      const response = await fetch('/.netlify/functions/contacts');
+      if (!response.ok) throw new Error('Unable to load contacts.');
+      const audience = await response.json();
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const email = params.get('email');
+      const person = id
+        ? audience.find((record) => record.id === id)
+        : email
+          ? audience.find((record) => String(record.email || '').toLowerCase() === email.toLowerCase())
+          : null;
+
+      if (!person) throw new Error('Contact not found.');
+
+      const name = [person.firstName, person.lastName].filter(Boolean).join(' ');
+      selectedPerson = person;
+      const website = normalizeWebsite(person.website);
+      const maintenanceStatus = getMaintenanceStatus(person);
+      titleEl.textContent = name || person.organization || 'Contact';
+      if (person.notes) {
+        noteTextEl.textContent = person.notes;
+        noteEl.hidden = false;
+      }
+      addItem('First name', person.firstName);
+      addItem('Last name', person.lastName);
+      addItem('Email', person.email, person.email ? { href: `mailto:${person.email}` } : {});
+      addItem('Phone', person.phone, person.phone ? { href: `tel:${person.phone}` } : {});
+      addItem('Organization', person.organization);
+      addItem('Website', person.website, website ? { href: website, external: true } : {});
+      addItem('Address', person.address, { full: true });
+      addItem('City', person.city);
+      addItem('State', person.state);
+      addItem('ZIP/postal code', person.zip);
+      addItem('Country', person.country);
+      addItem('Tags', Array.isArray(person.tags) ? person.tags.join(', ') : '', { full: true });
+      addItem('Email subscription', person.unsubscribed === true ? 'Unsubscribed' : 'Subscribed');
+      addItem('Maintenance status', maintenanceStatus ? '' : 'None', maintenanceStatus ? { status: maintenanceStatus } : {});
+      addItem('Agreement sent', formatDate(person.maintenanceAgreementSentOn));
+      addItem('Agreement ends', formatDate(person.maintenanceAgreementEndsOn));
+      editLink.href = `/admin/contacts/?editId=${encodeURIComponent(person.id)}`;
+      actionsEl.hidden = false;
+      contentEl.hidden = false;
+    } catch (error) {
+      errorEl.textContent = error.message || 'Unable to load this contact.';
+    }
+
+    deleteButton.addEventListener('click', async () => {
+      if (!selectedPerson) return;
+      const name = [selectedPerson.firstName, selectedPerson.lastName].filter(Boolean).join(' ') || selectedPerson.email || 'this record';
+      if (!await confirmAdminAction(`Delete ${name}? This cannot be undone.`, {
+        title: 'Delete Contact',
+        confirmLabel: 'Delete',
+      })) return;
+
+      deleteButton.disabled = true;
+      errorEl.textContent = '';
+      try {
+        const response = await fetch('/.netlify/functions/contacts', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: selectedPerson.id }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Unable to delete the contact.');
+        window.location.href = '/admin/contacts/';
+      } catch (error) {
+        errorEl.textContent = error.message || 'Unable to delete the contact.';
+        deleteButton.disabled = false;
+      }
+    });
+  });
+</script>

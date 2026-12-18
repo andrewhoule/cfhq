@@ -1,0 +1,16 @@
+.link-nav {
+  text-align: var(--link-nav-text-align, inherit);
+
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap--xs);
+    }
+  }
+
+  a {
+    --link__text-decoration: none;
+    @apply (--link);
+    display: block;
+    padding: calc(var(--gap-static--xxxs) / 2) 0;
+  }
+}

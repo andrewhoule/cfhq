@@ -1,0 +1,52 @@
+{
+  "name": "cf-hq",
+  "author": "",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "concurrently \"npx netlify dev --port 8890 --no-open --internal-disable-edge-functions\" \"wait-on http://localhost:8890/admin/ && npx open-cli http://localhost:8890/admin/?dev-logout=1\"",
+    "mailhog": "node scripts/start-mailhog.mjs",
+    "build": "ELEVENTY_ENV=production npx @11ty/eleventy"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.0.0",
+    "@11ty/eleventy-img": "^5.0.0",
+    "@11ty/eleventy-plugin-rss": "^2.0.4",
+    "@jgarber/eleventy-plugin-postcss": "^3.0.0",
+    "@quasibit/eleventy-plugin-sitemap": "^2.2.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "cssnano": "^7.0.6",
+    "dotenv": "^16.4.5",
+    "esbuild": "^0.28.2",
+    "html-minifier-terser": "^7.2.0",
+    "netlify-cli": "^23.13.5",
+    "open-cli": "^8.0.0",
+    "postcss": "^8.5.34",
+    "postcss-apply": "^0.12.0",
+    "postcss-custom-media": "^11.0.5",
+    "postcss-import": "^16.1.0",
+    "postcss-nested": "^7.0.2",
+    "tailwindcss": "^4.3.5",
+    "terser": "^5.37.0",
+    "wait-on": "^9.0.3"
+  },
+  "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "@neondatabase/serverless": "^1.2.2",
+    "@netlify/blobs": "^10.1.0",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "aos": "^2.3.4",
+    "nodemailer": "^6.9.15",
+    "rss-parser": "^3.13.0"
+  }
+}

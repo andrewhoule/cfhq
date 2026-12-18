@@ -1,0 +1,17 @@
+.callout {
+  @apply (--eyebrow);
+  color: var(--callout-color, var(--eyebrow__color));
+  display: none;
+  grid-column: 1 / -1;
+  left: var(--callout-left, var(--container__padding-left));
+  position: absolute;
+  text-orientation: sideways;
+  top: 50%;
+  transform: rotate(-90deg) translate(-50%, -50%);
+  transform-origin: 0 0;
+  z-index: 5;
+
+  @media (--xxl) {
+    display: block;
+  }
+}

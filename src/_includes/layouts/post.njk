@@ -1,0 +1,57 @@
+{% extends "layouts/base.njk" %}
+
+{% from "atoms/_rich-text.njk" import rich_text %}
+{% from "components/_cta.njk" import cta %}
+{% from "layouts/_container.njk" import container %}
+
+{% block body %}
+  {% call container({
+    css_class_list: "post__heading",
+    has_rows: true,
+    size: "xs"
+  }) %}
+    <div
+      class="blog-card"
+      data-aos="fade-up"
+    >
+      {% if feature_image %}
+        <div class="blog-card__img-wrap">
+          <img
+            alt="{{ title }}"
+            class="blog-card__img"
+            src="{{ feature_image }}"
+          >
+        </div><!-- /.blog-card__img-wrap -->
+      {% endif %}
+
+      <div class="blog-card__details">
+        <header class="blog-card__header">
+          <h1 class="blog-card__title">
+            {{ title }}
+          </h1><!-- /.blog-card__title -->
+
+          <time
+            class="blog-card__date"
+            datetime="{{ date }}"
+          >
+            {{ date | niceDate }}
+          </time><!-- /.blog-card__date -->
+        </header><!-- /.blog-card__header -->
+      </div><!-- /.blog-card__details -->
+    </div><!-- /.blog-card -->
+
+    {{ rich_text({
+      content: content
+    })}}
+  {% endcall %}
+
+  {{ cta({
+    eyebrow: "Let's Go!",
+    has_top_wave: true,
+    link_url: "/contact",
+    link_text: "Start Your Site",
+    text: "Let us know about your project. We love helping organizations thrive.",
+    title: "Have a project in mind?",
+    theme: "navy"
+  })}}
+{% endblock %}

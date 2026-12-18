@@ -1,0 +1,98 @@
+:where([data-admin-view="/admin/emails/manage/"]) {
+  .campaign-admin h1,
+  .campaign-admin h2,
+  .campaign-admin p {
+    @apply m-[0];
+  }
+
+  .campaign-admin__actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .campaign-admin form,
+  .campaign-admin fieldset {
+    @apply grid gap-4;
+  }
+
+  .campaign-admin form {
+    @apply mt-4;
+  }
+
+  .campaign-admin fieldset:not([data-email-fields]) {
+    @apply min-w-0 m-0 rounded-lg border border-solid border-admin-blue/45 p-3;
+  }
+
+  .campaign-admin [data-email-fields] {
+    @apply min-w-0;
+  }
+
+  .campaign-admin legend {
+    @apply px-2 text-[0.82rem] font-bold tracking-[0.06em] text-admin-blue uppercase;
+  }
+
+  .campaign-admin label {
+    @apply grid gap-1.25 font-semibold;
+  }
+
+  .campaign-admin label small {
+    @apply font-normal;
+  }
+
+  .campaign-admin [data-required-marker] {
+    @apply hidden text-admin-alert;
+  }
+
+  .campaign-admin [data-required-field]:has(:required:not(:disabled, [readonly])) [data-required-marker] {
+    @apply inline;
+  }
+
+  .campaign-admin input:not([data-tag-search], [data-editor-name]),
+  .campaign-admin select,
+  .campaign-admin textarea {
+    @apply box-border w-full py-2.25 px-2.75 border border-solid border-[#a5a5a5] rounded-md bg-white font-admin-body text-base font-normal text-admin-navy;
+  }
+
+  .campaign-admin input[data-tag-search] {
+    @apply font-normal text-admin-navy;
+  }
+
+  .campaign-admin textarea {
+    @apply resize-y font-mono;
+  }
+
+  .campaign-admin select {
+    @apply h-auto min-h-11 min-w-[0] max-w-full leading-[1.4];
+  }
+
+  .campaign-admin__table td {
+    @apply wrap-anywhere;
+  }
+
+  .campaign-admin__table td small {
+    @apply block;
+  }
+
+  .campaign-admin [data-email-list-heading]:has([data-email-tabs]:not([hidden])) {
+    @apply border-b border-admin-blue/30;
+  }
+
+  .campaign-admin [data-email-list] {
+    @apply pt-4;
+  }
+
+  .campaign-admin button:not(.admin-table__action, .admin-list-add, .tag-picker button, [role="tab"], [data-edit-email-name], [data-send-test-toggle], [data-send-now], [data-send-later-toggle], [data-cancel-schedule]) {
+    @apply py-1.75 px-3.5 border border-solid border-admin-blue bg-white text-admin-blue [font:inherit] font-semibold cursor-pointer;
+  }
+
+  .campaign-admin button:disabled {
+    @apply opacity-55 cursor-default;
+  }
+
+  .campaign-admin [data-error="true"] {
+    @apply text-admin-alert;
+  }
+
+  .campaign-admin [hidden] {
+    @apply hidden;
+  }
+}

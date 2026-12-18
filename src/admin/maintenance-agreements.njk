@@ -1,0 +1,316 @@
+---
+title: Maintenance Agreements
+layout: layouts/admin.njk
+meta_description: Manage maintenance agreements.
+---
+
+{% from "components/_admin-list-loader.njk" import adminListLoader %}
+{% set agreementColumns = [
+  { key: "clientName", label: "Client", sortable: true },
+  { key: "organization", label: "Organization", sortable: true },
+  { key: "startDate", label: "Start Date" },
+  { key: "endDate", label: "End Date" },
+  { key: "status", label: "Status" },
+  { key: "signedAt", label: "Signed" }
+] %}
+
+<section data-admin-maintenance-agreements>
+  <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Maintenance Agreements</h1>
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-2 [&[hidden]]:hidden" data-agreements-filters hidden>
+        <input class="audience-search" type="search" placeholder="Search agreements" aria-label="Search agreements by client, organization, or website" data-agreements-search>
+        <details class="audience-columns" data-agreements-columns>
+          <summary>
+            <svg class="audience-columns__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11"/></svg>
+            <span>Columns</span>
+          </summary>
+          <div class="audience-columns__menu">
+            {% for column in agreementColumns %}
+              <label><input type="checkbox" value="{{ column.key }}" checked data-column-toggle> {{ column.label }}</label>
+            {% endfor %}
+          </div>
+        </details>
+      </div>
+      {% if env.developmentSync %}
+      <button class="admin-list-add admin-list-add--ghost" type="button" title="Sync from production" data-dev-sync="agreements">
+        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
+        Sync
+      </button>
+      {% endif %}
+      <a class="admin-list-add rounded-(--button-radius) no-underline" href="/admin/maintenance-agreements/create/">
+        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 22q-1.25 0-2.125-.875T3 19v-3h3V2h15v17q0 1.25-.875 2.125T18 22zm12-2q.425 0 .713-.288T19 19V4H8v12h9v3q0 .425.288.713T18 20M9 9V7h9v2zm0 3v-2h9v2zm-3 8h9v-2H5v1q0 .425.288.713T6 20m0 0H5h10z"/></svg>
+        Create An Agreement
+      </a>
+    </div>
+  </div>
+
+  {% if env.developmentSync %}
+    {% include "components/_dev-sync-feedback.njk" %}
+  {% endif %}
+  {{ adminListLoader("Loading agreements…") }}
+  <p class="empty:hidden" role="status" data-agreements-status></p>
+  <p class="admin-info-note mt-8" role="status" data-agreements-empty hidden>
+    <svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+    <span data-agreements-empty-message>No maintenance agreements yet.</span>
+  </p>
+  <div class="mt-4 overflow-x-auto pt-4 [&[hidden]]:hidden" data-agreements-table hidden>
+    <table class="admin-table min-w-180 [&_th]:py-2 [&_td]:py-2" aria-label="Maintenance agreements">
+      <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+        <tr>
+          {% for column in agreementColumns %}
+            <th scope="col" data-column="{{ column.key }}"{% if column.sortable %} aria-sort="none"{% endif %}>
+              {% if column.sortable %}
+                <button class="cursor-pointer border-0 bg-transparent p-0 text-left uppercase [font:inherit] [letter-spacing:inherit]" type="button" data-agreement-sort="{{ column.key }}">{{ column.label }} <span aria-hidden="true" data-sort-indicator="{{ column.key }}">↕</span></button>
+              {% else %}
+                {{ column.label }}
+              {% endif %}
+            </th>
+          {% endfor %}
+          <th scope="col" class="admin-table__actions"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody data-agreements-rows></tbody>
+    </table>
+  </div>
+</section>
+
+<script type="module">
+  import { matchesListSearch } from '/admin/js/admin-list-search.js';
+  import { getUser } from '/admin/js/neon-signup.bundle.js';
+  import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
+  import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
+
+  const page = document.querySelector('[data-admin-maintenance-agreements]');
+  const loader = page.querySelector('[data-list-loader]');
+  const status = page.querySelector('[data-agreements-status]');
+  const emptyNote = page.querySelector('[data-agreements-empty]');
+  const table = page.querySelector('[data-agreements-table]');
+  const rows = page.querySelector('[data-agreements-rows]');
+  const filters = page.querySelector('[data-agreements-filters]');
+  const search = filters.querySelector('[data-agreements-search]');
+  const columns = filters.querySelector('[data-agreements-columns]');
+  const columnToggles = [...columns.querySelectorAll('[data-column-toggle]')];
+  const columnHeaders = [...table.querySelectorAll('[data-column]')];
+  const columnStorageKey = 'admin-agreements-columns';
+  const emptyMessage = emptyNote.querySelector('[data-agreements-empty-message]');
+  const formatSignedAt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+  const formatAgreementDate = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    dateStyle: 'medium',
+  });
+  let isAdmin = false;
+  let agreements = [];
+  let sortKey = 'createdAt';
+  let sortDirection = -1;
+
+  const agreementUrl = (agreement) => agreement.deliveryStatus === 'draft'
+    ? `/admin/maintenance-agreements/create/?id=${encodeURIComponent(agreement.id)}`
+    : `/admin/maintenance-agreements/detail/?id=${encodeURIComponent(agreement.id)}`;
+
+  const updateColumns = () => {
+    const visible = columnToggles.filter((toggle) => toggle.checked);
+    columnToggles.forEach((toggle) => {
+      toggle.disabled = toggle.checked && visible.length === 1;
+    });
+    columnHeaders.forEach((header) => {
+      header.hidden = !visible.some((toggle) => toggle.value === header.dataset.column);
+      for (const row of rows.rows) row.cells[header.cellIndex].hidden = header.hidden;
+    });
+  };
+
+  const renderAgreements = () => {
+    const sorted = agreements.filter(({ clientName, organization, website }) =>
+      matchesListSearch([clientName, organization, website], search.value)
+    ).sort((a, b) => {
+      const left = String(a[sortKey] || '').toLocaleLowerCase();
+      const right = String(b[sortKey] || '').toLocaleLowerCase();
+      return left.localeCompare(right) * sortDirection;
+    });
+    rows.replaceChildren();
+    for (const agreement of sorted) {
+      const row = rows.insertRow();
+      const href = agreementUrl(agreement);
+      row.className = 'admin-table__interactive-row';
+      row.dataset.detailUrl = href;
+      row.tabIndex = 0;
+      row.setAttribute('aria-label', `View agreement for ${agreement.clientName || 'client'}`);
+
+      const clientCell = row.insertCell();
+      const client = document.createElement('a');
+      client.className = 'wrap-anywhere font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
+      client.href = `/admin/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}`;
+      client.textContent = agreement.clientName;
+      clientCell.append(client);
+
+      const organizationCell = row.insertCell();
+      if (agreement.website) {
+        const website = String(agreement.website).trim();
+        const websiteUrl = /^https?:\/\//i.test(website) ? website : `https://${website}`;
+        const organizationLink = document.createElement('a');
+        organizationLink.className = 'text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
+        organizationLink.href = websiteUrl;
+        organizationLink.target = '_blank';
+        organizationLink.rel = 'noopener noreferrer';
+        organizationLink.textContent = agreement.organization || website;
+        organizationCell.append(organizationLink);
+      } else {
+        organizationCell.textContent = agreement.organization || '—';
+      }
+      row.insertCell().textContent = agreement.startDate ? formatAgreementDate.format(new Date(`${agreement.startDate}T00:00:00Z`)) : '—';
+      row.insertCell().textContent = agreement.endDate ? formatAgreementDate.format(new Date(`${agreement.endDate}T00:00:00Z`)) : '—';
+      const statusCell = row.insertCell();
+      const agreementStatus = agreement.signedAt || (agreement.signature && agreement.providerSignature) ? 'Signed'
+        : agreement.deliveryStatus === 'draft' ? 'Draft'
+          : agreement.signature ? 'Awaiting My Signature'
+            : agreement.providerSignature ? 'Awaiting Client Signature' : 'Awaiting Both Signatures';
+      const statusColors = {
+        Draft: 'bg-admin-border/50 text-admin-navy',
+        'Awaiting Both Signatures': 'bg-admin-creamsicle/40 text-admin-coffee',
+        'Awaiting Client Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
+        'Awaiting My Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
+        Signed: 'bg-green-100 text-green-800',
+      };
+      const badge = document.createElement('span');
+      badge.className = `inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold ${statusColors[agreementStatus]}`;
+      badge.textContent = agreementStatus;
+      statusCell.append(badge);
+      row.insertCell().textContent = agreement.signedAt ? formatSignedAt.format(new Date(agreement.signedAt)) : '—';
+
+      const actions = row.insertCell();
+      actions.className = 'admin-table__actions';
+      actions.innerHTML = `<div class="admin-table__action-list">
+        <a class="admin-table__action admin-table__action--icon no-underline" href="${href}" title="Edit" aria-label="Edit agreement for ${escapeAttribute(agreement.clientName || 'client')}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </a>
+        <button class="admin-table__action admin-table__action--icon admin-table__action--delete" type="button" title="Delete" aria-label="Delete agreement for ${escapeAttribute(agreement.clientName || 'client')}" data-delete-agreement="${agreement.id}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+        </button>
+      </div>`;
+    }
+
+    updateColumns();
+    table.hidden = sorted.length === 0;
+    emptyNote.hidden = sorted.length > 0;
+    emptyMessage.textContent = agreements.length
+      ? 'No maintenance agreements match your search.'
+      : 'No maintenance agreements yet.';
+    status.textContent = '';
+    status.classList.remove('text-admin-alert');
+  };
+
+  const escapeAttribute = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
+
+  async function loadAgreements() {
+    const response = await fetch('/.netlify/functions/maintenance-agreements');
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Unable to load maintenance agreements.');
+    agreements = result;
+    renderAgreements();
+    filters.hidden = false;
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(columnStorageKey));
+    if (Array.isArray(saved) && columnToggles.some((toggle) => saved.includes(toggle.value))) {
+      columnToggles.forEach((toggle) => {
+        toggle.checked = saved.includes(toggle.value);
+      });
+    }
+  } catch {}
+
+  search.addEventListener('input', renderAgreements);
+  columns.addEventListener('change', () => {
+    updateColumns();
+    try {
+      const visible = columnToggles.filter((toggle) => toggle.checked).map((toggle) => toggle.value);
+      localStorage.setItem(columnStorageKey, JSON.stringify(visible));
+    } catch {}
+  });
+  document.addEventListener('click', (event) => {
+    if (columns.open && !columns.contains(event.target)) columns.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !columns.open || document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    columns.open = false;
+    columns.querySelector('summary').focus();
+  });
+
+  page.querySelectorAll('[data-agreement-sort]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const nextKey = button.dataset.agreementSort;
+      sortDirection = sortKey === nextKey ? sortDirection * -1 : 1;
+      sortKey = nextKey;
+      page.querySelectorAll('[data-agreement-sort]').forEach((sortButton) => {
+        const active = sortButton.dataset.agreementSort === sortKey;
+        sortButton.closest('th').setAttribute('aria-sort', active ? sortDirection === 1 ? 'ascending' : 'descending' : 'none');
+        page.querySelector(`[data-sort-indicator="${sortButton.dataset.agreementSort}"]`).textContent = active ? sortDirection === 1 ? '↑' : '↓' : '↕';
+      });
+      renderAgreements();
+    });
+  });
+
+  rows.addEventListener('click', async (event) => {
+    const deleteButton = event.target.closest('[data-delete-agreement]');
+    if (deleteButton) {
+      const agreement = agreements.find(({ id }) => id === deleteButton.dataset.deleteAgreement);
+      if (!agreement) return;
+      const clientName = agreement.clientName || 'this client';
+      if (!await confirmAdminAction(`Delete the agreement for ${clientName}? This cannot be undone.`, {
+        title: 'Delete Agreement',
+        confirmLabel: 'Delete',
+      })) return;
+      deleteButton.disabled = true;
+      try {
+        const response = await fetch('/.netlify/functions/maintenance-agreements', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: agreement.id }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Unable to delete the agreement.');
+        await loadAgreements();
+      } catch (error) {
+        status.classList.add('text-admin-alert');
+        status.textContent = error.message || 'Unable to delete the agreement.';
+        deleteButton.disabled = false;
+      }
+      return;
+    }
+    if (event.target.closest('a')) return;
+    const row = event.target.closest('tr[data-detail-url]');
+    if (row) window.location.href = row.dataset.detailUrl;
+  });
+
+  rows.addEventListener('keydown', (event) => {
+    if (!['Enter', ' '].includes(event.key) || event.target.closest('a, button')) return;
+    const row = event.target.closest('tr[data-detail-url]');
+    if (row) window.location.href = row.dataset.detailUrl;
+  });
+
+  try {
+    const user = await getUser();
+    if (!user?.roles?.includes('admin')) {
+      window.location.href = '/admin/';
+    } else {
+      isAdmin = true;
+      await loadAgreements();
+    }
+  } catch (error) {
+    status.classList.add('text-admin-alert');
+    status.textContent = error.message || 'Unable to load maintenance agreements.';
+  } finally {
+    loader.hidden = true;
+  }
+
+  if (isAdmin && document.querySelector('[data-dev-sync="agreements"]')) {
+    attachDevelopmentSync(page, loadAgreements);
+  }
+</script>

@@ -1,0 +1,17 @@
+[
+  {
+    "className": "facebook",
+    "link": "https://www.facebook.com/craftandfn",
+    "title": "Facebook"
+  },
+  {
+    "className": "linkedin",
+    "link": "https://www.linkedin.com/company/craft-and-function",
+    "title": "LinkedIn"
+  },
+  {
+    "className": "rss",
+    "link": "/feed.xml",
+    "title": "RSS"
+  }
+]

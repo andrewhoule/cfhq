@@ -1,0 +1,122 @@
+/* Clamp settings created here - https://clamp.font-size.app/ */
+/* Viewport min/max - 768 / 1500 */
+
+@font-face {
+  font-display: swap;
+  font-family: 'Viktor Script Caps';
+  src: url('/assets/fonts/viktor-script-caps.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Domine';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/assets/fonts/domine-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Domine';
+  font-style: normal;
+  font-weight: 500;
+  src: url('/assets/fonts/domine-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Domine';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/assets/fonts/domine-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Domine';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/assets/fonts/domine-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 300;
+  src: url('/assets/fonts/nunito-sans-300.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: italic;
+  font-weight: 300;
+  src: url('/assets/fonts/nunito-sans-300-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/assets/fonts/nunito-sans-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: italic;
+  font-weight: 400;
+  src: url('/assets/fonts/nunito-sans-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 600;
+  src: url('/assets/fonts/nunito-sans-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: italic;
+  font-weight: 600;
+  src: url('/assets/fonts/nunito-sans-600-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 700;
+  src: url('/assets/fonts/nunito-sans-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito Sans';
+  font-style: italic;
+  font-weight: 700;
+  src: url('/assets/fonts/nunito-sans-700-italic.woff2') format('woff2');
+}
+
+:root {
+  --font-family--primary: 'Nunito Sans', sans-serif;
+  --font-family--secondary: 'Literata', serif;
+  --font-family--tertiary: 'Viktor Script Caps', sans-serif;
+  --font-size--h1: clamp(2.5rem, calc(1.911rem + 1.571vw), 3.875rem); /* min: 40px, max: 62px */
+  --font-size--h2: clamp(2rem, calc(1.518rem + 1.286vw), 3.125rem); /* min: 32px, max: 50px */
+  --font-size--h3: clamp(1.5rem, 0.7131rem + 1.6393vw, 2.25rem); /* 24 / 36 */
+  --font-size--h4: clamp(1.3125rem, 0.7223rem + 1.2295vw, 1.875rem); /* 21 / 30 */
+  --font-size--h5: clamp(0.8125rem, 0.7469rem + 0.1366vw, 0.875rem); /* 13 / 14 */
+  --font-size--h6: clamp(0.8125rem, 0.7469rem + 0.1366vw, 0.875rem); /* 13 / 14 */
+  --font-size--hero: clamp(3.375rem, -0.4283rem + 7.9235vw, 7rem); /* 54 / 112 */
+  --font-size--p-xl: clamp(1.625rem, calc(1.518rem + 0.286vw), 1.875rem); /* min: 26px, max: 30px */
+  --font-size--p-lg: clamp(1.25rem, 0.9877rem + 0.5464vw, 1.5rem); /* 20 / 24 */
+  --font-size--p: clamp(1.188rem, calc(1.107rem + 0.214vw), 1.375rem); /* min: 19px, max: 22px */
+  --font-size--p-sm: clamp(1rem, 0.8689rem + 0.2732vw, 1.125rem); /* 16 / 18 */
+  --font-size--p-xs: clamp(0.75rem, 0.6189rem + 0.2732vw, 0.875rem); /* 12 / 14 */
+}

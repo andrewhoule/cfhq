@@ -1,0 +1,14 @@
+<nav class="link-nav {{ contact_nav__classes }}">
+  <ul>
+    {% for item in contactNav %}
+      <li>
+        <a
+          href="{{ item.link }}"
+          target="_blank"
+        >
+          {{ item.title }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav><!-- /.link-nav -->

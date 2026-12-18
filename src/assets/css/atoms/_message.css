@@ -1,0 +1,16 @@
+.message {
+  background-color: var(--message-background-color, var(--color--white));
+  border: var(--border-width) solid var(--message-border-color, var(--color--beige));
+  border-radius: var(--border-radius);
+  color: var(--message-color, var(--color--navy));
+  font-size: var(--font-size--p-lg);
+  font-weight: 500;
+  padding: var(--gap--sm);
+  text-align: center;
+
+  &--success {
+    --message-background-color: var(--color--turquoise);
+    --message-border-color: var(--color--navy);
+    --message-color: var(--color--khaki);
+  }
+}

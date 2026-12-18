@@ -1,0 +1,7 @@
+.accordions {
+  > * {
+    &:first-child {
+      border-top: var(--border-width) solid var(--border-color);
+    }
+  }
+}

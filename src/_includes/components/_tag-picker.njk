@@ -1,0 +1,10 @@
+{% macro tagPicker(id, placeholder) %}
+  <label for="{{ id }}-search" id="{{ id }}-label">Tags</label>
+  <div class="tag-picker" data-tag-picker>
+    <div class="tag-picker__control">
+      <input id="{{ id }}-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ id }}-options" autocomplete="off" placeholder="{{ placeholder }}" data-tag-search>
+      <button class="tag-picker__toggle" type="button" tabindex="-1" aria-label="Toggle Tag Choices" data-tag-toggle>▾</button>
+    </div>
+    <ul class="tag-picker__options" id="{{ id }}-options" role="listbox" aria-labelledby="{{ id }}-label" data-tag-options hidden></ul>
+  </div>
+{% endmacro %}

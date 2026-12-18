@@ -1,0 +1,426 @@
+---
+title: Create Maintenance Agreement
+layout: layouts/admin.njk
+meta_description: Create a maintenance agreement.
+---
+
+<section data-create-maintenance-agreement>
+    <a class="mb-3 inline-flex items-center gap-1.5 text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/admin/maintenance-agreements/">
+      <span aria-hidden="true">←</span> Back to Agreements
+    </a>
+    <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]" data-agreement-page-title>Create Maintenance Agreement</h1>
+      <div class="ml-auto grid max-w-full grid-cols-2 gap-2">
+        <button class="inline-flex cursor-pointer items-center justify-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10 disabled:cursor-default disabled:opacity-55" type="button" disabled data-save-pdf>
+          <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h6M8 14h2a1.5 1.5 0 0 1 0 3H8v-3Zm6 0h1a2 2 0 0 1 0 4h-1v-4Zm5 0h-2v4m0-2h2"/></svg>
+          Save As PDF
+        </button>
+        <button class="inline-flex cursor-pointer items-center justify-center gap-2 border border-solid border-transparent bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="button" disabled data-save-draft>
+          <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h10V3M7 21v-7h10v7"/></svg>
+          Save Draft
+        </button>
+      </div>
+    </div>
+    {% include "components/_admin-flash.njk" %}
+
+    <form class="mt-4 grid max-w-212 gap-5 pt-4" data-maintenance-agreement-form>
+      <div class="grid gap-5">
+        <div class="grid gap-1.5 text-sm font-semibold">
+          <label for="maintenance-agreement-recipient">Contact</label>
+          <div class="relative min-w-0" data-recipient-picker>
+            <input class="w-full rounded-md border border-admin-border bg-white py-2 pl-3 pr-10 text-base font-normal" id="maintenance-agreement-recipient" name="recipient" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="maintenance-agreement-options" placeholder="Loading contacts…" required disabled data-recipient-search>
+            <button class="absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded-md text-admin-blue disabled:cursor-default" type="button" aria-label="Browse Contacts" aria-expanded="false" aria-controls="maintenance-agreement-options" disabled data-recipient-toggle>
+              <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="absolute inset-x-0 top-full z-10 mt-1 rounded-md border border-admin-border bg-white text-base font-normal shadow-lg" hidden data-recipient-menu>
+              <ul class="m-0 max-h-64 list-none overflow-y-auto rounded-md p-0 [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2 [&>li:hover]:bg-admin-khaki [&>li[aria-selected=true]]:bg-admin-khaki" id="maintenance-agreement-options" role="listbox" aria-label="Contacts" data-recipient-options></ul>
+              <p class="m-0 px-3 py-2" role="status" hidden data-recipient-no-results>No matching contacts.</p>
+            </div>
+          </div>
+          <small class="font-normal">Select the contact who will receive this agreement.</small>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5 text-sm font-semibold">
+            <label for="maintenance-agreement-start-date">Start date</label>
+            <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" id="maintenance-agreement-start-date" name="startDate" type="date" required data-start-date>
+          </div>
+          <div class="grid gap-1.5 text-sm font-semibold">
+            <label for="maintenance-agreement-end-date">End date</label>
+            <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" id="maintenance-agreement-end-date" name="endDate" type="date" required data-end-date>
+          </div>
+        </div>
+      </div>
+
+    </form>
+
+    <article class="mt-10 box-border max-w-212 bg-white p-6 text-base leading-relaxed text-admin-navy shadow-sm sm:p-10" data-agreement-preview>
+      <img class="mb-9 block w-45" src="/admin/img/admin-logo.svg" alt="Craft and Function">
+      <h2 class="m-0 mb-7 text-2xl">Ongoing Maintenance Agreement</h2>
+
+      <dl class="mb-8 grid grid-cols-1 gap-x-5 gap-y-1 [&_dd]:m-0 [&_dt]:font-bold [&_dd+dt]:mt-2 sm:grid-cols-[160px_1fr] sm:[&_dd+dt]:mt-0">
+        <dt>BETWEEN:</dt><dd data-agreement-client></dd>
+        <dt>AND:</dt><dd>Craft and Function</dd>
+        <dt>EFFECTIVE:</dt><dd data-agreement-dates></dd>
+      </dl>
+
+      <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine" data-agreement-editor-region>
+      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Agreement text formatting" data-agreement-editor-toolbar>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 italic hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">Heading</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bulleted list" aria-pressed="false" data-agreement-editor-action="bulletList">Bulleted List</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Numbered list" aria-pressed="false" data-agreement-editor-action="orderedList">Numbered List</button>
+      </div>
+      <div class="min-h-64 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_h2:first-child]:mt-0 [&_li]:mb-0 [&_li_p]:mb-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-agreement-terms-editor></div>
+      </div>
+
+      <div class="mt-24 grid grid-cols-1 gap-16 sm:grid-cols-2">
+        <div class="border-t border-solid border-[#777] pt-2">
+          Andrew Houle<br>Craft and Function
+        </div>
+        <div class="border-t border-solid border-[#777] pt-2">
+          <span data-agreement-client-name></span><br>
+          <span data-agreement-client-organization></span>
+        </div>
+      </div>
+    </article>
+
+    <div class="mt-6 flex max-w-212 flex-wrap items-center gap-3" data-send-actions{% if env.localEmail %} data-local-email{% endif %}>
+      <button class="admin-list-add disabled:cursor-default disabled:opacity-55" type="button" disabled data-send-agreement>
+        Send Agreement
+      </button>
+      {% if env.localEmail %}
+      <p>Both signing emails are captured in MailHog during development.</p>
+      {% endif %}
+    </div>
+    <p class="empty:hidden data-[error=true]:text-admin-alert" aria-live="polite" data-form-status></p>
+  </section>
+
+<script type="module">
+  import { createAdminFlash } from '/admin/js/admin-flash.js';
+  import { getUser } from '/admin/js/neon-signup.bundle.js';
+  import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
+  import { createContactPicker } from '/admin/js/contact-picker.js';
+  import { createMaintenanceAgreementEditor, defaultAgreementTerms } from '/admin/js/maintenance-agreement-editor.bundle.js';
+
+  window.addEventListener('load', () => {
+    const page = document.querySelector('[data-create-maintenance-agreement]');
+    if (!page) return;
+
+    const form = page.querySelector('[data-maintenance-agreement-form]');
+    const recipientSearch = page.querySelector('[data-recipient-search]');
+    const startDateInput = page.querySelector('[data-start-date]');
+    const endDateInput = page.querySelector('[data-end-date]');
+    const status = page.querySelector('[data-form-status]');
+    const { show: showToast } = createAdminFlash(page);
+    const preview = page.querySelector('[data-agreement-preview]');
+    const sendActions = page.querySelector('[data-send-actions]');
+    const saveDraftButton = page.querySelector('[data-save-draft]');
+    const savePdfButton = page.querySelector('[data-save-pdf]');
+    const sendButton = page.querySelector('[data-send-agreement]');
+    const draftId = new URLSearchParams(window.location.search).get('id');
+    let agreementId = draftId || crypto.randomUUID();
+    let termsContent = defaultAgreementTerms;
+    let savedDraftFields = '';
+    let requestSent = false;
+    let requestInProgress = false;
+    const setStatus = (message, isError = false) => {
+      status.textContent = message;
+      status.dataset.error = isError ? 'true' : 'false';
+    };
+
+    const getRecipientLabel = (person) => {
+      const name = `${person.firstName || ''} ${person.lastName || ''}`.trim();
+      const identity = name || person.organization || person.email;
+      const details = [];
+      if (person.organization && person.organization !== identity) details.push(person.organization);
+      if (person.email && person.email !== identity) details.push(person.email);
+      return details.length ? `${identity} — ${details.join(' — ')}` : identity;
+    };
+
+    const recipientPicker = createContactPicker(page.querySelector('[data-recipient-picker]'), getRecipientLabel);
+    const agreementEditor = createMaintenanceAgreementEditor(
+      page.querySelector('[data-agreement-terms-editor]'),
+      page.querySelector('[data-agreement-editor-toolbar]'),
+      (content) => {
+        termsContent = content;
+        updateAgreement();
+      },
+    );
+
+    const loadAudience = async () => {
+      const response = await fetch('/.netlify/functions/contacts');
+      if (!response.ok) throw new Error('Unable to load contacts.');
+
+      const audience = await response.json();
+      return (Array.isArray(audience) ? audience : [])
+        .filter((person) => String(person.email || '').trim())
+        .sort((a, b) => getRecipientLabel(a).localeCompare(getRecipientLabel(b)));
+    };
+
+    const formatDate = (date) => new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date(`${date}T00:00:00Z`));
+
+    const getClientName = (person) => {
+      return `${person.firstName || ''} ${person.lastName || ''}`.trim()
+        || person.organization
+        || person.email;
+    };
+
+    const agreementFields = () => JSON.stringify([
+      recipientPicker.value()?.id || '',
+      startDateInput.value,
+      endDateInput.value,
+      termsContent,
+    ]);
+
+    const updateAgreement = () => {
+      const currentFields = agreementFields();
+      const person = recipientPicker.value();
+      const clientName = person ? getClientName(person) : 'Select a contact';
+      const validDates = startDateInput.value
+        && endDateInput.value
+        && endDateInput.value >= startDateInput.value;
+
+      preview.querySelector('[data-agreement-client]').textContent = clientName;
+      preview.querySelector('[data-agreement-dates]').textContent = validDates
+        ? `${formatDate(startDateInput.value)} - ${formatDate(endDateInput.value)}`
+        : 'Select valid agreement dates';
+      preview.querySelector('[data-agreement-client-name]').textContent = clientName;
+      preview.querySelector('[data-agreement-client-organization]').textContent = person?.organization
+        && person.organization !== clientName
+        ? person.organization
+        : '';
+      const ready = Boolean(person && validDates && form.checkValidity());
+      savePdfButton.disabled = !ready;
+      saveDraftButton.disabled = requestInProgress || requestSent || !ready || currentFields === savedDraftFields;
+      sendButton.disabled = requestInProgress || requestSent || !ready;
+    };
+
+    const setDefaultDates = () => {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date()).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+      const startDate = `${parts.year}-${parts.month}-${parts.day}`;
+      const nextYear = String(Number(parts.year) + 1);
+      const proposedEndDate = `${nextYear}-${parts.month}-${parts.day}`;
+      const parsedEndDate = new Date(`${proposedEndDate}T00:00:00Z`);
+      const endDate = parsedEndDate.toISOString().slice(0, 10) === proposedEndDate
+        ? proposedEndDate
+        : `${nextYear}-${parts.month}-${String(new Date(Date.UTC(Number(nextYear), Number(parts.month), 0)).getUTCDate()).padStart(2, '0')}`;
+
+      startDateInput.value = startDate;
+      endDateInput.value = endDate;
+      endDateInput.min = startDate;
+    };
+
+    const run = async () => {
+      const user = await getUser();
+      if (!user?.roles?.includes('admin')) {
+        window.location.href = '/admin/';
+        return;
+      }
+
+      const audienceMembers = await loadAudience();
+      recipientPicker.setChoices(audienceMembers);
+      if (!audienceMembers.length) setStatus('No contacts with email addresses were found.', true);
+      if (draftId) {
+        const response = await fetch(`/.netlify/functions/maintenance-agreements?id=${encodeURIComponent(draftId)}`);
+        const draft = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(draft.error || 'Unable to load the agreement draft.');
+        if (draft.deliveryStatus !== 'draft') throw new Error('Only unsent drafts can be edited.');
+        const person = audienceMembers.find(({ id }) => id === draft.contactId);
+        if (!person || !recipientPicker.setSelected(person)) throw new Error('The draft contact is no longer available.');
+        startDateInput.value = draft.startDate;
+        endDateInput.value = draft.endDate;
+        endDateInput.min = startDateInput.value;
+        termsContent = draft.termsContent || defaultAgreementTerms;
+        agreementEditor.commands.setContent(termsContent);
+        savedDraftFields = agreementFields();
+        page.querySelector('[data-agreement-page-title]').textContent = 'Edit Maintenance Agreement';
+      }
+      updateAgreement();
+    };
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+    savePdfButton.addEventListener('click', () => {
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        showToast('Allow pop-ups to save the agreement as a PDF.', true);
+        return;
+      }
+
+      const printableAgreement = preview.cloneNode(true);
+      printableAgreement.querySelector('[data-agreement-editor-toolbar]')?.remove();
+      printableAgreement.querySelector('[data-agreement-terms-editor]')?.removeAttribute('contenteditable');
+      printableAgreement.querySelector('[data-agreement-editor-region]')?.classList.remove(
+        'group', 'relative', 'rounded-md', 'border', 'border-admin-border', 'px-4', 'pb-3', 'pt-14',
+        'focus-within:border-admin-tangerine', 'focus-within:outline-2', 'focus-within:outline-admin-tangerine',
+      );
+      printableAgreement.classList.remove('mt-10', 'shadow-sm', 'max-w-212');
+      printableAgreement.classList.add('mx-auto', 'w-full', 'max-w-none');
+
+      const client = recipientPicker.value();
+      const fileTitle = `Maintenance Agreement - ${getClientName(client)}`.replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[character]);
+      printWindow.document.open();
+      printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${fileTitle}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,900&amp;display=swap"><link rel="stylesheet" href="/admin/styles/admin.css"></head><body class="bg-white p-8 text-admin-navy"><main>${printableAgreement.outerHTML}</main></body></html>`);
+      printWindow.document.close();
+      printWindow.addEventListener('load', async () => {
+        await printWindow.document.fonts?.ready;
+        await Promise.all([...printWindow.document.images].map((image) => image.decode().catch(() => {})));
+        printWindow.focus();
+        printWindow.print();
+      }, { once: true });
+    });
+    recipientSearch.addEventListener('input', updateAgreement);
+    recipientSearch.addEventListener('change', updateAgreement);
+
+    startDateInput.addEventListener('input', () => {
+      endDateInput.min = startDateInput.value;
+      endDateInput.setCustomValidity('');
+      updateAgreement();
+    });
+    endDateInput.addEventListener('input', () => {
+      endDateInput.setCustomValidity('');
+      updateAgreement();
+    });
+
+    saveDraftButton.addEventListener('click', async () => {
+      if (saveDraftButton.disabled || !form.reportValidity()) return;
+      const person = recipientPicker.value();
+      if (!person) {
+        setStatus('Select a contact.', true);
+        return;
+      }
+      if (endDateInput.value < startDateInput.value) {
+        endDateInput.setCustomValidity('End date must be on or after the start date.');
+        endDateInput.reportValidity();
+        return;
+      }
+      endDateInput.setCustomValidity('');
+
+      requestInProgress = true;
+      form.inert = true;
+      preview.inert = true;
+      saveDraftButton.disabled = true;
+      sendButton.disabled = true;
+      saveDraftButton.textContent = 'Saving…';
+      setStatus('');
+      try {
+        const response = await fetch('/.netlify/functions/maintenance-agreements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: agreementId,
+            contactId: person.id,
+            startDate: startDateInput.value,
+            endDate: endDateInput.value,
+            termsContent,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Unable to save the draft.');
+        savedDraftFields = agreementFields();
+        setStatus('');
+        showToast('Draft saved.');
+        page.querySelector('[data-agreement-page-title]').textContent = 'Edit Maintenance Agreement';
+        if (!draftId) window.history.replaceState({}, '', `${window.location.pathname}?id=${encodeURIComponent(agreementId)}`);
+      } catch (error) {
+        setStatus('');
+        showToast(error.message || 'Unable to save the draft.', true);
+      } finally {
+        form.inert = false;
+        preview.inert = false;
+        requestInProgress = false;
+        saveDraftButton.textContent = 'Save Draft';
+        updateAgreement();
+      }
+    });
+
+    sendButton.addEventListener('click', async () => {
+      if (sendButton.disabled) return;
+      if (!form.reportValidity()) return;
+      const person = recipientPicker.value();
+      if (!person) {
+        setStatus('Select a contact.', true);
+        return;
+      }
+      if (endDateInput.value < startDateInput.value) {
+        endDateInput.setCustomValidity('End date must be on or after the start date.');
+        endDateInput.reportValidity();
+        return;
+      }
+      endDateInput.setCustomValidity('');
+
+      const message = sendActions.hasAttribute('data-local-email')
+        ? `Send signing emails for ${getClientName(person)} to MailHog?`
+        : `Send the agreement to ${person.email} and andrew@craftandfunction.com for signature?`;
+      const confirmed = await confirmAdminAction(message, {
+        title: 'Send Agreement',
+        confirmLabel: 'Send Agreement',
+      });
+      if (!confirmed) return;
+
+      let sent = false;
+      const agreement = {
+        id: agreementId,
+        contactId: person.id,
+        startDate: startDateInput.value,
+        endDate: endDateInput.value,
+        termsContent,
+      };
+      requestInProgress = true;
+      form.inert = true;
+      preview.inert = true;
+      sendButton.disabled = true;
+      sendButton.textContent = 'Sending…';
+      setStatus('');
+      try {
+        const response = await fetch('/.netlify/functions/send-maintenance-agreement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(agreement),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Unable to send the agreement.');
+        sent = true;
+        if (result.sent) {
+          showToast(result.provider === 'MailHog'
+            ? 'Both signing emails were captured in MailHog.'
+            : `Agreement sent to ${person.email} and andrew@craftandfunction.com.`);
+        } else if (result.alreadySent) {
+          showToast('This agreement has already been sent. Create a new agreement to send another request.', true);
+        } else {
+          showToast(`Agreement saved, but ${result.provider} did not confirm both signing emails. Check ${result.provider} before retrying.`, true);
+        }
+      } catch (error) {
+        showToast(error.message || 'Unable to send the agreement.', true);
+      } finally {
+        preview.inert = sent;
+        form.inert = sent;
+        requestInProgress = false;
+        requestSent = sent;
+        sendButton.textContent = 'Send Agreement';
+        updateAgreement();
+      }
+    });
+
+    setDefaultDates();
+    updateAgreement();
+
+    run().catch((error) => {
+      recipientSearch.placeholder = 'Unable to load contacts';
+      setStatus(error.message || 'Unable to load contacts.', true);
+    });
+  });
+</script>

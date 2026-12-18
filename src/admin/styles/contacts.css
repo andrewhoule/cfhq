@@ -1,0 +1,207 @@
+:where([data-admin-view="/admin/contacts/"], [data-admin-maintenance-agreements]) {
+  .audience-search {
+    @apply box-border h-11 w-48 max-w-full py-2 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
+  }
+
+  .audience-columns {
+    @apply relative;
+  }
+
+  .audience-columns summary {
+    @apply inline-flex items-center gap-2 list-none py-2.25 px-3.5 border border-solid border-[#c9c9c9] bg-white text-admin-blue text-base leading-normal cursor-pointer;
+  }
+
+  .audience-columns summary::-webkit-details-marker {
+    @apply hidden;
+  }
+
+  .audience-columns__icon {
+    @apply w-4.5 h-4.5 flex-none;
+  }
+
+  .audience-columns__menu {
+    @apply absolute z-2 top-[calc(100%_+_6px)] right-[0] grid gap-2 min-w-47.5 p-3.5 border border-solid border-[#c9c9c9] rounded-lg bg-white shadow-[0_8px_24px_rgba(0,_0,_0,_0.12)];
+  }
+
+  .audience-columns__menu label {
+    @apply flex items-center gap-2 font-normal whitespace-nowrap;
+  }
+
+  .audience-columns__menu input {
+    @apply appearance-auto h-auto m-[0] w-auto;
+  }
+}
+
+:where([data-admin-view="/admin/contacts/"]) {
+  .audience-header__count {
+    @apply text-[#4a4a4a] text-lg font-normal leading-[1.4];
+  }
+
+  .audience-header__count strong {
+    @apply font-[inherit];
+  }
+
+  .audience-error {
+    @apply text-[#b00020] font-semibold mb-3;
+  }
+
+  .audience-filters label {
+    @apply font-semibold;
+  }
+
+  .audience-filters select {
+    @apply box-border h-11 max-w-full py-2 pr-6 pl-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
+  }
+
+  .audience-table {
+    @apply table-fixed;
+  }
+
+  .audience-table td {
+    @apply overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+
+  .audience-table td a {
+    @apply overflow-hidden block text-ellipsis;
+  }
+
+  .audience-table a {
+    @apply text-admin-turquoise underline;
+  }
+
+  .audience-table a:hover,
+  .audience-table a:focus-visible {
+    @apply text-admin-tangerine;
+  }
+
+  .audience-maintenance-status {
+    @apply inline-block py-0.75 px-2 rounded-full text-[0.78rem] font-bold leading-[1.3];
+  }
+
+  .audience-maintenance-status--active {
+    @apply bg-green-100 text-green-800;
+  }
+
+  .audience-maintenance-status--expired {
+    @apply bg-[color-mix(in_srgb,_var(--color-admin-alert)_10%,_#fff)] text-admin-alert-dark;
+  }
+
+  .audience-maintenance-status--pending {
+    @apply bg-[color-mix(in_srgb,_var(--color-admin-tangerine)_18%,_#fff)] text-admin-coffee;
+  }
+
+  .audience-maintenance-date {
+    @apply ml-1.5 text-[#5a5a5a] text-[0.85rem];
+  }
+
+  .audience-table__sort {
+    @apply inline-flex items-center gap-1.5 p-[0] border-0 bg-transparent text-inherit [font:inherit] font-semibold [letter-spacing:inherit] [text-transform:inherit] cursor-pointer;
+  }
+
+  .audience-table__sort:hover,
+  .audience-table__sort:focus-visible {
+    @apply text-admin-blue underline;
+  }
+
+  .audience-table__sort::after {
+    @apply [content:"↕"] text-[0.9rem];
+  }
+
+  th[aria-sort="ascending"] .audience-table__sort::after {
+    @apply [content:"↑"];
+  }
+
+  th[aria-sort="descending"] .audience-table__sort::after {
+    @apply [content:"↓"];
+  }
+
+  .audience-table th,
+  .audience-table td {
+    @apply w-auto;
+  }
+
+  .audience-table th[hidden],
+  .audience-table td[hidden] {
+    @apply hidden;
+  }
+
+  .audience-edit-modal {
+    @apply fixed inset-0 w-[min(760px,_calc(100%_-_32px))] max-h-[calc(100vh_-_32px)] [margin:auto] p-[0] border-0 rounded-[14px] text-admin-blue shadow-[0_20px_60px_rgba(0,_0,_0,_0.28)];
+  }
+
+  .audience-edit-modal::backdrop {
+    @apply bg-[rgba(18,_26,_33,_0.88)];
+  }
+
+  .audience-edit-form {
+    @apply grid gap-5 m-[0] p-7;
+  }
+
+  .audience-edit-form h2 {
+    @apply m-[0];
+  }
+
+  .audience-edit-form__fields {
+    @apply grid grid-cols-2 gap-4;
+  }
+
+  .audience-edit-form__field {
+    @apply grid gap-1.5;
+  }
+
+  .audience-edit-form__field--full {
+    @apply col-span-full;
+  }
+
+  .audience-edit-form__field label {
+    @apply font-semibold;
+  }
+
+  .audience-edit-form__checkbox {
+    @apply flex items-center gap-2 font-semibold;
+  }
+
+  .audience-edit-form__checkbox input {
+    @apply appearance-auto w-auto p-[0];
+  }
+
+  .audience-edit-form__checkbox input:focus-visible {
+    @apply outline-2 outline-solid outline-admin-tangerine outline-offset-2;
+  }
+
+  .audience-edit-form__field input,
+  .audience-edit-form__field textarea {
+    @apply box-border py-2.75 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-base leading-tight;
+  }
+
+  .audience-edit-form__field textarea {
+    @apply min-h-30 resize-y;
+  }
+
+  .audience-edit-form__actions {
+    @apply flex justify-end gap-2.5;
+  }
+
+  .audience-edit-form__actions button {
+    @apply py-2.75 px-5 border border-solid border-admin-blue bg-white text-admin-blue [font:inherit] font-semibold cursor-pointer;
+  }
+
+  .audience-edit-form__actions button[type="submit"] {
+    @apply bg-admin-blue text-white;
+  }
+
+  .audience-edit-form__error {
+    @apply min-h-[1.4em] text-admin-alert font-semibold;
+  }
+
+  @media (max-width: 599px) {
+    .audience-edit-form__fields {
+      @apply grid-cols-1;
+    }
+
+    .audience-edit-form__field--full {
+      @apply col-auto;
+    }
+
+  }
+}

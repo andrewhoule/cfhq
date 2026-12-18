@@ -1,0 +1,18 @@
+---
+permalink: scripts.js
+eleventyExcludeFromCollections: true
+---
+
+{% set js %}
+{% include "node_modules/aos/dist/aos.js" %}
+{% include './assets/js/sitewide/aos.js' %}
+{% include './assets/js/sitewide/randomize.js' %}
+{% include './assets/js/layout/container.js' %}
+{% include './assets/js/atoms/accordion.js' %}
+{% include './assets/js/atoms/btn.js' %}
+{% include './assets/js/chrome/footer.js' %}
+{% include './assets/js/chrome/header.js' %}
+{% include './assets/js/chrome/nav-panel.js' %}
+{% endset %}
+
+{{ js | jsmin | safe }}

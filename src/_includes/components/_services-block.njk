@@ -1,0 +1,28 @@
+{% from "atoms/_callout.njk" import callout %}
+{% from "atoms/_service-card.njk" import service_card %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro services_block(args) %}
+  {% call container({
+    has_bottom_wave: args.has_bottom_wave,
+    has_top_wave: args.has_top_wave,
+    theme: args.theme
+  }) %}
+    {% if args.callout %}
+      {{ callout({
+        content: args.callout
+      })}}
+    {% endif %}
+
+    <div class="grid grid--3-cols">
+      {% for service in args.services %}
+        {{ service_card({
+          eyebrow: service.eyebrow,
+          icon_src: service.icon_src,
+          items: service.items,
+          title: service.title
+        })}}
+      {% endfor %}
+    </div><!-- /.grid grid--3-cols -->
+  {% endcall %}
+{% endmacro %}

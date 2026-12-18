@@ -1,0 +1,33 @@
+[build]
+  command = "npm run build"
+  publish = "_site"
+
+[dev]
+  command = "env ELEVENTY_ENV=development npx @11ty/eleventy --serve --port=8090"
+  framework = "#custom"
+  targetPort = 8090
+  port = 8890
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[functions.send-scheduled-emails]
+  schedule = "* * * * *"
+
+[[headers]]
+  for = "/maintenance-agreement/sign/*"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex"
+
+[[redirects]]
+  from = "/feed.xml"
+  to = "https://craftandfunction.com/feed.xml"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

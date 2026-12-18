@@ -1,0 +1,14 @@
+:root {
+  --link {
+    color: var(--link__color);
+    text-decoration: var(--link__text-decoration, underline);
+    text-decoration-color: var(--link__text-decoration-color, var(--link__color));
+    text-decoration-thickness: 0.05rem;
+    text-underline-offset: 0.4rem;
+    transition: color var(--transition-dur);
+
+    &:hover {
+      color: var(--link__color--hover);
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{% from "atoms/_button.njk" import button %}
+{% from "atoms/_rich-text.njk" import rich_text %}
+
+{% macro accordion(args) %}
+  <div class="accordion">
+    <button
+      aria-expanded="false"
+      class="accordion__heading"
+    >
+      {{ args.title }}
+    </button>
+
+    <div
+      aria-hidden="true"
+      class="accordion__details"
+      role="region"
+    >
+      <div class="accordion__details__inner">
+        {{ rich_text({
+          content: args.content
+        })}}
+
+        {% if args.link_url %}
+          {{ button({
+            layout: 'inline',
+            link_text: args.link_text or 'Learn More',
+            link_url: args.link_url,
+            size: 'md'
+          })}}
+        {% endif %}
+      </div><!-- /.accordion__details__inner -->
+    </div><!-- /.accordion__details -->
+  </div><!-- /.accordion -->
+{% endmacro %}

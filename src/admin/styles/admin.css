@@ -1,0 +1,172 @@
+@layer theme, base, components, utilities;
+@import "../../assets/css/settings/_colors.css" layer(theme);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "../../assets/css/atoms/_button-radius.css";
+@import "./admin-table.css" layer(components);
+@import "./tag-picker.css" layer(components);
+@import "./login.css" layer(components);
+@import "./contacts.css" layer(components);
+@import "./contact-detail.css" layer(components);
+@import "./latest-post.css" layer(components);
+@import "./campaigns.css" layer(components);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: normal;
+  font-weight: 300;
+  src: url("/assets/fonts/nunito-sans-300.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/assets/fonts/nunito-sans-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: normal;
+  font-weight: 600;
+  src: url("/assets/fonts/nunito-sans-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: normal;
+  font-weight: 700;
+  src: url("/assets/fonts/nunito-sans-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: italic;
+  font-weight: 300;
+  src: url("/assets/fonts/nunito-sans-300-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: italic;
+  font-weight: 400;
+  src: url("/assets/fonts/nunito-sans-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: italic;
+  font-weight: 600;
+  src: url("/assets/fonts/nunito-sans-600-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Nunito Sans";
+  font-style: italic;
+  font-weight: 700;
+  src: url("/assets/fonts/nunito-sans-700-italic.woff2") format("woff2");
+}
+
+@layer components {
+  .admin-page-header {
+    padding-bottom: 36px;
+    position: relative;
+  }
+
+  .admin-page-header::after {
+    background-color: color-mix(in srgb, var(--color-admin-blue) 30%, transparent);
+    content: '';
+    height: 8px;
+    inset: auto 0 0;
+    mask: url('/admin/img/admin-squiggle.svg') left center / 48px 8px round no-repeat;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .admin-info-note {
+    @apply flex items-center gap-3 rounded-[10px] border border-solid border-admin-blue/20 bg-admin-blue/5 px-4 py-3 text-sm text-admin-blue;
+  }
+
+  .admin-info-note p {
+    @apply m-0;
+  }
+}
+
+@source "../../admin.njk";
+@source "..";
+@source "../../_includes/layouts/admin.njk";
+@source "../../_includes/components/_tag-picker.njk";
+@source "../../_includes/components/_dev-sync-feedback.njk";
+@source "../../_includes/components/_admin-confirmation.njk";
+@source "../../_includes/components/_admin-list-loader.njk";
+@source "../js/admin-emails.js";
+@source "../js/tag-picker.js";
+
+@theme static {
+  --color-admin-khaki: #f1ece6;
+  --color-admin-navy: #121a21;
+  --color-admin-blue: var(--color--blue);
+  --color-admin-border: #d8cfc5;
+  --color-admin-alert: #c40000;
+  --color-admin-alert-dark: #800000;
+  --color-admin-tangerine: #e69135;
+  --color-admin-turquoise: #06666c;
+  --color-admin-coffee: #1a170e;
+  --color-admin-creamsicle: #ffc37a;
+  --font-admin-body: "Nunito Sans", sans-serif;
+  --font-admin-heading: "Literata", serif;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5;
+  --text-sm: 0.9375rem;
+}
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-admin-heading tracking-[-1px] text-admin-blue;
+  }
+
+  h1 {
+    @apply font-black;
+  }
+
+  h2, h3, h4, h5, h6 {
+    @apply font-bold;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-admin-blue;
+  }
+}
+
+@layer components {
+  :is(input, textarea, select):not([type="button"], [type="reset"], [type="submit"], [data-tag-search]):focus {
+    @apply border-admin-tangerine outline-2 outline-solid outline-offset-0 outline-admin-tangerine;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      .admin-sidebar-menu {
+        interpolate-size: allow-keywords;
+      }
+
+      .admin-sidebar-menu::details-content {
+        @apply overflow-clip;
+        block-size: 0;
+        transition: block-size 200ms ease, content-visibility 200ms allow-discrete;
+      }
+
+      .admin-sidebar-menu[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+}

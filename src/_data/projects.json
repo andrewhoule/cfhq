@@ -1,0 +1,72 @@
+[
+  {
+    "description": "Crafted a simple, modern website for an experienced real estate team",
+    "link": "https://hvpprealty.com",
+    "img_src": "../src/assets/img/projects/hvppr-1.jpg",
+    "img_src_2": "../src/assets/img/projects/hvppr-2.jpg",
+    "title": "Hudson Valley Premier Properties Realty"
+  },
+  {
+    "description": "Designed a website that reflects a legacy of trusted electrical service.",
+    "link": "https://luteselectrical.com",
+    "img_src": "../src/assets/img/projects/lutes-1.jpg",
+    "img_src_2": "../src/assets/img/projects/lutes-2.jpg",
+    "title": "Lutes Electric"
+  },
+  {
+    "description": "Extended an existing brand into a new region, letting the beautiful work speak for itself",
+    "link": "https://jh.howellsarc.com",
+    "img_src": "../src/assets/img/projects/jh-1.jpg",
+    "img_src_2": "../src/assets/img/projects/jh-2.jpg",
+    "title": "Howells Renovation Architects"
+  },
+  {
+    "description": "Crafted a brand and website for a church built for clarity and ease of use",
+    "link": "https://luthermemorialns.org",
+    "img_src": "../src/assets/img/projects/lmlc-1.jpg",
+    "img_src_2": "../src/assets/img/projects/lmlc-2.jpg",
+    "title": "Luther Memorial Lutheran Church"
+  },
+  {
+    "description": "Created a brand and website that is as warm and inviting as the B&B itself",
+    "link": "https://shinglekill.com",
+    "img_src": "../src/assets/img/projects/sf-1.jpg",
+    "img_src_2": "../src/assets/img/projects/sf-2.jpg",
+    "title": "Shinglekill"
+  },
+  {
+    "description": "Designed a fun, simple, one page website for a car wash to engage customers to subscribe",
+    "link": "https://northsalinacarwash.com",
+    "img_src": "../src/assets/img/projects/nscw-1.jpg",
+    "img_src_2": "../src/assets/img/projects/nscw-2.jpg",
+    "title": "North Salina Car Wash"
+  },
+  {
+    "description": "Crafted a brand for a startup venture partners group that evokes professionalism and trust",
+    "link": "https://unlockvp.com",
+    "img_src": "../src/assets/img/projects/unlock-1.jpg",
+    "img_src_2": "../src/assets/img/projects/unlock-2.jpg",
+    "title": "Unlock Venture Partners"
+  },
+  {
+    "description": "Built an elegant one page bookkeeper website, that allows the content to breathe",
+    "link": "https://buildingbetterbooks.com",
+    "img_src": "../src/assets/img/projects/bbb-1.jpg",
+    "img_src_2": "../src/assets/img/projects/bbb-2.jpg",
+    "title": "Building Better Books"
+  },
+  {
+    "description": "Built a website that showcases the craftsmanship of fine construction",
+    "link": "https://corneauconstruction.com",
+    "img_src": "../src/assets/img/projects/cc-1.jpg",
+    "img_src_2": "../src/assets/img/projects/cc-2.jpg",
+    "title": "Corneau Construction"
+  },
+  {
+    "description": "Designed a website and logo that builds on a tradition of being the neighborhood general store",
+    "link": "https://youngsace.com",
+    "img_src": "../src/assets/img/projects/youngs-1.jpg",
+    "img_src_2": "../src/assets/img/projects/youngs-2.jpg",
+    "title": "Young's Ace"
+  }
+]

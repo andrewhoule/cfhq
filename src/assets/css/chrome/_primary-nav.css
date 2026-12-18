@@ -1,0 +1,80 @@
+.header {
+  .primary-nav {
+    display: none;
+
+    @media (--xl) {
+      display: block;
+    }
+  }
+
+  .primary-nav__items {
+    display: flex;
+    gap: 0 var(--gap);
+    justify-content: center;
+  }
+
+  .primary-nav__item {
+    position: relative;
+
+    &--active {
+      &::after {
+        aspect-ratio: 2817 / 98;
+        background-color: var(--color--tangerine);
+        bottom: -1px;
+        content: '';
+        display: block;
+        height: 3px;
+        left: 0;
+        mask-image: url('/assets/img/sketchy-line.svg');
+        mask-position: center;
+        mask-repeat: no-repeat;
+        mask-size: cover;
+        position: absolute;
+        z-index: 1;
+        width: 100%;
+      }
+    }
+  }
+
+  .primary-nav__link {
+    color: var(--link__color);
+    display: block;
+    font-weight: 500;
+    position: relative;
+    transition: color var(--transition-dur);
+
+    &:hover {
+      color: var(--link__color--hover);
+    }
+  }
+}
+
+.nav-panel {
+  .primary-nav__item {
+    display: flex;
+    justify-content: center;
+  }
+
+  .primary-nav__link {
+    --link__text-decoration: none;
+    @apply (--link);
+    @apply (--h2);
+    display: inline-block;
+    padding: var(--gap-static--xs) 0;
+    position: relative;
+    text-align: center;
+
+  }
+
+  .primary-nav__item--active {
+    .primary-nav__link {
+      text-decoration: underline;
+      text-decoration-color: var(--color--turquoise);
+      text-decoration-thickness: 5px;
+
+      &:hover {
+        color: var(--color--white);
+      }
+    }
+  }
+}

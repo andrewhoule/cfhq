@@ -1,0 +1,10 @@
+.section-header-block__right {
+  font-size: var(--font-size--p-xl);
+  text-wrap: balance;
+
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap--sm);
+    }
+  }
+}

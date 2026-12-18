@@ -1,0 +1,43 @@
+:root {
+  --icons-list-icon-size: clamp(28px, calc(1.75rem + ((1vw - 7.68px) * 0.5464)), 32px);
+}
+
+.icons-list {
+  font-size: var(--font-size--p-lg);
+}
+
+.icons-list__item {
+  align-items: center;
+  display: flex;
+
+  &--email {
+    --icons-list-icon-url: url('/assets/icons/envelope.svg');
+  }
+
+  &--phone {
+    --icons-list-icon-url: url('/assets/icons/phone.svg');
+  }
+
+  &:not(:last-child) {
+    margin-bottom: var(--gap-static--xs);
+  }
+}
+
+.icons-list__link {
+  @apply (--link);
+  align-items: center;
+  display: flex;
+
+  &::before {
+    background-color: var(--color--blue);
+    content: "";
+    display: block;
+    height: var(--icons-list-icon-size);
+    margin-right: var(--gap-static--sm);
+    mask-image: var(--icons-list-icon-url, url('/assets/icons/arrow-right.svg'));
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    width: var(--icons-list-icon-size);
+  }
+}

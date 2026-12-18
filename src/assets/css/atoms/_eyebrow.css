@@ -1,0 +1,55 @@
+:root {
+  --eyebrow__color: var(--color--blue);
+
+  --eyebrow {
+    color: var(--eyebrow__color);
+    font-family: var(--font-family--tertiary);
+    font-size: var(--font-size--p-xs);
+  }
+}
+
+.eyebrow {
+  @apply (--eyebrow);
+
+  &--sketchy-mark {
+    display: inline-block;
+    line-height: 1;
+    line-height: 1.4;
+    margin-top: var(--gap--sm);
+    position: relative;
+
+    &::before {
+      background-color: var(--eyebrow__background-color, var(--color--creamsicle));
+      content: "";
+      height: calc(100% + var(--gap-static--sm) * 2);
+      left: 50%;
+      mask-image: url('/assets/icons/sketchy-mark.svg');
+      mask-position: left;
+      mask-repeat: no-repeat;
+      mask-size: stretch;
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: calc(100% + var(--gap-static--sm) * 2);
+    }
+  }
+
+  &--label {
+    --eyebrow__color: var(--eyebrow-label-color, var(--color--turquoise));
+    align-items: center;
+    display: inline-flex;
+  }
+
+  span {
+    position: relative;
+  }
+
+  a {
+    color: var(--eyebrow__color);
+    transition: color var(--transition-dur);
+
+    &:hover {
+      color: var(--color--tangerine);
+    }
+  }
+}

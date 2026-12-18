@@ -1,0 +1,58 @@
+{% from "atoms/_button.njk" import button %}
+{% from "atoms/_callout.njk" import callout %}
+{% from "atoms/_eyebrow.njk" import eyebrow %}
+{% from "atoms/_rich-text.njk" import rich_text %}
+{% from "atoms/_section-header.njk" import section_header %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro section_header_block(args) %}
+  {% call container({
+    css_class_list: args.css_class_list,
+    has_bottom_wave: args.has_bottom_wave,
+    has_top_wave: args.has_top_wave,
+    size: args.size or 'md',
+    theme: args.theme
+  }) %}
+    {% if args.callout %}
+      {{ callout({
+        content: args.callout
+      })}}
+    {% endif %}
+
+    <div class="
+      section-header-block
+      asymmetrical-columns
+      asymmetrical-columns--offset-right-col
+    ">
+      <div
+        class="section-header-block__left"
+        data-aos="fade-right"
+      >
+        {{ section_header({
+          eyebrow: args.eyebrow,
+          is_h1: args.is_h1,
+          title: args.title | safe
+        })}}
+      </div><!-- /.section-header-block__left -->
+
+      <div
+        class="section-header-block__right"
+        data-aos="fade-left"
+      >
+        {% if args.text %}
+          {{ rich_text({
+            content: args.text
+          })}}
+        {% endif %}
+
+        {% if args.link_url %}
+          {{ button({
+            link_text: args.link_text,
+            link_url: args.link_url,
+            on_click: args.on_click
+          })}}
+        {% endif %}
+      </div>
+    </div><!-- /.asymmetrical-columns -->
+  {% endcall %}
+{% endmacro %}

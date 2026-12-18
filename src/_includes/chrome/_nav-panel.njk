@@ -1,0 +1,28 @@
+{% set social_nav__classes = "nav-panel__social-nav" %}
+
+{% from "layouts/_container.njk" import container %}
+{% from "chrome/_primary-nav.njk" import primary_nav with context %}
+
+<section class="nav-panel">
+  <div class="nav-panel__top">
+    {% call container({
+      theme: "blue"
+    }) %}
+      {{ primary_nav({
+        items: primaryNav
+      })}}
+    {% endcall %}
+  </div><!-- /.nav-panel__top -->
+
+  <div class="nav-panel__bottom">
+    {% call container({
+      size: "full",
+      theme: "blue"
+    }) %}
+      <div class="grid grid--2-cols">
+        {% include "chrome/_contact-nav.njk" %}
+        {% include "chrome/_social-nav.njk" %}
+      </div><!-- /.grid grid--2-cols -->
+    {% endcall %}
+  </div><!-- /.nav-panel__bottom -->
+</section><!-- /.nav-panel -->

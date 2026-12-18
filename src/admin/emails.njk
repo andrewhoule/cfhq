@@ -1,0 +1,296 @@
+---
+title: Admin Send Latest Post
+layout: layouts/admin.njk
+meta_description: Admin emails.
+---
+
+{% from "components/_tag-picker.njk" import tagPicker %}
+
+<section data-admin-emails>
+  <nav class="mb-3" aria-label="Breadcrumb">
+    <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/admin/emails/manage/">← Back to Emails</a>
+  </nav>
+  <div class="admin-page-header">
+    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Send Latest Post</h1>
+  </div>
+  <div class="pointer-events-none fixed top-4 right-4 z-50 max-w-[calc(100%_-_2rem)] sm:top-6 sm:right-6">
+    <div class="flex items-center gap-2.5 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm font-semibold text-green-900 shadow-lg" data-latest-post-toast role="status" aria-atomic="true" hidden>
+      <svg class="size-5 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-latest-post-toast-icon><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      <span class="min-w-0 wrap-anywhere" data-latest-post-toast-message></span>
+    </div>
+  </div>
+  <p class="mb-4 empty:hidden text-admin-alert" role="alert" data-admin-error></p>
+  <div class="mt-4 grid max-w-265 gap-5 pt-4" data-admin-body>
+    <fieldset class="admin-email-fieldset">
+      <legend>Latest post preview</legend>
+      <div class="email-preview" data-email-preview>
+        <div class="admin-info-note" role="status"><svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><p>Loading latest post…</p></div>
+      </div>
+    </fieldset>
+    <fieldset class="admin-email-fieldset">
+      <legend>Recipients</legend>
+      {{ tagPicker("latest-post-tag", "Search tags") }}
+      <p class="recipient-count" role="status" data-recipient-count>0 recipients selected</p>
+    </fieldset>
+    <fieldset class="admin-email-fieldset">
+      <legend>Send options</legend>
+      <div class="email-input">
+        <label for="test-email" data-required-field><span>Test email address <span class="text-admin-alert" aria-hidden="true" data-required-marker>*</span></span></label>
+        <input id="test-email" class="admin-email-input" type="email" placeholder="you@example.com" data-test-email required>
+      </div>
+      <div class="email-actions">
+        <button type="button" data-send-test><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>Send Test</button>
+        <button type="button" disabled data-send-audience><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Send To Audience</button>
+      </div>
+    </fieldset>
+  </div>
+</section>
+
+<script type="module">
+  import { getUser } from '/admin/js/neon-signup.bundle.js';
+  import { createTagPicker } from '/admin/js/tag-picker.js';
+
+  window.addEventListener('load', () => {
+    const gate = document.querySelector('[data-admin-emails]');
+    if (!gate) return;
+
+    const errorEl = gate.querySelector('[data-admin-error]');
+    const toast = gate.querySelector('[data-latest-post-toast]');
+    const toastMessage = gate.querySelector('[data-latest-post-toast-message]');
+    const toastIcon = gate.querySelector('[data-latest-post-toast-icon]');
+    const previewEl = gate.querySelector('[data-email-preview]');
+    const countEl = gate.querySelector('[data-recipient-count]');
+    const testEmailInput = gate.querySelector('[data-test-email]');
+    const sendTestButton = gate.querySelector('[data-send-test]');
+    const sendAudienceButton = gate.querySelector('[data-send-audience]');
+
+    let currentPost = null;
+    let audience = [];
+    let toastTimer;
+
+    const showToast = (message, isError = false) => {
+      clearTimeout(toastTimer);
+      toast.classList.toggle('border-green-300', !isError);
+      toast.classList.toggle('bg-green-50', !isError);
+      toast.classList.toggle('text-green-900', !isError);
+      toast.classList.toggle('border-red-300', isError);
+      toast.classList.toggle('bg-red-50', isError);
+      toast.classList.toggle('text-red-900', isError);
+      toastIcon.classList.toggle('text-green-700', !isError);
+      toastIcon.classList.toggle('text-red-700', isError);
+      toastIcon.innerHTML = isError
+        ? '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>'
+        : '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>';
+      toast.setAttribute('role', isError ? 'alert' : 'status');
+      toastMessage.textContent = message;
+      toast.hidden = false;
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
+    };
+
+    const renderPreviewHtml = (html) => {
+      if (!html) {
+        previewEl.innerHTML = '<div class="admin-info-note"><svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><p>No preview available.</p></div>';
+        return;
+      }
+
+      previewEl.innerHTML = '';
+      const iframe = document.createElement('iframe');
+      iframe.title = 'Email preview';
+      iframe.srcdoc = html;
+      previewEl.appendChild(iframe);
+    };
+
+    const fetchLatestPost = async () => {
+      const response = await fetch('/feed.xml');
+      if (!response.ok) {
+        throw new Error('Unable to load RSS feed.');
+      }
+
+      const text = await response.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(text, 'application/xml');
+      const item = doc.querySelector('item');
+      if (!item) return null;
+
+      const link = item.querySelector('link')?.textContent || '';
+      return { link };
+    };
+
+    const fetchPreviewHtml = async (itemLink) => {
+      const response = await fetch('/.netlify/functions/latest-post-email-preview', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ itemLink }),
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || 'Unable to load preview.');
+      }
+
+      return response.text();
+    };
+
+    const loadTags = async () => {
+      const response = await fetch('/.netlify/functions/contact-tags');
+
+      if (!response.ok) {
+        throw new Error('Unable to load audience tags.');
+      }
+
+      const data = await response.json();
+      const tags = Array.isArray(data.tags) ? data.tags : [];
+      return tags.filter((tag) => !String(tag).startsWith('Contact Import'));
+    };
+
+    const loadAudience = async () => {
+      const response = await fetch('/.netlify/functions/contacts');
+
+      if (!response.ok) {
+        throw new Error('Unable to load audience data.');
+      }
+
+      return response.json();
+    };
+
+    const loadSession = async () => {
+      const user = await getUser();
+      if (!user?.roles?.includes('admin')) {
+        window.location.href = '/admin/';
+        return null;
+      }
+
+      return user;
+    };
+
+    const run = async () => {
+      const token = await loadSession();
+      if (!token) return;
+
+      try {
+        const [latestPost, tags, audienceData] = await Promise.all([
+          fetchLatestPost(),
+          loadTags(),
+          loadAudience(),
+        ]);
+        currentPost = latestPost;
+        audience = Array.isArray(audienceData) ? audienceData : [];
+        tagPicker.reset([...tags.filter((tag) => String(tag).toLowerCase() !== 'untagged'), 'Untagged']);
+        if (latestPost) {
+          const html = await fetchPreviewHtml(latestPost.link);
+          renderPreviewHtml(html);
+        } else {
+          renderPreviewHtml('');
+        }
+
+      } catch (error) {
+        errorEl.textContent = error.message || 'Unable to load email data.';
+      }
+    };
+
+    const getSelectedTags = () => {
+      return tagPicker.values().map((tag) => tag.toLowerCase() === 'untagged' ? 'untagged' : tag);
+    };
+
+    const updateRecipientCount = () => {
+      const selected = getSelectedTags().map((tag) => String(tag).toLowerCase());
+      sendAudienceButton.disabled = selected.length === 0;
+      if (!Array.isArray(audience) || !audience.length) {
+        countEl.textContent = '0 recipients selected';
+        return;
+      }
+
+      if (!selected.length) {
+        countEl.textContent = '0 recipients selected';
+        return;
+      }
+
+      const recipients = new Set();
+      audience.forEach((person) => {
+        const email = String(person.email || '').trim();
+        if (!email) return;
+        const tags = Array.isArray(person.tags) ? person.tags : [];
+        const normalized = tags.map((tag) => String(tag).toLowerCase());
+        const isUntagged = normalized.length === 0;
+        const matches = selected.some((tag) => {
+          if (tag === 'untagged') return isUntagged;
+          return normalized.includes(tag);
+        });
+        if (matches) recipients.add(email.toLowerCase());
+      });
+
+      countEl.textContent = `${recipients.size} recipient${recipients.size === 1 ? '' : 's'} selected`;
+    };
+
+    const tagPicker = createTagPicker(gate.querySelector('[data-tag-picker]'), { onChange: updateRecipientCount });
+
+    const sendEmail = async (mode) => {
+      clearTimeout(toastTimer);
+      toast.hidden = true;
+      errorEl.textContent = '';
+
+      if (!currentPost) {
+        showToast('No RSS post available to send.', true);
+        return;
+      }
+      if (mode === 'audience' && !getSelectedTags().length) {
+        showToast('Select at least one tag before sending to your contacts.', true);
+        gate.querySelector('[data-tag-search]')?.focus();
+        return;
+      }
+
+      const payload = {
+        mode,
+        tags: getSelectedTags(),
+        itemLink: currentPost.link,
+      };
+
+      if (mode === 'test') {
+        const email = (testEmailInput.value || '').trim();
+        if (!email) {
+          showToast('Enter a test email address.', true);
+          testEmailInput.focus();
+          return;
+        }
+        if (!testEmailInput.validity.valid) {
+          showToast('Enter a valid test email address.', true);
+          testEmailInput.focus();
+          return;
+        }
+        payload.testEmail = email;
+      }
+
+      const sendButtons = [sendTestButton, sendAudienceButton];
+      sendButtons.forEach((button) => { button.disabled = true; });
+      try {
+        const response = await fetch('/.netlify/functions/latest-post-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) throw new Error(await response.text() || 'Failed to send email.');
+
+        const result = await response.json();
+        showToast(mode === 'test'
+          ? `Test email sent to ${payload.testEmail}`
+          : `Sent to ${result.sent || 0} recipients.`);
+      } catch (error) {
+        showToast(error.message || 'Failed to send email.', true);
+      } finally {
+        sendTestButton.disabled = false;
+        updateRecipientCount();
+      }
+    };
+
+    sendTestButton.addEventListener('click', () => sendEmail('test'));
+    sendAudienceButton.addEventListener('click', () => sendEmail('audience'));
+
+    run().then(updateRecipientCount).catch(() => {
+      errorEl.textContent = 'Session expired. Please sign in again.';
+      window.location.href = '/admin/';
+    });
+  });
+</script>

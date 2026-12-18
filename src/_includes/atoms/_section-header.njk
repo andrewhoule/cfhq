@@ -1,0 +1,30 @@
+{% from "atoms/_eyebrow.njk" import eyebrow %}
+{% from "atoms/_rich-text.njk" import rich_text %}
+
+{% macro section_header(args) %}
+  <div class="section-header">
+    {% if args.eyebrow %}
+      {{ eyebrow({
+        text: args.eyebrow
+      })}}
+    {% endif %}
+
+    {% set header_level = 'h2' %}
+    {% if args.is_h1 %}
+      {% set header_level = 'h1' %}
+    {% endif %}
+    {% if args.title %}
+      <{{ header_level }} class="section-header__title">
+        {{ args.title }}
+      </{{ header_level }}><!-- /.section-header__title -->
+    {% endif %}
+
+    {% if args.text %}
+      <div class="section-header__text">
+        {{ rich_text({
+          content: args.text
+        })}}
+      </div><!-- /.section-header__text -->
+    {% endif %}
+  </div>
+{% endmacro %}

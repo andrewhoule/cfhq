@@ -1,0 +1,71 @@
+:root {
+  --footer-logo-mark-size: clamp(4.5rem, calc(3.857rem + 1.714vw), 6rem); /* min: 72px, max: 96px */
+}
+
+.footer {
+  --container__padding-bottom: var(--gap--lg);
+  --container__padding-top: calc(var(--gap--lg) + var(--footer-logo-mark-size) / 2);
+  position: relative;
+  z-index: 5;
+}
+
+.footer__logo-mark {
+  aspect-ratio: 1 / 1;
+  display: block;
+  left: 50%;
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -50%);
+  transition: all var(--transition-dur);
+  width: var(--footer-logo-mark-size);
+  z-index: 2;
+
+  &::after {
+    aspect-ratio: 1 / 1;
+    background-image: url('/assets/img/logo-mark.svg');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    content: "";
+    display: block;
+    height: 100%;
+    transition: transform var(--transition-dur--slow);
+    width: 100%;
+  }
+
+  &:hover {
+    &::after {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* Footer Top */
+
+.footer__top__nav {
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap--xs);
+    }
+  }
+}
+
+.footer__social-nav {
+  margin-top: var(--gap--sm);
+}
+
+.footer__title {
+  @apply (--h5);
+}
+
+.footer__logo {
+  --logo-width: clamp(260px, calc(16.25rem + ((1vw - 4.5px) * 5.7143)), 320px);
+}
+
+/* Footer Bottom */
+
+.footer__bottom {
+  &:not(:first-child) {
+    margin-top: var(--container__padding-bottom);
+  }
+}

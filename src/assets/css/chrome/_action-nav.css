@@ -1,0 +1,14 @@
+:root {
+  --action-nav-gap: var(--gap--sm);
+}
+
+.action-nav__items {
+  align-items: center;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 calc(var(--action-nav-gap) / 2 * -1);
+}
+
+.action-nav__item {
+  padding: calc(var(--action-nav-gap) / 2);
+}

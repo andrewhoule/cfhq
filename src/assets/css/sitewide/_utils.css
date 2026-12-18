@@ -1,0 +1,36 @@
+:root {
+  --sr-only {
+    border: 0;
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+}
+
+.sr-only {
+  @apply (--sr-only);
+}
+
+.no-scroll {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.text-lg {
+  font-size: var(--font-size--p-lg);
+}
+
+.text-xl {
+  font-size: var(--font-size--p-xl);
+}
+
+.text-right--on-lg {
+  @media (--lg) {
+    text-align: right;
+  }
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"{% if env.environment != "production" %} class="aos-disabled"{% endif %}>
+<head>
+  <!-- Meta -->
+  {% set meta = {
+    meta_description: meta_description,
+    meta_image: meta_image,
+    meta_title: meta_title,
+    excerpt: excerpt,
+    feature_image: feature_image,
+    page_url: page.url,
+    site_title: site.title,
+    site_url: site.url,
+    title: title
+  } | meta %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="description" content="{{ meta.description }}">
+  <meta property="og:title" content="{{ meta.title }}">
+  <meta property="og:url" content="{{ meta.url }}">
+  <meta property="og:description" content="{{ meta.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ meta.image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ meta.title }}">
+  <meta name="twitter:description" content="{{ meta.description }}">
+  <meta name="twitter:url" content="{{ meta.url }}">
+  <meta name="twitter:image" content="{{ meta.image }}">
+  <title>{{ meta.title }}</title>
+
+  <!-- Favicons -->
+  <link rel="icon" href="{{ "/favicon.svg" | url }}">
+  <link rel="mask-icon" href="{{ "/mask-icon.svg" | url }}" color="#21303c">
+  <link rel="apple-touch-icon" href="{{ "/apple-touch-icon.png" | url }}">
+  <link rel="manifest" href="{{ "/manifest.json" | url }}">
+  <meta name="theme-color" content="#21303c">
+
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Epilogue:ital,wght@0,100..900;1,100..900&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&display=swap">
+  {% block stylesheets %}<link rel="stylesheet" href="/assets/css/app.css">{% endblock %}
+  {% block head_extra %}{% endblock %}
+</head>
+<body{% block body_attributes %}{% endblock %}>
+  {% block header %}
+    {% from "chrome/_header.njk" import header with context %}
+    {% include "chrome/_nav-panel.njk" %}
+
+    <div class="header-and-main">
+      {{ header({
+        items: primaryNav,
+        theme: header_theme or "blue"
+      })}}
+  {% endblock %}
+    <main
+      class="main"
+      role="main"
+    >
+      {% block body %}
+        {{ content | safe }}
+      {% endblock %}
+    </main>
+  </div><!-- /.header-and-main -->
+
+  {% block footer %}
+    {% include "chrome/_footer.njk" %}
+  {% endblock %}
+  {% block scripts %}
+    <script>
+      const hasAdminAuthToken = ['invite_token=', 'recovery_token=']
+        .some((token) => window.location.hash.includes(token));
+      if (hasAdminAuthToken && window.location.pathname !== '/admin/') {
+        window.location.replace(`/admin/${window.location.hash}`);
+      }
+    </script>
+    <script src="/scripts.js" defer></script>
+  {% endblock %}
+</body>
+</html>

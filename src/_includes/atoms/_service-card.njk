@@ -1,0 +1,43 @@
+{% macro service_card(data) %}
+  <div
+    class="card"
+    data-aos="fade-up"
+  >
+    {% if data.icon_src %}
+      <div class="
+        card__img-wrap
+        card__img-wrap--icon
+      ">
+        <img
+          alt="{{ data.eyebrow }}"
+          class="card__img"
+          src="{{ data.icon_src }}"
+        >
+      </div><!-- /.card__img-wrap -->
+    {% endif %}
+
+    <div class="card__details">
+      {% if data.eyebrow %}
+        <div class="card__eyebrow eyebrow eyebrow--label">
+          {{ data.eyebrow }}
+        </div><!-- /.card__eyebrow eyebrow eyebrow--label -->
+      {% endif %}
+
+      {% if data.title %}
+        <h3 class="card__title">
+          {{ data.title }}
+        </h3><!-- /.card__title -->
+      {% endif %}
+
+      {% if data.items %}
+        <div class="card__content rich-text">
+          <ul>
+            {% for item in data.items %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div><!-- /.card__content rich-text -->
+      {% endif %}
+    </div><!-- /.card__details -->
+  </div><!-- /.card -->
+{% endmacro %}

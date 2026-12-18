@@ -1,0 +1,17 @@
+{% macro button(args) %}
+  <a
+    class="
+      btn
+      btn--{{ args.layout or 'pill' }}
+      btn--forward
+      btn--{{ args.size or 'lg' }}
+      {% if args.css_class_list %}{{ args.css_class_list }}{% endif %}
+    "
+    href="{{ args.link_url }}"
+    {% if args.on_click %}
+      onclick="{{ args.on_click }}"
+    {% endif %}
+  >
+    {{ args.link_text }}
+  </a>
+{% endmacro %}

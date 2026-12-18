@@ -1,0 +1,651 @@
+---
+title: Admin Contacts
+layout: layouts/admin.njk
+meta_description: Admin contacts list.
+---
+
+{% from "components/_tag-picker.njk" import tagPicker %}
+{% from "components/_admin-list-loader.njk" import adminListLoader %}
+
+<section data-admin-audience>
+  <div class="admin-page-header audience-header flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Contacts</h1>
+      <div class="audience-header__count" hidden><strong data-audience-count>0</strong> people</div>
+    </div>
+    <div class="audience-filters flex min-w-0 flex-wrap items-center gap-2">
+      <input class="audience-search" type="search" placeholder="Search contacts" aria-label="Search by name, email, or organization" data-audience-search>
+      <select class="w-36" id="audience-tag-filter" aria-label="Filter by tag" data-audience-tag-filter>
+        <option value="">All tags</option>
+      </select>
+      <select class="w-46" aria-label="Filter by maintenance agreement" data-maintenance-filter>
+        <option value="">All maintenance</option>
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="expired">Expired</option>
+        <option value="none">None</option>
+      </select>
+      <details class="audience-columns">
+        <summary>
+          <svg class="audience-columns__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11"/></svg>
+          <span>Columns</span>
+        </summary>
+        <div class="audience-columns__menu">
+          <label><input type="checkbox" value="firstName" checked data-column-toggle> First name</label>
+          <label><input type="checkbox" value="lastName" checked data-column-toggle> Last name</label>
+          <label><input type="checkbox" value="email" checked data-column-toggle> Email</label>
+          <label><input type="checkbox" value="phone" data-column-toggle> Phone</label>
+          <label><input type="checkbox" value="address" data-column-toggle> Address</label>
+          <label><input type="checkbox" value="organization" checked data-column-toggle> Organization</label>
+          <label><input type="checkbox" value="maintenance" checked data-column-toggle> Maintenance</label>
+          <label><input type="checkbox" value="tags" checked data-column-toggle> Tags</label>
+          <label><input type="checkbox" value="subscription" checked data-column-toggle> Subscribed</label>
+        </div>
+      </details>
+      {% if env.developmentSync %}
+      <button class="admin-list-add admin-list-add--ghost" type="button" title="Sync from production" data-dev-sync="audience">
+        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
+        Sync
+      </button>
+      {% endif %}
+      <button class="admin-list-add" type="button" data-add-record>
+        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m4-12v6m-3-3h6"/></svg>
+        <span>Add</span>
+      </button>
+    </div>
+  </div>
+  {% if env.developmentSync %}
+  {% include "components/_dev-sync-feedback.njk" %}
+  {% endif %}
+  <div class="audience-error empty:hidden" data-audience-error></div>
+  {{ adminListLoader("Loading contacts…") }}
+  <div class="mt-4 pt-4" data-audience-list hidden>
+    <ul class="mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
+    <table class="admin-table audience-table [&_th]:py-2 [&_td]:py-2">
+      <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+        <tr>
+          <th data-column="firstName" aria-sort="none">
+            <button class="audience-table__sort" type="button" data-audience-sort="firstName">First Name</button>
+          </th>
+          <th data-column="lastName" aria-sort="none">
+            <button class="audience-table__sort" type="button" data-audience-sort="lastName">Last Name</button>
+          </th>
+          <th data-column="email">Email</th>
+          <th data-column="phone">Phone</th>
+          <th data-column="address">Address</th>
+          <th data-column="organization" aria-sort="none">
+            <button class="audience-table__sort" type="button" data-audience-sort="organization">Organization</button>
+          </th>
+          <th data-column="maintenance" aria-sort="none">
+            <button class="audience-table__sort" type="button" data-audience-sort="maintenanceAgreementStatus">Maintenance</button>
+          </th>
+          <th data-column="tags">Tags</th>
+          <th data-column="subscription">Subscribed</th>
+          <th class="admin-table__actions"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody data-audience-body></tbody>
+    </table>
+  </div>
+  <dialog class="audience-edit-modal" aria-labelledby="audience-edit-title" data-edit-modal>
+    <form class="audience-edit-form" data-edit-form>
+      <h2 id="audience-edit-title" data-edit-title>Edit contact</h2>
+      <div class="audience-edit-form__fields">
+        <div class="audience-edit-form__field"><label for="edit-first-name">First name</label><input id="edit-first-name" name="firstName" autocomplete="given-name"></div>
+        <div class="audience-edit-form__field"><label for="edit-last-name">Last name</label><input id="edit-last-name" name="lastName" autocomplete="family-name"></div>
+        <div class="audience-edit-form__field"><label for="edit-email">Email</label><input id="edit-email" name="email" type="email" autocomplete="email"></div>
+        <div class="audience-edit-form__field"><label for="edit-phone">Phone</label><input id="edit-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="audience-edit-form__field audience-edit-form__field--full"><label for="edit-address">Address</label><input id="edit-address" name="address" autocomplete="street-address"></div>
+        <div class="audience-edit-form__field"><label for="edit-city">City</label><input id="edit-city" name="city" autocomplete="address-level2"></div>
+        <div class="audience-edit-form__field"><label for="edit-state">State</label><input id="edit-state" name="state" autocomplete="address-level1"></div>
+        <div class="audience-edit-form__field"><label for="edit-zip">ZIP/postal code</label><input id="edit-zip" name="zip" autocomplete="postal-code"></div>
+        <div class="audience-edit-form__field"><label for="edit-country">Country</label><input id="edit-country" name="country" autocomplete="country-name"></div>
+        <div class="audience-edit-form__field"><label for="edit-organization">Organization</label><input id="edit-organization" name="organization" autocomplete="organization"></div>
+        <div class="audience-edit-form__field"><label for="edit-website">Website</label><input id="edit-website" name="website" type="text" inputmode="url" autocomplete="url"></div>
+        <div class="audience-edit-form__field"><label for="edit-maintenance-sent">Maintenance agreement sent</label><input id="edit-maintenance-sent" name="maintenanceAgreementSentOn" type="date"></div>
+        <div class="audience-edit-form__field"><label for="edit-maintenance-ends">Maintenance agreement ends</label><input id="edit-maintenance-ends" name="maintenanceAgreementEndsOn" type="date"></div>
+        <div class="audience-edit-form__field audience-edit-form__field--full">
+          {{ tagPicker("edit-tag", "Search or create tags") }}
+        </div>
+        <label class="audience-edit-form__checkbox audience-edit-form__field--full">
+          <input type="checkbox" name="unsubscribed"> Unsubscribed from emails
+        </label>
+        <div class="audience-edit-form__field audience-edit-form__field--full"><label for="edit-notes">Notes</label><textarea id="edit-notes" name="notes" rows="5"></textarea></div>
+      </div>
+      <div class="audience-edit-form__error" data-edit-error aria-live="polite"></div>
+      <div class="audience-edit-form__actions">
+        <button type="button" data-edit-cancel>Cancel</button>
+        <button class="inline-flex cursor-pointer items-center gap-2 border-0 bg-admin-blue px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-admin-navy disabled:cursor-default disabled:opacity-75" type="submit" data-edit-save>Save</button>
+      </div>
+    </form>
+  </dialog>
+
+</section>
+
+
+
+
+<script type="module">
+  import { matchesListSearch } from '/admin/js/admin-list-search.js';
+  import { createTagPicker } from '/admin/js/tag-picker.js';
+  import { getUser } from '/admin/js/neon-signup.bundle.js';
+  import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
+  import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
+
+  window.addEventListener('load', () => {
+    const gate = document.querySelector('[data-admin-audience]');
+    if (!gate) return;
+
+    const errorEl = gate.querySelector('[data-audience-error]');
+    const listLoader = gate.querySelector('[data-list-loader]');
+    const audienceList = gate.querySelector('[data-audience-list]');
+    const bodyEl = gate.querySelector('[data-audience-body]');
+    const countEl = gate.querySelector('[data-audience-count]');
+    const searchInput = gate.querySelector('[data-audience-search]');
+    const tagFilterEl = gate.querySelector('[data-audience-tag-filter]');
+    const maintenanceFilterEl = gate.querySelector('[data-maintenance-filter]');
+    const activeFiltersEl = gate.querySelector('[data-active-filters]');
+    const sortButtons = [...gate.querySelectorAll('[data-audience-sort]')];
+    const columnToggles = [...gate.querySelectorAll('[data-column-toggle]')];
+    const columnsPopover = gate.querySelector('.audience-columns');
+    const columnsTrigger = columnsPopover.querySelector('summary');
+    const addRecordButton = gate.querySelector('[data-add-record]');
+    const editModal = gate.querySelector('[data-edit-modal]');
+    const editForm = gate.querySelector('[data-edit-form]');
+    const tagPicker = createTagPicker(editForm.querySelector('[data-tag-picker]'), { allowCreate: true });
+    const editTitle = gate.querySelector('[data-edit-title]');
+    const editErrorEl = gate.querySelector('[data-edit-error]');
+    const editCancelButton = gate.querySelector('[data-edit-cancel]');
+    const editSaveButton = gate.querySelector('[data-edit-save]');
+    const columnStorageKey = 'admin-audience-columns-v4';
+    const editableFields = ['firstName', 'lastName', 'email', 'phone', 'address', 'city', 'state', 'zip', 'country', 'organization', 'website', 'maintenanceAgreementSentOn', 'maintenanceAgreementEndsOn', 'notes'];
+    let audience = [];
+    let sortKey = null;
+    let sortDirection = 'ascending';
+    let editingIndex = null;
+    let isCreating = false;
+
+    const normalizeWebsite = (website) => {
+      const value = String(website || '').trim();
+      if (!value) return null;
+
+      try {
+        const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const escapeHtml = (value) => String(value || '').replace(/[&<>'"]/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      "'": '&#39;',
+      '"': '&quot;',
+    })[character]);
+
+    const getTodayInNewYork = () => {
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(new Date()).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    };
+
+    const getMaintenanceStatus = (person) => {
+      const endDate = String(person.maintenanceAgreementEndsOn || '').trim();
+      if (endDate) return endDate >= getTodayInNewYork() ? 'active' : 'expired';
+      return person.maintenanceAgreementSentOn ? 'pending' : null;
+    };
+
+    const formatMaintenanceDate = (date) => new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(new Date(`${date}T00:00:00Z`));
+
+    const renderAudience = (people) => {
+      bodyEl.innerHTML = '';
+      countEl.textContent = people.length.toString();
+
+      people.forEach((person) => {
+        const personIndex = audience.indexOf(person);
+        const tags = Array.isArray(person.tags) ? person.tags.join(', ') : '';
+        const email = String(person.email || '').trim();
+        const emailLink = email
+          ? `<a class="transition-colors duration-200" href="mailto:${encodeURIComponent(email)}">${escapeHtml(email)}</a>`
+          : '';
+        const organization = String(person.organization || '').trim();
+        const website = normalizeWebsite(person.website);
+        const organizationLink = organization && website
+          ? `<a class="transition-colors duration-200" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(organization)}</a>`
+          : escapeHtml(organization);
+        const maintenanceStatus = getMaintenanceStatus(person);
+        const maintenanceEndDate = String(person.maintenanceAgreementEndsOn || '').trim();
+        const maintenanceSentDate = String(person.maintenanceAgreementSentOn || '').trim();
+        const maintenanceStatusLabel = maintenanceStatus
+          ? maintenanceStatus.charAt(0).toUpperCase() + maintenanceStatus.slice(1)
+          : '';
+        const maintenanceDate = maintenanceEndDate || maintenanceSentDate;
+        const maintenanceMarkup = maintenanceStatus
+          ? `<span class="audience-maintenance-status audience-maintenance-status--${maintenanceStatus}">${maintenanceStatusLabel}</span> <span class="audience-maintenance-date">${escapeHtml(formatMaintenanceDate(maintenanceDate))}</span>`
+          : '—';
+        const row = document.createElement('tr');
+        row.className = 'admin-table__interactive-row';
+        const personName = `${person.firstName || ''} ${person.lastName || ''}`.trim();
+        row.dataset.recordIndex = personIndex;
+        row.dataset.detailUrl = `/admin/contacts/detail/?id=${encodeURIComponent(person.id)}`;
+        row.tabIndex = 0;
+        row.setAttribute('aria-label', `View details for ${personName || person.organization || person.email || 'contact'}`);
+        row.innerHTML = `
+          <td data-column="firstName">${escapeHtml(person.firstName)}</td>
+          <td data-column="lastName">${escapeHtml(person.lastName)}</td>
+          <td data-column="email">${emailLink}</td>
+          <td data-column="phone">${escapeHtml(person.phone)}</td>
+          <td data-column="address">${escapeHtml([person.address, person.city, person.state, person.zip, person.country].filter(Boolean).join(', '))}</td>
+          <td data-column="organization">${organizationLink}</td>
+          <td data-column="maintenance">${maintenanceMarkup}</td>
+          <td data-column="tags">${escapeHtml(tags)}</td>
+          <td data-column="subscription">
+            <span class="inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold ${person.unsubscribed === true ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">${person.unsubscribed === true ? 'No' : 'Yes'}</span>
+          </td>
+          <td class="admin-table__actions">
+            <div class="admin-table__action-list">
+              <button class="admin-table__action admin-table__action--icon" type="button" title="Edit" aria-label="Edit ${escapeHtml(`${person.firstName || ''} ${person.lastName || ''}`.trim() || 'Audience Record')}" data-edit-index="${personIndex}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
+              <button class="admin-table__action admin-table__action--icon admin-table__action--delete" type="button" title="Delete" aria-label="Delete ${escapeHtml(`${person.firstName || ''} ${person.lastName || ''}`.trim() || 'Audience Record')}" data-delete-index="${personIndex}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+              </button>
+            </div>
+          </td>
+        `;
+        row.querySelectorAll('td').forEach((cell) => {
+          const fullValue = cell.textContent.trim();
+          if (fullValue) cell.title = fullValue;
+        });
+        bodyEl.appendChild(row);
+      });
+
+      updateColumnVisibility();
+    };
+
+    const updateColumnVisibility = () => {
+      columnToggles.forEach((toggle) => {
+        gate.querySelectorAll(`[data-column="${toggle.value}"]`).forEach((cell) => {
+          cell.hidden = !toggle.checked;
+        });
+      });
+    };
+
+    const saveColumnVisibility = () => {
+      const visibleColumns = columnToggles.filter((toggle) => toggle.checked).map((toggle) => toggle.value);
+      try {
+        localStorage.setItem(columnStorageKey, JSON.stringify(visibleColumns));
+      } catch {}
+    };
+
+    const restoreColumnVisibility = () => {
+      try {
+        const saved = localStorage.getItem(columnStorageKey);
+        const previousColumns = saved === null
+          ? JSON.parse(localStorage.getItem('admin-audience-columns-v3'))
+          : null;
+        const savedColumns = Array.isArray(previousColumns)
+          ? [...previousColumns, 'subscription']
+          : JSON.parse(saved);
+        if (Array.isArray(savedColumns)) {
+          columnToggles.forEach((toggle) => {
+            toggle.checked = savedColumns.includes(toggle.value);
+          });
+        }
+      } catch {}
+      updateColumnVisibility();
+    };
+
+    const populateTagFilter = (people) => {
+      const selectedTag = tagFilterEl.value;
+      tagFilterEl.replaceChildren(new Option('All tags', ''));
+      const tags = new Set();
+      people.forEach((person) => {
+        if (!Array.isArray(person.tags)) return;
+        person.tags.forEach((tag) => {
+          const normalizedTag = String(tag || '').trim();
+          if (normalizedTag) tags.add(normalizedTag);
+        });
+      });
+
+      [...tags]
+        .sort((a, b) => a.localeCompare(b))
+        .forEach((tag) => {
+          const option = document.createElement('option');
+          option.value = tag;
+          option.textContent = tag;
+          tagFilterEl.appendChild(option);
+        });
+
+      if ([...tagFilterEl.options].some((option) => option.value === selectedTag)) {
+        tagFilterEl.value = selectedTag;
+      }
+    };
+
+    const populateEditTags = (tags = []) => {
+      const filterTags = [...tagFilterEl.options].map((option) => option.value).filter(Boolean);
+      tagPicker.reset(filterTags, tags);
+    };
+
+    const openEditModal = (index) => {
+      if (editSaveButton.disabled) return;
+      const person = audience[index];
+      if (!person) return false;
+
+      isCreating = false;
+      editingIndex = index;
+      editTitle.textContent = 'Edit Contact';
+      editableFields.forEach((field) => {
+        editForm.elements[field].value = person[field] || '';
+      });
+      editForm.elements.unsubscribed.checked = person.unsubscribed === true;
+      populateEditTags(Array.isArray(person.tags) ? person.tags : []);
+      editErrorEl.textContent = '';
+      editModal.showModal();
+    };
+
+    const openAddModal = () => {
+      if (editSaveButton.disabled) return;
+      isCreating = true;
+      editingIndex = null;
+      editTitle.textContent = 'Add Contact';
+      editForm.reset();
+      populateEditTags();
+      editErrorEl.textContent = '';
+      editModal.showModal();
+    };
+
+    const closeEditModal = () => {
+      editModal.close();
+      editingIndex = null;
+      isCreating = false;
+      editErrorEl.textContent = '';
+    };
+
+    const saveAudienceRecord = async () => {
+      const creating = isCreating;
+      const id = audience[editingIndex]?.id;
+      const record = Object.fromEntries(editableFields.map((field) => [field, editForm.elements[field].value.trim()]));
+      record.unsubscribed = editForm.elements.unsubscribed.checked;
+      record.tags = tagPicker.values();
+
+      const response = await fetch('/.netlify/functions/contacts', {
+        method: creating ? 'POST' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, record }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Unable to save the contact.');
+
+      if (creating) {
+        audience.push(data.record);
+      } else {
+        audience = audience.map((person) => person.id === id ? data.record : person);
+      }
+      populateTagFilter(audience);
+      applyFilters();
+    };
+
+    const deleteAudienceRecord = async (index) => {
+      const person = audience[index];
+      if (!person) return false;
+
+      const name = [person.firstName, person.lastName].filter(Boolean).join(' ') || person.email || 'this record';
+      if (!await confirmAdminAction(`Delete ${name}? This cannot be undone.`, {
+        title: 'Delete Contact',
+        confirmLabel: 'Delete',
+      })) return false;
+
+      errorEl.textContent = '';
+      const response = await fetch('/.netlify/functions/contacts', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: person.id }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Unable to delete the contact.');
+
+      audience.splice(index, 1);
+      populateTagFilter(audience);
+      applyFilters();
+      return true;
+    };
+
+    const renderFilterChips = () => {
+      const filters = [
+        ['Search', searchInput, searchInput.value.trim()],
+        ['Tag', tagFilterEl, tagFilterEl.selectedOptions[0]?.textContent],
+        ['Maintenance', maintenanceFilterEl, maintenanceFilterEl.selectedOptions[0]?.textContent],
+      ];
+      activeFiltersEl.replaceChildren();
+
+      for (const [label, input, value] of filters) {
+        if (!input.value || !value) continue;
+        const item = document.createElement('li');
+        item.className = 'max-w-full';
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'inline-flex max-w-full cursor-pointer items-center gap-2 border border-admin-border bg-white px-3 py-1.5 text-left text-sm text-admin-blue hover:border-admin-blue hover:bg-admin-khaki';
+        chip.setAttribute('aria-label', `Remove ${label} Filter, ${value}`);
+        const text = document.createElement('span');
+        text.className = 'wrap-anywhere';
+        text.textContent = `${label}: ${value}`;
+        const remove = document.createElement('span');
+        remove.setAttribute('aria-hidden', 'true');
+        remove.textContent = '×';
+        chip.append(text, remove);
+        chip.addEventListener('click', () => {
+          input.value = '';
+          applyFilters();
+          input.focus();
+        });
+        item.append(chip);
+        activeFiltersEl.append(item);
+      }
+    };
+
+    const applyFilters = () => {
+      const selectedTag = tagFilterEl.value;
+      const selectedMaintenanceStatus = maintenanceFilterEl.value;
+      const searchQuery = searchInput.value;
+      let filteredAudience = selectedTag
+        ? audience.filter((person) => Array.isArray(person.tags) && person.tags.includes(selectedTag))
+        : audience;
+      filteredAudience = filteredAudience.filter((person) => matchesListSearch([person.firstName, person.lastName, person.email, person.organization], searchQuery));
+      if (selectedMaintenanceStatus) {
+        filteredAudience = filteredAudience.filter((person) => {
+          const status = getMaintenanceStatus(person);
+          return selectedMaintenanceStatus === 'none' ? status === null : status === selectedMaintenanceStatus;
+        });
+      }
+
+      if (sortKey) {
+        const direction = sortDirection === 'ascending' ? 1 : -1;
+        const getSortValue = (person) => sortKey === 'maintenanceAgreementStatus'
+          ? `${getMaintenanceStatus(person) || 'none'} ${person.maintenanceAgreementEndsOn || person.maintenanceAgreementSentOn || ''}`
+          : String(person[sortKey] || '');
+        filteredAudience = [...filteredAudience].sort((a, b) =>
+          getSortValue(a).localeCompare(getSortValue(b), undefined, {
+            sensitivity: 'base',
+          }) * direction
+        );
+      }
+
+      renderAudience(filteredAudience);
+      renderFilterChips();
+    };
+
+    const updateSortHeaders = () => {
+      sortButtons.forEach((button) => {
+        const isActive = button.dataset.audienceSort === sortKey;
+        button.closest('th').setAttribute('aria-sort', isActive ? sortDirection : 'none');
+      });
+    };
+
+    const fetchAudience = async () => {
+      listLoader.hidden = false;
+      try {
+        const response = await fetch('/.netlify/functions/contacts');
+        if (!response.ok) throw new Error('Unable to load contacts.');
+        const data = await response.json();
+        audience = Array.isArray(data) ? data : [];
+        populateTagFilter(audience);
+        applyFilters();
+        audienceList.hidden = false;
+        countEl.parentElement.hidden = false;
+      } finally {
+        listLoader.hidden = true;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const editId = params.get('editId');
+      const editEmail = params.get('edit');
+      const editIndex = editId
+        ? audience.findIndex((person) => person.id === editId)
+        : editEmail
+          ? audience.findIndex((person) => String(person.email || '').toLowerCase() === editEmail.toLowerCase())
+          : -1;
+      if (Number.isInteger(editIndex) && editIndex >= 0 && editIndex < audience.length) {
+        window.history.replaceState({}, '', '/admin/contacts/');
+        openEditModal(editIndex);
+      } else if (params.get('action') === 'add') {
+        window.history.replaceState({}, '', '/admin/contacts/');
+        openAddModal();
+      }
+    };
+
+    const loadSession = async () => {
+      const user = await getUser();
+      if (!user?.roles?.includes('admin')) {
+        window.location.href = '/admin/';
+        return;
+      }
+
+      await fetchAudience();
+    };
+
+    tagFilterEl.addEventListener('change', applyFilters);
+    maintenanceFilterEl.addEventListener('change', applyFilters);
+    searchInput.addEventListener('input', applyFilters);
+
+    addRecordButton.addEventListener('click', openAddModal);
+
+    document.addEventListener('click', (event) => {
+      if (columnsPopover.open && !columnsPopover.contains(event.target)) {
+        columnsPopover.open = false;
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !columnsPopover.open || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      columnsPopover.open = false;
+      columnsTrigger.focus();
+    });
+
+    bodyEl.addEventListener('click', (event) => {
+      const editButton = event.target.closest('[data-edit-index]');
+      if (editButton) {
+        openEditModal(Number(editButton.dataset.editIndex));
+        return;
+      }
+
+      const deleteButton = event.target.closest('[data-delete-index]');
+      if (deleteButton) {
+        deleteButton.disabled = true;
+        deleteAudienceRecord(Number(deleteButton.dataset.deleteIndex))
+          .then((deleted) => {
+            if (!deleted) deleteButton.disabled = false;
+          })
+          .catch((error) => {
+            errorEl.textContent = error.message || 'Unable to delete the contact.';
+            deleteButton.disabled = false;
+          });
+        return;
+      }
+
+      if (event.target.closest('a')) return;
+      const row = event.target.closest('tr[data-record-index]');
+      if (row) window.location.href = row.dataset.detailUrl;
+    });
+
+    bodyEl.addEventListener('keydown', (event) => {
+      if (!['Enter', ' '].includes(event.key) || event.target.closest('a, button')) return;
+      const row = event.target.closest('tr[data-record-index]');
+      if (!row) return;
+      event.preventDefault();
+      window.location.href = row.dataset.detailUrl;
+    });
+
+    editCancelButton.addEventListener('click', closeEditModal);
+
+    editModal.addEventListener('click', (event) => {
+      if (event.target === editModal && !editSaveButton.disabled) {
+        closeEditModal();
+      }
+    });
+
+    editModal.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeEditModal();
+    });
+
+    editForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (editSaveButton.disabled || !editForm.reportValidity() || (!isCreating && editingIndex === null)) return;
+
+      editErrorEl.textContent = '';
+      editSaveButton.disabled = true;
+      editSaveButton.textContent = 'Saving…';
+      try {
+        await saveAudienceRecord();
+        if (editModal.open) closeEditModal();
+      } catch (error) {
+        const saveError = editModal.open ? editErrorEl : errorEl;
+        saveError.textContent = error.message || 'Unable to save the contact.';
+      } finally {
+        editSaveButton.disabled = false;
+        editSaveButton.textContent = 'Save';
+      }
+    });
+
+    sortButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const nextSortKey = button.dataset.audienceSort;
+        sortDirection = sortKey === nextSortKey && sortDirection === 'ascending'
+          ? 'descending'
+          : 'ascending';
+        sortKey = nextSortKey;
+        updateSortHeaders();
+        applyFilters();
+      });
+    });
+
+    columnToggles.forEach((toggle) => {
+      toggle.addEventListener('change', () => {
+        updateColumnVisibility();
+        saveColumnVisibility();
+      });
+    });
+
+    restoreColumnVisibility();
+    attachDevelopmentSync(gate, fetchAudience);
+
+    loadSession().catch(() => {
+      listLoader.hidden = true;
+      errorEl.textContent = 'Session expired. Please sign in again.';
+      window.location.href = '/admin/';
+    });
+  });
+</script>

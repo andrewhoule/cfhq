@@ -1,0 +1,208 @@
+:root {
+  --input {
+    appearance: none;
+    background-color: transparent;
+    border: 0;
+    border-radius: var(--border-radius--sm);
+    box-shadow: none;
+    color: var(--color--blue);
+    font-family: var(--font-family--secondary);
+    font-size: var(--font-size--p);
+    font-weight: 300;
+    height: auto;
+    line-height: 1;
+    margin: 0;
+    outline: none;
+    padding: calc(var(--gap-static--sm) - 8px) 0;
+
+    &::placeholder {
+      color: var(--color--blue);
+      opacity: 1;
+    }
+
+    &:focus {
+      &::placeholder {
+        opacity: 0.4;
+      }
+    }
+  }
+
+  --input-focus {
+    box-shadow: none;
+    outline: 0 none;
+  }
+}
+
+form {
+  display: block;
+  margin: 0 0 var(--gap);
+
+  label {
+    &.form__label {
+      @apply (--sr-only);
+    }
+  }
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+}
+
+.form__fields {
+  display: grid;
+  grid-gap: var(--gap--sm);
+  grid-template-columns: 1fr;
+
+  @media (--md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+input {
+  @apply (--input);
+  width: 100%;
+
+  &:focus,
+  &:active,
+  &:target {
+    @apply (--input-focus);
+  }
+
+  &.checkbox {
+    appearance: checkbox;
+    height: auto;
+    margin-right: var(--gap--xxs);
+    width: auto;
+  }
+}
+
+textarea {
+  @apply --input;
+  min-height: 150px;
+  width: 100%;
+
+  &:focus {
+    @apply (--input-focus);
+  }
+}
+
+select {
+  appearance: menulist-button;
+  border: var(--border-width) solid var(--color--blue);
+  font-size: var(--font-size--p);
+  height: 34px;
+  line-height: 1.3;
+  max-width: 540px;
+  width: auto;
+
+  &:focus {
+    border-color: var(--color--tangerine);
+    outline: 2px solid var(--color--tangerine);
+  }
+
+  &[multiple] {
+    height: auto;
+  }
+}
+
+.form__field {
+  position: relative;
+
+  &::before {
+    background-color: rgba(0, 0, 0, 0.2);
+    bottom: 0;
+    content: "";
+    display: block;
+    height: var(--border-width);
+    left: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  &::after {
+    background-color: var(--color--tangerine);
+    bottom: 0;
+    content: "";
+    display: block;
+    height: var(--border-width);
+    left: 0;
+    position: absolute;
+    transition: width var(--transition-dur--slow);
+    width: 0;
+  }
+
+  &:focus-within {
+    &::after {
+      width: 100%;
+    }
+  }
+
+  &.form__field--full {
+    grid-column: 1 / -1;
+  }
+
+  &.checkbox {
+    align-items: center;
+    display: flex;
+  }
+}
+
+ul {
+  &.optionset,
+  &.checkboxset {
+    display: block;
+    margin: 0;
+    padding: 0 0 var(--gap--sm);
+    width: 100%;
+
+    li {
+      align-items: center;
+      display: flex;
+      list-style: none;
+    }
+
+    input {
+      margin: 0 var(--gap-static--xxs);
+      padding: 0;
+    }
+  }
+
+  &.checkboxset {
+    input {
+      appearance: checkbox;
+    }
+  }
+}
+
+.middleColumn {
+  clear: left;
+  position: relative;
+  width: auto;
+}
+
+.editable-area {
+  .checkboxsetfield,
+  .optionset {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+label {
+  &.right {
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+}
+
+.form-text {
+  color: var(--color--navy);
+}
+
+.action {
+  @apply (--btn);
+  @apply (--btn--forward);
+  @apply (--btn--pill);
+}

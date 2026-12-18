@@ -1,0 +1,44 @@
+:root {
+  --social-nav-gap: var(--gap-static--xxs);
+  --social-nav-icon-size: clamp(21px, calc(1.3125rem + ((1vw - 7.68px) * 0.9563)), 28px);
+}
+
+.social-nav__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--social-nav-gap);
+  justify-content: var(--social-nav-justify-content, flex-start);
+  margin: 0 calc(var(--social-nav-gap) / 2 * -1);
+}
+
+.social-nav__item {
+  padding: 0 calc(var(--social-nav-gap) / 2);
+}
+
+.social-nav__link {
+  background-color: var(--color--khaki);
+  display: block;
+  height: var(--social-nav-icon-size);
+  mask-image: url('/assets/icons/facebook.svg');
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  transition: background-color var(--transition-dur);
+  width: var(--social-nav-icon-size);
+
+  &:hover {
+    background-color: var(--color--creamsicle);
+  }
+
+  &--facebook {
+    mask-image: url('/assets/icons/facebook.svg');
+  }
+
+  &--linkedin {
+    mask-image: url('/assets/icons/linkedin.svg');
+  }
+
+  &--rss {
+    mask-image: url('/assets/icons/rss.svg');
+  }
+}

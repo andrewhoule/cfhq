@@ -1,0 +1,22 @@
+{% from "atoms/_card.njk" import card %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro recent_projects(args) %}
+  {% call container({
+    theme: args.theme
+  }) %}
+    <div class="grid grid--2-cols">
+      {% for item in args.projects | limit(10) %}
+        {{ card({
+          description: item.description,
+          img_alt: item.img_alt,
+          img_src: item.img_src,
+          img_src_2: item.img_src_2,
+          link_target: "_blank",
+          link_url: item.link,
+          title: item.title
+        })}}
+      {% endfor %}
+    </div><!-- /.grid grid--2-cols -->
+  {% endcall %}
+{% endmacro %}

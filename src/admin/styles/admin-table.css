@@ -1,0 +1,89 @@
+.admin-table {
+  @apply w-full border-collapse text-base;
+}
+
+.admin-table th,
+.admin-table td {
+  @apply text-left py-3 px-2 border-b border-solid border-b-admin-border align-middle;
+}
+
+.admin-table th {
+  @apply py-3.5 [border-bottom:2px_solid_var(--color-admin-blue)] bg-admin-khaki uppercase tracking-[0.06em] text-[0.82rem] font-bold text-admin-blue;
+}
+
+.admin-table th:first-child {
+  @apply [border-top-left-radius:8px];
+}
+
+.admin-table th:last-child {
+  @apply [border-top-right-radius:8px];
+}
+
+.admin-table__interactive-row {
+  @apply cursor-pointer;
+}
+
+.admin-table__interactive-row:hover,
+.admin-table__interactive-row:focus-visible {
+  @apply bg-[color-mix(in_srgb,_var(--color-admin-khaki)_55%,_#fff)];
+}
+
+.admin-table__action-list {
+  @apply flex justify-end gap-1.5;
+}
+
+.admin-table .admin-table__actions {
+  @apply w-21 text-right;
+}
+
+.admin-table__action {
+  @apply inline-grid place-items-center min-w-8.5 min-h-8.5 py-[0] px-2.5 [font:inherit] border border-solid border-admin-blue bg-white text-admin-blue cursor-pointer;
+}
+
+.admin-table__action svg {
+  @apply w-4.25 h-4.25;
+}
+
+.admin-table__action--icon {
+  @apply size-8.5 rounded-md p-0;
+}
+
+.admin-table__action:not(:disabled):hover,
+.admin-table__action:not(:disabled):focus-visible {
+  @apply bg-admin-blue text-white;
+}
+
+.admin-table__action--delete {
+  @apply border-admin-alert text-admin-alert;
+}
+
+.admin-table__action--delete:not(:disabled):hover,
+.admin-table__action--delete:not(:disabled):focus-visible {
+  @apply bg-admin-alert text-white;
+}
+
+.admin-table__action:disabled {
+  @apply opacity-55 cursor-default;
+}
+
+.admin-list-add {
+  @apply box-border inline-flex h-11 cursor-pointer items-center gap-1.75 border border-solid border-admin-blue bg-admin-blue px-3.5 py-2.25 text-base font-semibold text-white;
+}
+
+.admin-list-add:hover,
+.admin-list-add:focus-visible {
+  @apply bg-admin-navy;
+}
+
+.admin-list-add--ghost {
+  @apply bg-transparent text-admin-blue;
+}
+
+.admin-list-add--ghost:not(:disabled):hover,
+.admin-list-add--ghost:focus-visible {
+  @apply bg-admin-blue/10;
+}
+
+.admin-list-add--ghost:disabled {
+  @apply cursor-default bg-transparent opacity-55;
+}

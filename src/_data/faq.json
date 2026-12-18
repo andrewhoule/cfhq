@@ -1,0 +1,33 @@
+[
+  {
+    "title": "What will my website cost?",
+    "content": "<p>The short answer is it depends. Every website we build is custom, and has different needs. Think about it like this... If you go to a contractor and you want a price for a deck, that price will depend on a bunch of things—like the deck size, the materials, etc... A website is much the same.</p><p>That said, we understand it's nice to get a ballpark of what you can expect to pay. Generally speaking, smaller brochure-style websites with 10 or less pages cost $2,500 - $5,000. Adding a Content Management System (CMS) will cost on averege an additional $1,500 - $3,000. Custom web apps, custom integrations, ecommerce, etc... will come in a bit higher.</p>",
+    "link_url": "/contact",
+    "link_text": "Request A Quote"
+  },
+  {
+    "title": "How long will it take to build my website?",
+    "content": "<p>Similar to cost, this depends. It depends on the size of the project, and the speed of feedback from you. Generally speaking our website projects take 2-4 months from kickoff through launch.</p>",
+    "link_url": "/contact",
+    "link_text": "Get An Estimate"
+  },
+  {
+    "title": "Do I need a web developer?",
+    "content": "<p>With the advent of visual site builders like Wix, Squarespace, and many more, you may be asking yourself... Do I even need a web developer, or is a website builder like Wix or Squarespace enough? Can't I just do it myself? Once again, the answer is, it depends.</p>",
+    "link_url": "/blog/do-i-need-a-web-developer",
+    "link_text": "Why You Might Prefer a Developer"
+  },
+  {
+    "title": "Do you offer ongoing support?",
+    "content": "<p>Yes! We are very much of the mindset that a website should continue to improve post launch. We’d much rather partner with folks long-term than “finish” a project and walk away. We offer monthly plans or hourly support.</p>",
+    "link_url": "/contact",
+    "link_text": "Contact Us For Pricing"
+  },
+  {
+    "title": "Can you help with content?",
+    "content": "<p>Absolutely! If you don't have content for your website, we can help you write content that is strategic for SEO and conversions, in a tone that represents you and your story.</p>",
+    "link_url": "/contact",
+    "link_text": "Ask About Copywriting"
+  }
+]
+            

@@ -1,0 +1,177 @@
+# Craft and Function HQ
+
+Standalone clone of the Craft and Function admin. The root opens `/admin/`; existing admin routes and the public maintenance agreement signing route are preserved. The Netlify `/feed.xml` proxy reads the public site's current RSS feed.
+
+The copied local `.env` uses the existing Neon development branch and local SMTP transport. The clone and original therefore share development data. Trust `http://localhost:8890` in Neon Auth before signing in. This project has no copied Netlify site link. Link it to its own Netlify project when deploying. Configure the HQ origin and production environment for that project, and coordinate the email and reminder schedules with the original site before enabling production deployment.
+
+## Frontend Details
+
+* Uses Eleventy
+* With Nunjuck Templates
+
+## CSS Details
+* CSS minification, apply, imports, and nesting handled via PostCSS
+* Add your styles to directories and files inside of `src/assets/css` and import them in `src/assets/css/styles.css`
+
+## JS Details
+* Minification and bundling via Eleventy
+* Add partials to `src/assets/js`
+* Include them in `src/scripts.njk
+
+## Admin setup
+
+Neon stores the audience and authenticates admins. Audience edits, campaign
+recipient selection, and maintenance reminders use the same database.
+
+### Local development
+
+Link the Netlify project, check out the Neon development branch, and start the
+admin through Netlify Dev:
+
+```sh
+npx netlify login
+npx netlify link
+neon checkout development --create
+npm start
+```
+
+The Neon checkout populates `DATABASE_URL`, `NEON_BRANCH`, and
+`NEON_AUTH_BASE_URL` in the local `.env`. For a fresh branch, apply
+`db/migrations/001_create_contacts.sql` if the contacts table is absent.
+Set a local `NEON_AUTH_COOKIE_SECRET` of at least 32 characters and put your Neon
+development user ID in `NEON_ADMIN_USER_IDS`. The development account signup is
+available from the admin login. Trust `http://localhost:8890` in development Neon Auth.
+
+Run `npm start` to open [the local admin](http://localhost:8890/admin/).
+Netlify Dev runs Eleventy on port 8090 and serves the admin and its Netlify
+Functions on port 8890.
+
+### Production
+
+Set `DATABASE_URL` to the pooled Neon production connection string and
+`NEON_AUTH_BASE_URL` to the production Auth endpoint. Set
+`NEON_AUTH_COOKIE_SECRET` to a secret of at least 32 characters and
+`NEON_ADMIN_USER_IDS` to a comma-separated list of production Neon user IDs.
+Supply these in the Netlify Production context with Functions access and
+redeploy after changing them. Deploy previews that need admin data should use
+their own Neon configuration.
+
+Add the live site origin to the production Neon Auth trusted domains, configure
+the email provider for password reset codes, and keep public signup disabled.
+Create production users directly in Neon. To set their password, users choose
+**Forgot your password?** on the admin login page and enter the emailed code.
+
+To mark a contact unsubscribed, edit the contact in **Admin → Audience** and
+check **Unsubscribed**.
+
+To switch to a project owned by another Netlify account:
+
+```sh
+npx netlify unlink
+npx netlify logout
+npx netlify login
+npx netlify link
+```
+
+Use `npx netlify status` to confirm the active account and linked project.
+The `npm start` command starts Netlify Dev and Eleventy, waits for the
+Netlify Dev proxy, and opens the local admin automatically.
+
+# Latest Post Email
+* Admin email: add `RSS_URL`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `SITE_URL`
+* Run `npm run mailhog` to restart MailHog and open its web interface. It uses
+  `127.0.0.1:1026` for SMTP automatically and selects the first available web
+  port starting at 8026. Set `MAILHOG_HTTP_PORT` or `MAILHOG_SMTP_PORT` to use
+  specific ports; if you change the SMTP port, also set it in the local `.env`.
+* Neon Auth sends password-reset codes from its hosted email service.
+
+## Audience emails
+
+Open **Emails** from the admin dashboard and set the sender defaults under
+**Settings**. With `EMAIL_CAMPAIGN_STORAGE=neon`, campaigns and sender
+settings use the same Neon database as the audience. Delivery
+uses `MAILJET_API_KEY` and `MAILJET_SECRET_KEY` from the Functions environment
+and requires a From address verified in Mailjet. To view production campaigns,
+sign in on the live site with your production Neon account.
+
+The campaign scheduler runs once per minute on the published Netlify deploy
+and sends up to 50 individual messages per run. **Send now** submits the first
+batch immediately. In Neon mode, Netlify Blobs holds the next-send timestamp.
+The scheduler checks that timestamp before querying Neon and reconciles it
+against Neon about once an hour. Netlify Dev does not run the schedule
+automatically.
+
+### Initialize development storage
+
+```sh
+node --env-file=.env scripts/migrate-email-campaigns.mjs --empty-development
+```
+
+Set `EMAIL_CAMPAIGN_STORAGE=neon` in the local `.env` and restart Netlify Dev.
+The initializer refuses to overwrite existing data.
+
+### Migrate production from Netlify Blobs
+
+1. Publish this code with `EMAIL_CAMPAIGN_STORAGE=migrate` in the production
+   Functions environment. The admin can still read the legacy records, and
+   email changes and scheduled sends are paused. Wait at least two minutes for
+   any previous invocations to finish.
+2. Run `node scripts/migrate-email-campaigns.mjs --import-blobs` with
+   `NETLIFY_SITE_ID`, `NETLIFY_AUTH_TOKEN`, and the production branch's direct
+   `DATABASE_URL_UNPOOLED` supplied to that process. The script applies the
+   schema, copies the complete campaign state, verifies it against the source,
+   and initializes the scheduler timestamp. It preserves the source blob.
+3. Set `EMAIL_CAMPAIGN_STORAGE=neon` in the production Functions environment
+   and publish. Verify the campaign list, sender settings, and queued sends.
+   Scope the setting to production so preview deploys do not share the queue.
+
+### Sync production data into development
+
+Set `PRODUCTION_SYNC_DATABASE_URL` in the local `.env` to a production Neon
+connection with only `SELECT` access to `public.audience_contacts` and
+`public.email_campaign_state`. Restart Netlify Dev, sign in as a development
+admin, and choose **Sync** on Audience or Emails. Each button
+replaces the development records for that page after confirmation. Email sync
+also copies sender settings and requires `EMAIL_CAMPAIGN_STORAGE=neon`.
+Use **Send Test** to deliver a message from a development admin configured for
+sync. The campaign scheduler skips Netlify Dev.
+
+## Maintenance agreement reminders
+
+**Maintenance Agreements** in the admin lets you choose a contact, edit and
+preview the agreement, email separate signing links to the contact and Craft
+and Function, and view both cursive signatures on the saved agreement. Apply
+`db/migrations/003_create_maintenance_agreements.sql`,
+`db/migrations/004_add_maintenance_agreement_terms.sql`,
+`db/migrations/005_add_maintenance_agreement_drafts.sql`,
+`db/migrations/006_maintenance_agreement_countersignatures.sql`,
+`db/migrations/007_reusable_client_signing_links.sql`, and
+`db/migrations/008_add_maintenance_agreement_sent_at.sql` on each Neon
+branch where you use the workflow. Agreement terms, drafts, signer tokens, and
+signatures are stored in Neon. Each party signs with a single click, and each
+signing link can be used once. MailHog captures both signing emails and
+signature notifications in development. Deployed sites send one email to the
+contact and one to `andrew@craftandfunction.com`.
+
+Set `AGREEMENT_SIGNING_TOKEN_KEY` in local Netlify Dev and in deployed Netlify
+Functions environments. Generate a separate key for each environment with
+`openssl rand -hex 32` and retain it across deployments so previously stored
+client links remain recoverable. Copy and resend reuse the same link until
+the client signs. For agreements sent before migration 007, the first copy
+or resend replaces the old link once.
+
+The `maintenance-agreement-reminders` Netlify Function runs daily at 13:00 UTC.
+When an audience record's `maintenanceAgreementEndsOn` date is exactly 30 days
+away, it sends one summary email through Mailjet to
+`andrew@craftandfunction.com`. The recipient is a fixed, non-sensitive value in
+the function and does not require a Netlify environment variable. The function
+requires the existing `MAILJET_API_KEY` and `MAILJET_SECRET_KEY` variables with
+Functions runtime access. Netlify schedules use UTC, so the function runs at
+8:00 a.m. EST or 9:00 a.m. EDT.
+
+## Frontend Development
+
+* Pull from repo `git pull origin main`
+* Get on the right version of node `nvm use`
+* Get frontend dependencies `npm i`
+* Start the dev server `npm start`

@@ -1,0 +1,26 @@
+:root {
+  --border-color: color-mix(in srgb, var(--container__color), transparent 70%);
+  --border-radius: 6px;
+  --border-width: 1px;
+  --content-max-width: 2200px;
+  --gap--xxxs: clamp(2.5px, calc(0.15625rem + ((1vw - 7.68px) * 0.5187)), 5px);
+  --gap--xxs: clamp(5px, calc(0.3125rem + ((1vw - 7.68px) * 1.0373)), 10px);
+  --gap--xs: clamp(10px, calc(0.625rem + ((1vw - 7.68px) * 2.0747)), 20px);
+  --gap--sm: clamp(20px, calc(1.25rem + ((1vw - 7.68px) * 2.0747)), 30px);
+  --gap: clamp(30px, calc(1.875rem + ((1vw - 7.68px) * 4.1494)), 50px);
+  --gap--lg: clamp(50px, calc(3.125rem + ((1vw - 7.68px) * 4.1494)), 70px);
+  --gap--xl: clamp(70px, calc(4.375rem + ((1vw - 7.68px) * 6.2241)), 100px);
+  --gap--xxl: clamp(100px, calc(6.25rem + ((1vw - 7.68px) * 8.2988)), 140px);
+  --gap-static--xxxs: 5px;
+  --gap-static--xxs: 10px;
+  --gap-static--xs: 15px;
+  --gap-static--sm: 25px;
+  --gap-static: 30px;
+  --gap-static--m: 40px;
+  --gap-static--lg: 50px;
+  --gap-static--xl: 60px;
+  --max-width: calc(var(--container__padding-inline) * 2 + var(--content-max-width));
+  --minimum-click-area: 42px;
+  --transition-dur: 0.2s;
+  --transition-dur--slow: 0.6s;
+}

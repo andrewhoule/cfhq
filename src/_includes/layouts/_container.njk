@@ -1,0 +1,20 @@
+{% macro container(args) %}
+  <div
+    class="
+      container
+      container--{{ args.size or 'md' }}
+      container--theme-{{ args.theme or 'khaki' }}
+      {% if args.has_bottom_wave %}container--bottom-wave{% endif %}
+      {% if args.has_top_wave %}container--top-wave{% endif %}
+      {% if args.has_rows %}container--has-rows{% endif %}
+      {% if args.css_class_list %}{{ args.css_class_list }}{% endif %}
+    "
+    {% if id %}
+      id="{{ args.id }}"
+    {% endif %}
+  >
+    <div class="container__inner">
+      {{ caller() }}
+    </div><!-- /.container__inner -->
+  </div><!-- /.container container--md -->
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% from "atoms/_rich-text.njk" import rich_text %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro rich_text_block(args) %}
+  {% call container({
+    css_class_list: args.css_class_list,
+    size: "xs",
+    theme: args.theme
+  }) %}
+    {{ rich_text({
+      content: args.content
+    })}}  
+  {% endcall %}
+{% endmacro %}

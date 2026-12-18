@@ -1,0 +1,11 @@
+<nav class="link-nav">
+  <ul>
+    {% for item in primaryNav %}
+      <li>
+        <a href="{{ item.link }}">
+          {{ item.title }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav><!-- /.link-nav -->

@@ -1,0 +1,44 @@
+.tag-picker {
+  @apply relative min-w-[0];
+}
+
+.tag-picker__control {
+  @apply flex flex-wrap items-center gap-1.5 py-1.5 px-2.5 border border-solid border-[#c9c9c9] rounded-lg bg-white;
+}
+
+.tag-picker__control:focus-within {
+  @apply border-admin-tangerine outline-2 outline-solid outline-offset-0 outline-admin-tangerine;
+}
+
+.tag-picker__control input[data-tag-search] {
+  @apply [flex:1_0_9rem] min-w-[0] w-[0] py-1.25 px-0.5 border-0 [outline:0];
+}
+
+.tag-picker__chip {
+  @apply inline-flex items-center gap-1 max-w-full pt-0.5 pr-1.5 pb-0.5 pl-2.25 rounded-md bg-[#eef1f5] wrap-anywhere;
+}
+
+.tag-picker__control button {
+  @apply border-0 bg-transparent text-inherit [font:inherit] cursor-pointer;
+}
+
+.tag-picker__toggle {
+  @apply [margin-left:auto];
+}
+
+.tag-picker__options {
+  @apply absolute z-1 inset-x-0 top-full bottom-auto max-h-[10rem] [overflow-y:auto] mt-1 mx-[0] mb-[0] p-1 border border-solid border-[#c9c9c9] rounded-lg bg-white list-none;
+}
+
+.tag-picker__options li {
+  @apply py-1.5 px-2 rounded wrap-anywhere;
+}
+
+.tag-picker__options [role="option"] {
+  @apply cursor-pointer;
+}
+
+.tag-picker__options [role="option"]:hover,
+.tag-picker__options [data-active] {
+  @apply bg-[#eef1f5];
+}

@@ -1,0 +1,6 @@
+{% macro adminListLoader(label) %}
+<div class="pointer-events-none fixed inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-3 text-admin-blue min-[900px]:left-64 [&[hidden]]:hidden" role="status" data-list-loader>
+  <span class="size-8 shrink-0 rounded-full border-3 border-solid border-admin-blue/25 border-t-admin-blue motion-safe:animate-spin" aria-hidden="true"></span>
+  <span>{{ label }}</span>
+</div>
+{% endmacro %}

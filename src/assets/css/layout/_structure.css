@@ -1,0 +1,9 @@
+body {
+  background-color: var(--color--coffee);
+}
+
+.main {
+  .container:last-child {
+    --container__padding-bottom--override: calc(var(--container__padding-bottom) + var(--footer-logo-mark-size) / 2);
+  }
+}

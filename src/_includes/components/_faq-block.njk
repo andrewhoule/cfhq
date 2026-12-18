@@ -1,0 +1,31 @@
+{% from "atoms/_accordion.njk" import accordion %}
+{% from "atoms/_section-header.njk" import section_header %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro faq_block(args) %}
+  {% call container({
+    id: "faq",
+    theme: args.theme
+  }) %}
+    <div class="asymmetrical-columns">
+      {{ section_header({
+        eyebrow: "Question & Answer Time",
+        title: "Frequently Asked Questions"
+      })}}
+
+      <div
+        class="accordions"
+        data-aos="fade-up"
+      >
+        {% for item in args.faq %}
+          {{ accordion({
+            title: item.title,
+            content: item.content | safe,
+            link_url: item.link_url,
+            link_text: item.link_text
+          })}}
+        {% endfor %}
+      </div><!-- /.accordions -->
+    </div><!-- /.cta__asymmetrical-columns asymmetrical-columns asymmetrical-columns--wide-left -->
+  {% endcall %}
+{% endmacro %}

@@ -1,0 +1,27 @@
+[
+  {
+    "link": "https://craftandfunction.com/",
+    "showInPrimary": false,
+    "title": "Home"
+  },
+  {
+    "link": "https://craftandfunction.com/services",
+    "showInPrimary": true,
+    "title": "Services"
+  },
+  {
+    "link": "https://craftandfunction.com/projects",
+    "showInPrimary": true,
+    "title": "Projects"
+  },
+  {
+    "link": "https://craftandfunction.com/blog",
+    "showInPrimary": true,
+    "title": "Insights"
+  },
+  {
+    "link": "https://craftandfunction.com/contact",
+    "showInPrimary": false,
+    "title": "Contact"
+  }
+]

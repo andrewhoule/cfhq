@@ -1,0 +1,15 @@
+<nav class="social-nav {{ social_nav__classes }}">
+  <ul class="social-nav__items">
+    {% for item in socialNav %}
+      <li class="social-nav__item">
+        <a
+          aria-label="Craft and Function on {{ item.title }}"
+          class="social-nav__link social-nav__link--{{ item.className }}"
+          href="{{ item.link }}"
+          target="_blank"
+        >
+        </a><!-- /.social-nav__link social-nav__link--linkedin -->
+      </li><!-- /.social-nav__item -->
+    {% endfor %}
+  </ul><!-- /.social-nav__items -->
+</nav><!-- /.social-nav -->

@@ -1,0 +1,32 @@
+[
+  {
+    "eyebrow": "Strategy",
+    "icon_src": "../src/assets/img/services/lightbulb.jpg",
+    "items": [
+      "Content Creation",
+      "Content Strategy",
+      "SEO"
+    ],
+    "title": "Developing a plan to help you clearly communicate your story"
+  },
+  {
+    "eyebrow": "Design",
+    "icon_src": "../src/assets/img/services/viewports.jpg",
+    "items": [
+      "Web Design",
+      "Branding & Logo Design",
+      "Print Design"
+    ],
+    "title": "Strengthen your brand by designing with your values in mind"
+  },
+  {
+    "eyebrow": "Development",
+    "icon_src": "../src/assets/img/services/code.jpg",
+    "items": [
+      "Web Development",
+      "Content Management System",
+      "Hosting & Tech Support"
+    ],
+    "title": "Crafting your website with attention to detail"
+  }
+]

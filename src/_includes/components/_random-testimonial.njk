@@ -1,0 +1,43 @@
+{% from "atoms/_callout.njk" import callout %}
+{% from "atoms/_section-header.njk" import section_header %}
+{% from "atoms/_testimonial.njk" import testimonial %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro random_testimonial(args) %}
+  {% call container({
+    has_rows: true,
+    has_top_wave: args.has_top_wave,
+    theme: args.theme
+  }) %}
+    {% if args.callout %}
+      {{ callout({
+        content: args.callout
+      })}}
+    {% endif %}
+
+    <div
+      class="asymmetrical-columns asymmetrical-columns--offset-right-col"
+      data-aos="fade-right"
+    >
+      {{ section_header({
+        eyebrow: "Don't take our word for it",
+        title: "These fine folks had some pretty nice things to say."
+      })}}
+
+      <div
+        class="testimonials"
+        data-aos="fade-left"
+        data-randomize
+      >
+        {% for item in args.testimonials %}
+          {{ testimonial({
+            company: item.company,
+            link_url: item.link_url,
+            name: item.name,
+            text: item.text
+          })}}
+        {% endfor %}
+      </div><!-- /.testimonials -->
+    </div><!-- /.asymmetrical-columns -->
+  {% endcall %}
+{% endmacro %}

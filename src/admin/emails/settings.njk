@@ -1,0 +1,46 @@
+---
+title: Admin Email Settings
+layout: layouts/admin.njk
+meta_description: Set the default sender and reply-to addresses for audience emails.
+---
+
+{% from "components/_admin-list-loader.njk" import adminListLoader %}
+
+<section>
+  <nav class="mb-3" aria-label="Breadcrumb">
+    <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/admin/emails/manage/">← Back to Emails</a>
+  </nav>
+  <div class="admin-page-header">
+    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Email Settings</h1>
+  </div>
+  {{ adminListLoader("Loading email settings…") }}
+  <form class="mt-4 grid max-w-265 gap-5 pt-4" data-email-settings hidden>
+    <div class="admin-info-note">
+      <svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      <p>Default values for emails</p>
+    </div>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-4">
+      <label class="grid gap-1.5 text-sm font-semibold">
+        From name
+        <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" name="fromName">
+      </label>
+      <label class="grid gap-1.5 text-sm font-semibold">
+        From email
+        <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" name="fromEmail" type="email">
+      </label>
+      <label class="grid gap-1.5 text-sm font-semibold">
+        Reply-to email
+        <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" name="replyToEmail" type="email">
+      </label>
+    </div>
+    <div>
+      <button class="inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="submit">
+        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h10V3M7 21v-7h10v7"/></svg>
+        Save Settings
+      </button>
+    </div>
+  </form>
+  <p class="mt-3 empty:hidden data-[error=true]:text-admin-alert" role="status" data-settings-status></p>
+</section>
+
+<script type="module" src="/admin/js/admin-email-settings.js"></script>

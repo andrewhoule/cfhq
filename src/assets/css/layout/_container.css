@@ -1,0 +1,230 @@
+:root {
+  --container__background-color: transparent;
+  --container__background-image: inherit;
+  --container__color: var(--color--navy);
+  --container__padding-block: clamp(2.5rem, calc(0.357rem + 5.714vw), 7.5rem); /* min: 40px, max: 120px */
+  --container__padding-bottom: var(--container__padding-block);
+  --container__padding-top: var(--container__padding-block);
+  --container__padding-inline: clamp(2.5rem, calc(0.893rem + 4.286vw), 6.25rem); /* min: 40px, max: 100px */
+  --link__color: var(--color--turquoise);
+  --link__color--hover: var(--color--tangerine);
+}
+
+.container {
+  background-color: var(--container__background-color);
+  background-image: var(--container__background-image);
+  color: var(--container__color);
+  position: relative;
+  scroll-margin-top: var(--container__padding-top);
+
+  /* Themes */
+
+  &--theme-blue,
+  &--theme-navy,
+  &--theme-navy-to-blue,
+  &--theme-transparent {
+    --btn__color: var(--color--khaki);
+    --btn__corner-color: var(--color--tangerine);
+    --btn-icon__color: var(--color--tangerine);
+    --container__color: var(--color--khaki);
+    --eyebrow__color: var(--color--khaki);
+    --eyebrow__background-color: var(--color--turquoise);
+    --eyebrow-label-color: var(--color--creamsicle);
+    --heading__color: var(--color--khaki);
+    --link__color: var(--color--khaki);
+    --link__color--hover: var(--color--creamsicle);
+    --link__text-decoration-color: var(--color--creamsicle);
+    --quote-icon__background-color: var(--color--creamsicle);
+    --selection__background-color: var(--color--creamsicle);
+    --selection__color: var(--color--navy);
+    --strong__color: var(--color--white);
+  }
+
+  &--theme-beige {
+    --callout-color: var(--color--navy);
+    --container__background-color: var(--color--beige);
+    --eyebrow__color: var(--color--khaki);
+    --eyebrow__background-color: var(--color--turquoise);
+
+    .btn--pill {
+      --btn__background-color: var(--color--khaki);
+    }
+
+    & + .container--theme-beige {
+      --container__padding-top: 0;
+    }
+  }
+
+  &--theme-blue {
+    --container__background-color: var(--color--blue);
+
+    .btn--pill {
+      --btn__background-color: var(--color--navy);
+      --btn-before__border-color: var(--color--creamsicle);
+      --btn__color: var(--color--khaki);
+      --btn-before__opacity: 0.3;
+    }
+
+    & + .container--theme-blue {
+      --container__padding-top: 0;
+    }
+  }
+
+  &--theme-khaki {
+    --container__background-color: var(--color--khaki);
+
+    & + .container--theme-khaki {
+      --container__padding-top: 0;
+    }
+  }
+
+  &--theme-navy {
+    --container__background-color: var(--color--navy);
+
+    .btn--pill {
+      --btn__background-color: var(--color--blue);
+      --btn-before__border-color: var(--color--creamsicle);
+      --btn__color: var(--color--khaki);
+      --btn-before__opacity: 0.3;
+    }
+
+    & + .container--theme-navy {
+      --container__padding-top: 0;
+    }
+  }
+
+  &--theme-navy-to-blue {
+    --container__background-color: var(--color--blue);
+    --container__background-image: linear-gradient(var(--color--navy), var(--color--blue));
+
+    .btn--pill {
+      --btn__color: var(--color--navy);
+      --btn__color--hover: var(--color--navy);
+      --btn-icon__color: var(--color--turquoise);
+    }
+
+    & + .container--theme-blue {
+      --container__padding-top: 0;
+    }
+  }
+
+  &--theme-transparent {
+    --container__background-color: transparent;
+
+    .btn--pill {
+      --btn__background-color: var(--color--blue);
+      --btn-before__border-color: var(--color--creamsicle);
+      --btn__color: var(--color--khaki);
+      --btn-before__opacity: 0.3;
+    }
+
+    & + .container--theme-transparent {
+      --container__padding-top: 0;
+    }
+  }
+
+  /* Waves */
+
+  &--bottom-wave {
+    &::before {
+      background-color: var(--container__background-color);
+      bottom: calc(var(--container__padding-bottom) * -1);
+      content: '';
+      height: var(--container__padding-bottom);
+      left: 0;
+      mask-image: url('/assets/img/bottom-wave.svg');
+      mask-position: center top;
+      mask-repeat: no-repeat;
+      mask-size: 100% var(--container__padding-bottom);
+      position: absolute;
+      width: 100%;
+      z-index: 1;
+    }
+  }
+
+  &--top-wave {
+    &::before {
+      background-color: var(--container__background-color);
+      content: '';
+      height: var(--container__padding-top);
+      left: 0;
+      mask-image: url('/assets/img/top-wave.svg');
+      mask-position: center top;
+      mask-repeat: no-repeat;
+      mask-size: 100% var(--container__padding-top);
+      position: absolute;
+      top: calc(var(--container__padding-top) * -1);
+      width: 100%;
+      z-index: 1;
+    }
+  }
+
+  /* Sizes */
+
+  &--xs {
+    > * {
+      @media (--lg) {
+        --container-inner-child__grid-column: 2 / span 12;
+      }
+
+      @media (--xl) {
+        --container-inner-child__grid-column: 4 / span 8;
+      }
+      
+      @media (--xxxl) {
+        --container-inner-child__grid-column: 5 / span 6;
+      }
+    }
+  }
+
+  &--sm {
+    > * {
+      @media (--xl) {
+        --container-inner-child__grid-column: 4 / span 8;
+      }
+    }
+  }
+
+  &--md {
+    > * {
+      @media (--xxl) {
+        --container-inner-child__grid-column: 2 / span 12;
+      }
+
+      @media (--xxxl) {
+        --container-inner-child__grid-column: 3 / span 10;
+      }
+    }
+  }
+
+  /* Layouts */
+  &--has-rows {
+    .container__inner {
+      > * {
+        &:not(:last-child) {
+          margin-bottom: var(--gap);
+        }
+      }
+    }
+  }
+}
+
+.container__inner {
+  display: grid;
+  gap: var(--container__gap, 0 var(--gap-static));
+  grid-template-columns: 1fr;
+  margin: auto;
+  max-width: var(--container-inner__max-width, var(--max-width));
+  padding-bottom: var(--container__padding-bottom--override, var(--container__padding-bottom));
+  padding-inline: var(--container__padding-inline--override, var(--container__padding-inline));
+  padding-top: var(--container__padding-top--override, var(--container__padding-top));
+
+  @media (--lg) {
+    grid-template-columns: repeat(14, 1fr);
+  }
+
+  > * {
+    grid-column: var(--container-inner-child__grid-column, 1 / -1);
+    position: relative;
+  }
+}

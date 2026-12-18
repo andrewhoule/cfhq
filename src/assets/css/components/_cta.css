@@ -1,0 +1,22 @@
+.cta {
+  --callout-left: var(--container__padding-left);
+}
+
+.cta__asymmetrical-columns {
+  --asymmetrical-columns-align-items: center;
+}
+
+.cta__title {
+  --heading-font-weight: 400;
+
+  span {
+    color: var(--color--creamsicle);
+    font-weight: 700;
+  }
+}
+
+.cta__action {
+  @media (--lg) {
+    margin-left: auto;
+  }
+}

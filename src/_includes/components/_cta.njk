@@ -1,0 +1,31 @@
+{% from "atoms/_button.njk" import button %}
+{% from "atoms/_section-header.njk" import section_header %}
+{% from "layouts/_container.njk" import container %}
+
+{% macro cta(args) %}
+  {% call container({
+    has_top_wave: args.has_top_wave,
+    theme: args.theme
+  }) %}
+    <div class="
+      cta__asymmetrical-columns
+      asymmetrical-columns
+      asymmetrical-columns--wide-left
+    ">
+      {{ section_header({
+        eyebrow: args.eyebrow,
+        text: args.text,
+        title: args.title
+      })}}
+
+      {% if args.link_url %}
+        <div class="cta__action">
+          {{ button({
+            link_text: args.link_text,
+            link_url: args.link_url
+          })}}
+        </div><!-- /.cta__action -->
+      {% endif %}
+    </div><!-- /.cta__asymmetrical-columns asymmetrical-columns asymmetrical-columns--wide-left -->
+  {% endcall %}
+{% endmacro %}

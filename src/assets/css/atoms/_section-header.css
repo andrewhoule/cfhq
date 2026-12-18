@@ -1,0 +1,29 @@
+.section-header {
+  > * {
+    &:not(:last-child) {
+      margin-bottom: var(--gap-static);
+    }
+  }
+
+  &--centered {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    .section-header__title {
+      flex: 1 0 100%;
+      text-align: center;
+    }
+  }
+}
+
+.section-header__title {
+  span {
+    display: block;
+  }
+}
+
+.section-header__text {
+  font-size: var(--font-size--p-xl);
+  text-wrap: balance;
+}

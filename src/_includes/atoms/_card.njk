@@ -1,0 +1,34 @@
+{% macro card(data) %}
+  <div
+    class="card card--has-img-2"
+    data-aos="fade-up"
+  >
+    <div class="card__img-wrap">
+      <img
+        alt="{{ data.title }}"
+        class="card__img card__img--1"
+        src="{{ data.img_src }}"
+      >
+      <img
+        alt="{{ data.title }}"
+        class="card__img card__img--2"
+        src="{{ data.img_src_2 }}"
+      >
+    </div><!-- /.card__img-wrap -->
+
+    <div class="card__details">
+      <div class="card__eyebrow eyebrow eyebrow--label">
+        <a
+          href="{{ data.link_url }}"
+          target="{{ data.link_target }}"
+        >
+          {{ data.title }}
+        </a>
+      </div><!-- /.card__eyebrow eyebrow eyebrow--label -->
+
+      <h3 class="card__title">
+        {{ data.description }}
+      </h3><!-- /.card__title -->
+    </div><!-- /.card__details -->
+  </div><!-- /.card card--has-img-2 -->
+{% endmacro %}

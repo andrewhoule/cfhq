@@ -1,0 +1,8 @@
+{% macro rich_text(args) %}
+  <div
+    class="rich-text"
+    data-aos="fade-up"
+  >
+    {{ args.content | safe }}
+  </div>
+{% endmacro %}

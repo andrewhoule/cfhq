@@ -1,0 +1,15 @@
+:root {
+  --button-radius: 8px;
+}
+
+button,
+summary,
+input:is([type="button"], [type="submit"], [type="reset"], [type="image"]),
+[role="button"],
+[data-button],
+.btn,
+.action,
+.pagination__link,
+.pagination__direction-nav__link {
+  border-radius: var(--button-radius);
+}

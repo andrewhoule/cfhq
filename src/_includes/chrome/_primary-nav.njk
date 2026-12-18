@@ -1,0 +1,23 @@
+{% macro primary_nav(args) %}
+  <nav class="primary-nav">
+    <ul class="primary-nav__items">
+      {% for item in args.items %}
+        {% if item.showInPrimary %}
+          <li class="
+            primary-nav__item
+            {% if page.url | stripTrailingSlash == item.link | stripTrailingSlash %}
+              primary-nav__item--active
+            {% endif %}
+          ">
+            <a
+              class="primary-nav__link"
+              href="{{ item.link }}"
+            >
+              {{ item.title }}
+            </a><!-- /.primary-nav__link -->
+          </li><!-- /.primary-nav__item -->
+        {% endif %}
+      {% endfor %}
+    </ul><!-- /.primary-nav__items -->
+  </nav><!-- /.primary-nav -->
+{% endmacro %}

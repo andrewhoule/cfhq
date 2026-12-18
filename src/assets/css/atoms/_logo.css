@@ -1,0 +1,13 @@
+:root {
+  --logo-width: clamp(220px, calc(13.75rem + ((1vw - 4.5px) * 15.2381)), 380px);
+}
+
+.logo__link {
+  aspect-ratio: 388 / 79;
+  background-image: url('/assets/img/logo.svg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: block;
+  width: var(--logo-width);
+}

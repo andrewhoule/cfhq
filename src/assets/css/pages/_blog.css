@@ -1,0 +1,10 @@
+.posts {
+  > * {
+    display: block;
+    opacity: 0.2;
+
+    &:not(:last-child) {
+      margin-bottom: var(--container__padding-bottom);
+    }
+  }
+}
