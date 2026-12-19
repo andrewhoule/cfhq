@@ -53,10 +53,6 @@ meta_description: View a maintenance agreement.
     font-size: 1.35rem;
   }
 
-  .agreement-detail-document p {
-    margin: 0 0 16px;
-  }
-
   .agreement-detail-document dl {
     display: grid;
     grid-template-columns: 160px 1fr;
@@ -98,7 +94,7 @@ meta_description: View a maintenance agreement.
     display: block;
     width: 100%;
     min-height: 42px;
-    margin: -50px 0 4px;
+    margin: 0;
     padding: 0;
     border: 0;
     background: transparent;
@@ -110,10 +106,8 @@ meta_description: View a maintenance agreement.
   }
 
   .agreement-detail-signature-action__prompt {
-    color: #007b82;
     font-family: 'Nunito Sans', sans-serif;
     font-size: 0.875rem;
-    text-decoration: underline;
   }
 
   .agreement-detail-signature-action__name {
@@ -169,11 +163,14 @@ meta_description: View a maintenance agreement.
             <dt>EFFECTIVE:</dt><dd data-effective-dates></dd>
           </dl>
 
-          <div data-agreement-terms></div>
+          <div class="[&_p]:mb-4 [&_li]:mb-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-agreement-terms></div>
           <div class="agreement-detail-signatures">
-            <div class="agreement-detail-signature-line">
-              <button class="agreement-detail-signature-action" type="button" aria-label="Click to sign as Andrew Houle" data-sign-provider hidden>
-                <span class="agreement-detail-signature-action__prompt" data-sign-provider-prompt>Click to Sign</span>
+            <div class="agreement-detail-signature-line relative">
+              <button class="agreement-detail-signature-action group absolute inset-x-0 bottom-[calc(100%+1px)]" type="button" aria-label="Signature for Andrew Houle" data-sign-provider hidden>
+                <span class="agreement-detail-signature-action__prompt flex min-h-[50px] w-full -translate-y-px items-center justify-center gap-2 rounded border border-solid border-green-300 bg-green-50 px-3 py-1 font-semibold text-green-900 transition-[border-color,background-color] duration-200 group-[:enabled:hover]:border-admin-tangerine group-[:enabled:hover]:bg-neutral-100" data-sign-provider-prompt>
+                  <svg class="size-4 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 13-13a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+                  <span data-sign-provider-label>Signature</span>
+                </span>
                 <span class="agreement-detail-signature-action__name" data-provider-signature hidden></span>
               </button>
               Andrew Houle<br>Craft and Function
@@ -198,12 +195,12 @@ meta_description: View a maintenance agreement.
             <li>
               <button class="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-sm font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine disabled:cursor-wait disabled:opacity-55" type="button" data-copy-client-link>
                 <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
-                Copy Link
+                Copy Client Link
               </button>
             </li>
           </ul>
           <hr class="my-4 border-0 border-t border-solid border-admin-border">
-          <dl class="m-0 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-3 text-sm [&_dt]:text-[0.82rem] [&_dt]:font-bold [&_dt]:tracking-[0.06em] [&_dt]:text-admin-blue [&_dt]:uppercase">
+          <dl class="m-0 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 text-sm [&_dt]:mb-1 [&_dt]:text-[0.82rem] [&_dt]:font-semibold [&_dt]:tracking-[0.06em] [&_dt]:text-neutral-500 [&_dt]:uppercase">
             <div>
               <dt>Owner</dt>
               <dd class="m-0">Andrew Houle</dd>
@@ -236,6 +233,7 @@ meta_description: View a maintenance agreement.
   const errorEl = page.querySelector('[data-agreement-error]');
   const signProviderButton = page.querySelector('[data-sign-provider]');
   const signProviderPrompt = page.querySelector('[data-sign-provider-prompt]');
+  const signProviderLabel = signProviderPrompt.querySelector('[data-sign-provider-label]');
   const providerSignature = page.querySelector('[data-provider-signature]');
   const statusEl = page.querySelector('[data-signed-status]');
   const sidebar = page.querySelector('[data-agreement-sidebar]');
@@ -269,6 +267,13 @@ meta_description: View a maintenance agreement.
       parent.append(textNode);
       return;
     }
+    if (node.type === 'listItem') {
+      node.content?.forEach((child) => {
+        if (child.type === 'paragraph') child.content?.forEach((textNode) => appendTermsNode(parent, textNode));
+        else appendTermsNode(parent, child);
+      });
+      return;
+    }
     const tagByType = { paragraph: 'p', heading: 'h2', bulletList: 'ul', orderedList: 'ol', listItem: 'li', hardBreak: 'br' };
     const tag = tagByType[node.type];
     if (!tag) return;
@@ -293,7 +298,7 @@ meta_description: View a maintenance agreement.
     signProviderPrompt.hidden = Boolean(agreement.providerSignature);
     signProviderButton.hidden = agreement.deliveryStatus === 'draft';
     signProviderButton.disabled = Boolean(agreement.providerSignature || agreement.signedAt);
-    signProviderButton.title = agreement.providerSignature ? 'Signed by Andrew Houle' : 'Click to sign as Andrew Houle';
+    signProviderButton.title = agreement.providerSignature ? 'Signed by Andrew Houle' : 'Signature for Andrew Houle';
     signProviderButton.setAttribute('aria-label', signProviderButton.title);
     clientSigningActions.hidden = agreement.deliveryStatus === 'draft' || Boolean(agreement.signature || agreement.signedAt);
     page.querySelector('[data-client-signature-name]').textContent = agreement.clientName;
@@ -328,7 +333,7 @@ meta_description: View a maintenance agreement.
     if (signProviderButton.disabled) return;
     const id = new URLSearchParams(window.location.search).get('id');
     signProviderButton.disabled = true;
-    signProviderPrompt.textContent = 'Signing…';
+    signProviderLabel.textContent = 'Signing…';
     flash.hide();
     try {
       const response = await fetch('/.netlify/functions/maintenance-agreements', {
@@ -342,7 +347,7 @@ meta_description: View a maintenance agreement.
     } catch (error) {
       flash.show(error.message || 'Unable to sign the agreement.', true);
       signProviderButton.disabled = false;
-      signProviderPrompt.textContent = 'Click to Sign';
+      signProviderLabel.textContent = 'Signature';
     }
   });
 
@@ -370,9 +375,7 @@ meta_description: View a maintenance agreement.
           flash.show(`Copy this link manually: ${result.link}`, true, { persistent: true });
         }
       } else {
-        const message = result.provider === 'MailHog'
-          ? `Client signing email captured in MailHog for ${result.recipient}.`
-          : `Signing email resent to ${result.recipient}.`;
+        const message = `Signing request resent to ${result.recipient}.`;
         flash.show(result.replaced ? `${message} Previously sent links have expired.` : message);
       }
     } catch (error) {

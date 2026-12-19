@@ -87,13 +87,10 @@ meta_description: Create a maintenance agreement.
       </div>
     </article>
 
-    <div class="mt-6 flex max-w-212 flex-wrap items-center gap-3" data-send-actions{% if env.localEmail %} data-local-email{% endif %}>
+    <div class="mt-6 flex max-w-212 flex-wrap items-center gap-3">
       <button class="admin-list-add disabled:cursor-default disabled:opacity-55" type="button" disabled data-send-agreement>
         Send Agreement
       </button>
-      {% if env.localEmail %}
-      <p>Both signing emails are captured in MailHog during development.</p>
-      {% endif %}
     </div>
     <p class="empty:hidden data-[error=true]:text-admin-alert" aria-live="polite" data-form-status></p>
   </section>
@@ -116,7 +113,6 @@ meta_description: Create a maintenance agreement.
     const status = page.querySelector('[data-form-status]');
     const { show: showToast } = createAdminFlash(page);
     const preview = page.querySelector('[data-agreement-preview]');
-    const sendActions = page.querySelector('[data-send-actions]');
     const saveDraftButton = page.querySelector('[data-save-draft]');
     const savePdfButton = page.querySelector('[data-save-pdf]');
     const sendButton = page.querySelector('[data-send-agreement]');
@@ -363,9 +359,7 @@ meta_description: Create a maintenance agreement.
       }
       endDateInput.setCustomValidity('');
 
-      const message = sendActions.hasAttribute('data-local-email')
-        ? `Send signing emails for ${getClientName(person)} to MailHog?`
-        : `Send the agreement to ${person.email} and andrew@craftandfunction.com for signature?`;
+      const message = `Send the agreement to ${person.email} and andrew@craftandfunction.com for signature?`;
       const confirmed = await confirmAdminAction(message, {
         title: 'Send Agreement',
         confirmLabel: 'Send Agreement',
@@ -396,13 +390,11 @@ meta_description: Create a maintenance agreement.
         if (!response.ok) throw new Error(result.error || 'Unable to send the agreement.');
         sent = true;
         if (result.sent) {
-          showToast(result.provider === 'MailHog'
-            ? 'Both signing emails were captured in MailHog.'
-            : `Agreement sent to ${person.email} and andrew@craftandfunction.com.`);
+          showToast(`Signing requests sent to ${result.recipients.join(' and ')}.`);
         } else if (result.alreadySent) {
           showToast('This agreement has already been sent. Create a new agreement to send another request.', true);
         } else {
-          showToast(`Agreement saved, but ${result.provider} did not confirm both signing emails. Check ${result.provider} before retrying.`, true);
+          showToast('Agreement saved. We couldn’t confirm that both signing emails were sent. Check with the signers before sending again.', true);
         }
       } catch (error) {
         showToast(error.message || 'Unable to send the agreement.', true);

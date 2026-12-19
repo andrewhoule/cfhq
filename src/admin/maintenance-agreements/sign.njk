@@ -1,26 +1,24 @@
 ---
 title: Sign Maintenance Agreement
 permalink: /maintenance-agreement/sign/
-layout: layouts/base.njk
+layout: layouts/admin.njk
+hideAdminSidebar: true
 eleventyExcludeFromCollections: true
 meta_description: Review and sign a Craft and Function maintenance agreement.
 ---
 
-{% from "layouts/_container.njk" import container %}
-
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe&amp;display=swap">
 <style>
-  .sign-agreement-shell {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
   .sign-agreement-error {
-    padding: 24px;
-    border-radius: 12px;
-    background: #ffffff;
-    color: #b00020;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-weight: 600;
   }
 
   .sign-agreement-document {
@@ -33,6 +31,7 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
     line-height: 1.55;
   }
 
+  .sign-agreement-signature[hidden],
   .sign-agreement-document[hidden],
   .sign-agreement-error[hidden] {
     display: none;
@@ -91,8 +90,8 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
 
   .sign-agreement-signature {
     display: block;
-    min-height: 42px;
-    margin-bottom: 4px;
+    min-height: 50px;
+    margin-bottom: 1px;
     color: #26343d;
     font-family: 'Mr Dafoe', cursive;
     font-weight: 400;
@@ -105,26 +104,18 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
     padding-top: 8px;
   }
 
-  .sign-agreement-form {
-    margin-top: 48px;
-    padding-top: 32px;
-    border-top: 1px solid #cccccc;
-  }
+  @supports (anchor-name: --signature-box) {
+    [data-sign-agreement] {
+      anchor-name: --signature-box;
+    }
 
-  .sign-agreement-form label {
-    display: block;
-    margin-bottom: 8px;
-    font-weight: 700;
-  }
-
-  .sign-agreement-form button {
-    border: 0;
-    cursor: pointer;
-  }
-
-  .sign-agreement-form__status {
-    margin-top: 16px;
-    font-weight: 700;
+    [data-sign-tag] {
+      position: absolute;
+      position-anchor: --signature-box;
+      top: calc(anchor(center) + 15px);
+      left: calc(anchor(left) + 20px);
+      transform: translate(-50%, -50%);
+    }
   }
 
   @media (max-width: 600px) {
@@ -135,9 +126,20 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
   }
 </style>
 
-{% call container({ size: 'md', theme: 'khaki' }) %}
-  <section class="sign-agreement-shell">
-    <p class="sign-agreement-error" hidden data-agreement-error>This agreement link is invalid.</p>
+<section>
+  {% include "components/_admin-flash.njk" %}
+  <header class="admin-page-header">
+    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">{{ title }}</h1>
+  </header>
+  <div class="mt-8 max-w-[900px]">
+    <p class="sign-agreement-error" role="alert" hidden data-agreement-error>
+      <svg class="size-5 shrink-0 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+      <span>This agreement link is invalid.</span>
+    </p>
+    <div class="admin-info-note mb-4" role="note" data-signature-instruction hidden>
+      <svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      <p data-signature-instruction-text><a class="font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="#agreement-signature" data-signature-link>Signature</a> required to complete the agreement.</p>
+    </div>
     <article class="sign-agreement-document" hidden data-agreement-document>
       <img class="sign-agreement-document__logo" src="/admin/img/admin-logo.svg" alt="Craft and Function">
       <h1>Ongoing Maintenance Agreement</h1>
@@ -147,31 +149,33 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
         <dt>EFFECTIVE:</dt><dd data-effective-dates></dd>
       </dl>
 
-      <div class="[&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-agreement-terms></div>
+      <div class="[&_h2]:mb-3 [&_h2]:mt-7 [&_h2]:text-xl [&_li]:mb-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-agreement-terms></div>
 
-      <div class="sign-agreement-signatures">
-        <div>
-          <span class="sign-agreement-signature" data-provider-signature></span>
-          <div class="sign-agreement-signature-line">Andrew Houle<br>Craft and Function</div>
+      <form data-signature-form>
+        <div class="sign-agreement-signatures">
+          <div>
+            <span class="sign-agreement-signature" data-provider-signature></span>
+            <div class="sign-agreement-signature-line">Andrew Houle<br>Craft and Function</div>
+          </div>
+          <div class="relative" data-client-signature-field>
+            <span class="absolute -left-3 top-1/2 hidden -translate-x-full -translate-y-1/2 bg-[var(--color--creamsicle)] py-1.5 pl-5 pr-8 text-sm font-bold text-admin-navy shadow-sm [font-family:var(--font-family--primary)] [clip-path:polygon(0_0,calc(100%_-_12px)_0,100%_50%,calc(100%_-_12px)_100%,0_100%)]" data-sign-tag>Sign</span>
+            <span class="sign-agreement-signature" data-client-signature></span>
+            <div class="sign-agreement-signature-line"><span data-client-signature-name></span><br><span data-client-organization></span></div>
+          </div>
         </div>
-        <div>
-          <span class="sign-agreement-signature" data-client-signature></span>
-          <div class="sign-agreement-signature-line"><span data-client-signature-name></span><br><span data-client-organization></span></div>
-        </div>
-      </div>
+        <button class="mb-px flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded border border-solid border-green-300 bg-green-50 px-3 py-1 text-[0.875rem] font-semibold text-green-900 transition-[border-color,background-color] duration-200 enabled:hover:border-green-600 disabled:cursor-wait disabled:opacity-55" type="submit" id="agreement-signature" data-sign-agreement>
+          <svg class="size-4 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 13-13a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
+          <span data-signature-label>Signature</span>
+        </button>
 
-      <form class="sign-agreement-form" data-signature-form>
-        <div data-signature-prompt>
-          <p>Click below to sign as <strong data-signer-name></strong>.</p>
-          <button class="btn btn--pill btn--lg" type="submit" data-sign-agreement>Sign Agreement</button>
-        </div>
-        <p class="sign-agreement-form__status" aria-live="polite" data-signature-status></p>
       </form>
     </article>
-  </section>
-{% endcall %}
+  </div>
+</section>
 
-<script>
+<script type="module">
+  import { createAdminFlash } from '/admin/js/admin-flash.js';
+
   (() => {
     if (['localhost', '127.0.0.1'].includes(window.location.hostname)
       && window.location.port === '8080') {
@@ -183,9 +187,22 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
 
     const documentEl = document.querySelector('[data-agreement-document]');
     const errorEl = document.querySelector('[data-agreement-error]');
+    const signatureInstruction = document.querySelector('[data-signature-instruction]');
     const form = document.querySelector('[data-signature-form]');
-    const signaturePrompt = document.querySelector('[data-signature-prompt]');
-    const status = document.querySelector('[data-signature-status]');
+    const button = form.querySelector('[data-sign-agreement]');
+    const signatureLink = signatureInstruction.querySelector('[data-signature-link]');
+    const signTag = form.querySelector('[data-sign-tag]');
+    const instructionText = signatureInstruction.querySelector('[data-signature-instruction-text]');
+    signatureLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      button.focus({ preventScroll: true });
+      signTag.classList.remove('hidden');
+    });
+    const signatureLabel = button.querySelector('[data-signature-label]');
+    const clientSignature = form.querySelector('[data-client-signature]');
+    const providerSignature = form.querySelector('[data-provider-signature]');
+    const flash = createAdminFlash(document);
 
     const formatDate = (date) => new Intl.DateTimeFormat('en-US', {
       timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric',
@@ -217,6 +234,15 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
         listItem: 'li',
         hardBreak: 'br',
       };
+      if (node.type === 'listItem') {
+        const item = document.createElement('li');
+        node.content?.forEach((child) => {
+          if (child.type === 'paragraph') child.content?.forEach((textNode) => appendTermsNode(item, textNode));
+          else appendTermsNode(item, child);
+        });
+        parent.append(item);
+        return;
+      }
       const tag = tagByType[node.type];
       if (!tag) return;
       const element = document.createElement(tag);
@@ -237,12 +263,16 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
     const renderAgreement = (agreement) => {
       documentEl.querySelector('[data-client-name]').textContent = agreement.clientName;
       documentEl.querySelector('[data-effective-dates]').textContent = `${formatDate(agreement.startDate)} - ${formatDate(agreement.endDate)}`;
-      documentEl.querySelector('[data-client-signature]').textContent = agreement.clientSignature || '';
-      documentEl.querySelector('[data-provider-signature]').textContent = agreement.providerSignature || '';
+      clientSignature.textContent = agreement.clientSignature || '';
+      providerSignature.textContent = agreement.providerSignature || '';
       documentEl.querySelector('[data-client-organization]').textContent = agreement.organization || '';
       documentEl.querySelector('[data-client-signature-name]').textContent = agreement.clientName;
-      documentEl.querySelector('[data-signer-name]').textContent = agreement.signerName;
-      form.querySelector('[data-sign-agreement]').textContent = `Sign Agreement As ${agreement.signerName}`;
+      const field = agreement.signerRole === 'provider' ? providerSignature : clientSignature;
+      signTag.parentElement.classList.toggle('hidden', agreement.signerRole !== 'client');
+      signatureInstruction.hidden = Boolean(agreement.clientSignature || agreement.providerSignature);
+      field.hidden = true;
+      field.before(button);
+      button.setAttribute('aria-label', 'Sign Agreement As ' + agreement.signerName);
       const terms = documentEl.querySelector('[data-agreement-terms]');
       terms.replaceChildren();
       appendTermsNode(terms, agreement.termsContent);
@@ -259,10 +289,10 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const button = form.querySelector('button[type="submit"]');
+      if (button.disabled) return;
       button.disabled = true;
-      button.textContent = 'Signing…';
-      status.textContent = '';
+      signatureLabel.textContent = 'Signing…';
+      flash.hide();
       try {
         const response = await fetch(endpoint, {
           method: 'POST',
@@ -271,22 +301,31 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'Unable to sign the agreement.');
-        documentEl.querySelector('[data-client-signature]').textContent = result.agreement.clientSignature || '';
-        documentEl.querySelector('[data-provider-signature]').textContent = result.agreement.providerSignature || '';
-        signaturePrompt.hidden = true;
-        status.textContent = result.agreement.deliveryStatus === 'signed'
+        clientSignature.textContent = result.agreement.clientSignature || '';
+        signTag.classList.add('hidden');
+        signatureInstruction.classList.remove('admin-info-note');
+        signatureInstruction.classList.add('flex', 'items-center', 'gap-3', 'rounded-[10px]', 'border', 'border-solid', 'border-green-300', 'bg-green-50', 'px-4', 'py-3', 'text-sm', 'font-semibold', 'text-green-900');
+        signatureInstruction.querySelector('svg').classList.remove('text-admin-blue');
+        signatureInstruction.querySelector('svg').classList.add('text-green-700');
+        signatureInstruction.querySelector('svg').innerHTML = '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>';
+        signatureInstruction.hidden = false;
+        instructionText.textContent = "You've done your part. Thank you!";
+        providerSignature.textContent = result.agreement.providerSignature || '';
+        button.remove();
+        clientSignature.hidden = false;
+        providerSignature.hidden = false;
+        flash.show(result.agreement.deliveryStatus === 'signed'
           ? 'Thank you. Both parties have signed the agreement.'
-          : 'Thank you. Your signature has been added. The other party still needs to sign.';
+          : 'Thank you. Your signature has been added. The other party still needs to sign.');
       } catch (error) {
         button.disabled = false;
-        const signerName = documentEl.querySelector('[data-signer-name]').textContent;
-        button.textContent = `Sign Agreement As ${signerName}`;
-        status.textContent = error.message || 'Unable to sign the agreement.';
+        signatureLabel.textContent = 'Signature';
+        flash.show(error.message || 'Unable to sign the agreement.', true);
       }
     });
 
     loadAgreement().catch((error) => {
-      errorEl.textContent = error.message || 'This agreement link is invalid.';
+      errorEl.querySelector('span').textContent = error.message || 'This agreement link is invalid.';
       errorEl.hidden = false;
     });
   })();

@@ -24,8 +24,8 @@
   {% set toggle = "absolute top-0 right-0 grid h-12 w-10 cursor-pointer list-none place-items-center hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden" %}
   {% set chevron = "size-2 -rotate-45 border-0 border-r-2 border-b-2 border-solid group-open:rotate-45 motion-safe:transition-transform" %}
   {% set sessionControl = "box-border block w-full cursor-pointer border border-solid border-white/35 bg-transparent px-3 py-2.5 text-center text-sm font-semibold text-white no-underline hover:border-white/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [&[hidden]]:hidden" %}
-  <div class="{% if (page.url == "/" or page.url == "/signup/") %}flex flex-1 flex-col{% else %}grid min-[900px]:grid-cols-[256px_minmax(0,1fr)]{% endif %}">
-    {% if page.url != "/" and page.url != "/signup/" %}
+  <div class="{% if hideAdminSidebar or page.url == "/" or page.url == "/signup/" %}flex flex-1 flex-col{% else %}grid min-[900px]:grid-cols-[256px_minmax(0,1fr)]{% endif %}">
+    {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
     <aside class="box-border flex flex-col gap-6 bg-admin-blue px-4 py-6 text-white min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:self-start min-[900px]:overflow-y-auto min-[900px]:pt-8">
       <a href="/" class="mx-auto block w-full max-w-[202px] rounded-md px-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
         <img eleventy:ignore src="/assets/img/logo-stacked.svg" alt="Craft and Function" width="709" height="377" class="block h-auto w-full max-w-[170px]">
@@ -70,6 +70,7 @@
             <summary class="{{ toggle }}" aria-label="Agreements Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
             <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
               <li><a class="{{ subLink }}" href="/maintenance-agreements/create/"{% if page.url == "/maintenance-agreements/create/" %} aria-current="page"{% endif %}>Create Agreement</a></li>
+              <li><a class="{{ subLink }}" href="/maintenance-agreements/templates/"{% if page.url == "/maintenance-agreements/templates/" %} aria-current="page"{% endif %}>Templates</a></li>
             </ul>
           </details>
         </div>
@@ -96,7 +97,7 @@
 
 {% block scripts %}
   {{ super() }}
-  {% if page.url != "/" and page.url != "/signup/" %}
+  {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
   <script type="module">
     import { getUser, logout } from '/admin/js/neon-signup.bundle.js';
 

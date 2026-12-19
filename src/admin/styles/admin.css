@@ -130,6 +130,11 @@
 }
 
 @layer base {
+  a, button {
+    @apply decoration-1 underline-offset-2;
+    text-decoration-skip-ink: all;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-admin-heading tracking-[-1px] text-admin-blue;
   }
