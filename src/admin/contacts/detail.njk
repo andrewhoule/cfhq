@@ -29,6 +29,7 @@ meta_description: Contact details.
 </section>
 
 <script type="module">
+  import { getMaintenanceStatus, maintenanceStatusLabel } from '/admin/js/maintenance-status.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
 
@@ -64,23 +65,6 @@ meta_description: Contact details.
       year: 'numeric',
     }).format(new Date(`${date}T00:00:00Z`)) : '';
 
-    const getTodayInNewYork = () => {
-      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).formatToParts(new Date()).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
-      return `${parts.year}-${parts.month}-${parts.day}`;
-    };
-
-    const getMaintenanceStatus = (person) => {
-      if (person.maintenanceAgreementEndsOn) {
-        return person.maintenanceAgreementEndsOn >= getTodayInNewYork() ? 'active' : 'expired';
-      }
-      return person.maintenanceAgreementSentOn ? 'pending' : null;
-    };
-
     const addItem = (label, value, { href = null, external = false, full = false, status = null } = {}) => {
       const item = document.createElement('div');
       item.className = `audience-detail-item${full ? ' audience-detail-item--full' : ''}`;
@@ -91,7 +75,7 @@ meta_description: Contact details.
       if (status) {
         const badge = document.createElement('span');
         badge.className = `audience-detail-status audience-detail-status--${status}`;
-        badge.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+        badge.textContent = maintenanceStatusLabel(status);
         description.appendChild(badge);
       } else if (href && value) {
         const link = document.createElement('a');

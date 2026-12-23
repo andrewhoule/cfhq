@@ -11,14 +11,13 @@ meta_description: Edit an agreement template.
   </nav>
   <div class="admin-page-header">
     <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]" data-page-title>Edit Agreement Template</h1>
+    <h1 class="flex min-w-0 max-w-full items-center gap-2 text-[clamp(1.8rem,2.5vw,2.4rem)] [&[hidden]]:hidden" data-template-heading hidden>
+      {% include "./template-name.inc" %}
+    </h1>
   </div>
   {% include "components/_admin-flash.njk" %}
   <p class="empty:hidden" role="status" data-template-status></p>
-  <form class="mt-6 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" data-template-editor-form hidden>
-    <div class="grid gap-1.5 text-sm font-semibold">
-      <label for="agreement-template-name">Template Name</label>
-      <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" id="agreement-template-name" name="name" required maxlength="120" data-template-name>
-    </div>
+  <form class="mt-6 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" id="template-editor-form" data-template-editor-form hidden>
     <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine">
       <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
         <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
@@ -31,18 +30,19 @@ meta_description: Edit an agreement template.
     </div>
     <div class="flex flex-wrap gap-2">
       <button class="inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="submit" data-save-template>Save Template</button>
-      <a class="inline-flex items-center border border-solid border-admin-blue px-4 py-2 text-sm font-semibold text-admin-blue no-underline hover:bg-admin-blue/10" href="/maintenance-agreements/templates/">Cancel</a>
+      <a class="inline-flex rounded-(--button-radius) items-center border border-solid border-admin-blue px-4 py-2 text-sm font-semibold text-admin-blue no-underline hover:bg-admin-blue/10" href="/maintenance-agreements/templates/">Cancel</a>
     </div>
   </form>
 </section>
 
 <script type="module">
+  import { initTemplateName } from '/admin/js/template-name.js';
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { createMaintenanceAgreementEditor } from '/admin/js/maintenance-agreement-editor.bundle.js';
 
   const page = document.querySelector('[data-agreement-template-edit]');
   const form = page.querySelector('[data-template-editor-form]');
-  const nameInput = page.querySelector('[data-template-name]');
+  const { input: nameInput, setName } = initTemplateName(page);
   const saveButton = page.querySelector('[data-save-template]');
   const flash = createAdminFlash(page);
   const id = new URLSearchParams(window.location.search).get('id');
@@ -64,9 +64,10 @@ meta_description: Edit an agreement template.
     const { templates } = await request('GET');
     const template = templates.find((item) => item.id === id);
     if (!template) throw new Error('Template not found.');
-    nameInput.value = template.name;
-    page.querySelector('[data-page-title]').textContent = `Edit ${template.name} Template`;
+    setName(template.name);
     editor = createMaintenanceAgreementEditor(form.querySelector('[data-template-editor]'), form.querySelector('[data-template-toolbar]'), () => {}, template.termsContent);
+    page.querySelector('[data-page-title]').hidden = true;
+    page.querySelector('[data-template-heading]').hidden = false;
     form.hidden = false;
   } catch (error) {
     flash.show(error.message, true, { persistent: true });
@@ -77,7 +78,9 @@ meta_description: Edit an agreement template.
     if (!form.reportValidity()) return;
     saveButton.disabled = true;
     try {
-      await request('PUT', { id, name: nameInput.value, termsContent: editor.getJSON() });
+      const name = nameInput.value;
+      const { template } = await request('PUT', { id, name, termsContent: editor.getJSON() });
+      if (nameInput.value === name) setName(template.name);
       flash.show('Template saved.');
     } catch (error) {
       flash.show(error.message, true);

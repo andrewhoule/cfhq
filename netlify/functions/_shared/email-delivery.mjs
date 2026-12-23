@@ -32,6 +32,12 @@ async function sendSmtp(messages, local) {
         to: message.To.map(smtpAddress),
         subject: message.Subject,
         html: message.HTMLPart,
+        attachments: message.InlinedAttachments?.map(file => ({
+          filename: file.Filename,
+          contentType: file.ContentType,
+          cid: file.ContentID,
+          content: Buffer.from(file.Base64Content, "base64"),
+        })),
         text: message.TextPart,
       });
       if (result.accepted.length === message.To.length) accepted++;

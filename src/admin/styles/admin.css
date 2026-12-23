@@ -25,6 +25,10 @@ button:disabled {
   cursor: inherit;
 }
 
+[data-confirm-button][data-delete] {
+  @apply bg-admin-alert enabled:hover:bg-admin-alert-dark;
+}
+
 @font-face {
   font-display: swap;
   font-family: "Nunito Sans";

@@ -6,6 +6,14 @@ const maxTextLength = 24_000;
 const maxNodes = 500;
 const maxDepth = 12;
 
+export const normalizeAgreementTitle = (value = "Untitled agreement") => {
+  const title = typeof value === "string" ? value.trim() : "";
+  if (!title || title.length > 120 || /[\r\n]/.test(title)) {
+    throw new TypeError("Enter an agreement title of up to 120 characters.");
+  }
+  return title;
+};
+
 export const normalizeAgreementTerms = (value) => {
   let serialized;
   try {

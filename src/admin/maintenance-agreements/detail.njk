@@ -185,6 +185,9 @@ meta_description: View a maintenance agreement.
         <aside class="w-full lg:w-84 lg:shrink-0 print:hidden [&[hidden]]:hidden" aria-label="Agreement Summary" data-agreement-sidebar hidden>
           <span class="agreement-detail-status inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold" data-signed-status></span>
           <h2 class="mt-5 text-base text-admin-navy">Actions</h2>
+          <ul class="m-0 mt-2 list-none space-y-1 p-0" data-signed-actions hidden>
+            <li><button class="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-sm font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" type="button" data-download-agreement>Download PDF</button></li>
+          </ul>
           <ul class="m-0 mt-2 list-none space-y-1 p-0" data-client-signing-actions hidden>
             <li>
               <button class="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-sm font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine disabled:cursor-wait disabled:opacity-55" type="button" data-resend-client>
@@ -232,6 +235,8 @@ meta_description: View a maintenance agreement.
   const flash = createAdminFlash(page);
   const errorEl = page.querySelector('[data-agreement-error]');
   const signProviderButton = page.querySelector('[data-sign-provider]');
+  const downloadAgreementButton = page.querySelector('[data-download-agreement]');
+  const signedActions = page.querySelector('[data-signed-actions]');
   const signProviderPrompt = page.querySelector('[data-sign-provider-prompt]');
   const signProviderLabel = signProviderPrompt.querySelector('[data-sign-provider-label]');
   const providerSignature = page.querySelector('[data-provider-signature]');
@@ -268,10 +273,12 @@ meta_description: View a maintenance agreement.
       return;
     }
     if (node.type === 'listItem') {
+      const item = document.createElement('li');
       node.content?.forEach((child) => {
-        if (child.type === 'paragraph') child.content?.forEach((textNode) => appendTermsNode(parent, textNode));
-        else appendTermsNode(parent, child);
+        if (child.type === 'paragraph') child.content?.forEach((textNode) => appendTermsNode(item, textNode));
+        else appendTermsNode(item, child);
       });
+      parent.append(item);
       return;
     }
     const tagByType = { paragraph: 'p', heading: 'h2', bulletList: 'ul', orderedList: 'ol', listItem: 'li', hardBreak: 'br' };
@@ -283,7 +290,7 @@ meta_description: View a maintenance agreement.
   };
 
   const renderAgreement = (agreement) => {
-    page.querySelector('[data-agreement-title]').textContent = `${agreement.clientName} Maintenance Agreement`;
+    page.querySelector('[data-agreement-title]').textContent = agreement.title || `${agreement.clientName} Maintenance Agreement`;
     page.querySelector('[data-client-name]').textContent = agreement.clientName;
     const effectiveDates = `${formatDate(agreement.startDate)} – ${formatDate(agreement.endDate)}`;
     page.querySelector('[data-effective-dates]').textContent = effectiveDates;
@@ -296,6 +303,7 @@ meta_description: View a maintenance agreement.
     providerSignature.textContent = agreement.providerSignature || '';
     providerSignature.hidden = !agreement.providerSignature;
     signProviderPrompt.hidden = Boolean(agreement.providerSignature);
+    signedActions.hidden = !agreement.signedAt;
     signProviderButton.hidden = agreement.deliveryStatus === 'draft';
     signProviderButton.disabled = Boolean(agreement.providerSignature || agreement.signedAt);
     signProviderButton.title = agreement.providerSignature ? 'Signed by Andrew Houle' : 'Signature for Andrew Houle';
@@ -328,6 +336,8 @@ meta_description: View a maintenance agreement.
     documentEl.hidden = false;
     sidebar.hidden = false;
   };
+
+  downloadAgreementButton.addEventListener('click', () => window.print());
 
   signProviderButton.addEventListener('click', async () => {
     if (signProviderButton.disabled) return;

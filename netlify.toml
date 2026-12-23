@@ -11,6 +11,11 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+  included_files = ["src/admin/img/email-logo.png"]
+
+[functions.maintenance-agreement-pdf]
+  external_node_modules = ["pdfkit"]
+  included_files = ["src/admin/img/email-logo.png", "src/admin/fonts/nunito-sans-*.woff"]
 
 [functions.send-scheduled-emails]
   schedule = "* * * * *"

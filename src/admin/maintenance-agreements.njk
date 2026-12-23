@@ -7,6 +7,7 @@ meta_description: Manage maintenance agreements.
 
 {% from "components/_admin-list-loader.njk" import adminListLoader %}
 {% set agreementColumns = [
+  { key: "title", label: "Agreement Name", sortable: true },
   { key: "clientName", label: "Client", sortable: true },
   { key: "organization", label: "Organization", sortable: true },
   { key: "startDate", label: "Start Date" },
@@ -20,7 +21,10 @@ meta_description: Manage maintenance agreements.
     <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Maintenance Agreements</h1>
     <div class="ml-auto flex flex-wrap items-center gap-2">
       <div class="flex min-w-0 flex-wrap items-center gap-2 [&[hidden]]:hidden" data-agreements-filters hidden>
-        <input class="audience-search" type="search" placeholder="Search agreements" aria-label="Search agreements by client, organization, or website" data-agreements-search>
+        <input class="audience-search" type="search" placeholder="Search agreements" aria-label="Search agreements by name, client, organization, or website" data-agreements-search>
+        <select class="h-11 max-w-full rounded-lg border border-solid border-[#c9c9c9] bg-white py-2 pr-6 pl-3 text-base leading-tight text-admin-blue" aria-label="Filter by agreement status" data-agreements-status-filter>
+          <option value="">All Statuses</option>
+        </select>
         <details class="audience-columns" data-agreements-columns>
           <summary>
             <svg class="audience-columns__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11"/></svg>
@@ -51,6 +55,7 @@ meta_description: Manage maintenance agreements.
   {% endif %}
   {{ adminListLoader("Loading agreements…") }}
   <p class="empty:hidden" role="status" data-agreements-status></p>
+  <ul class="mt-8 -mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
   <p class="admin-info-note mt-8" role="status" data-agreements-empty hidden>
     <svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
     <span data-agreements-empty-message>No maintenance agreements yet.</span>
@@ -77,6 +82,7 @@ meta_description: Manage maintenance agreements.
 </section>
 
 <script type="module">
+  import { renderFilterChips } from '/admin/js/filter-chips.js';
   import { matchesListSearch } from '/admin/js/admin-list-search.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
   import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
@@ -89,11 +95,12 @@ meta_description: Manage maintenance agreements.
   const table = page.querySelector('[data-agreements-table]');
   const rows = page.querySelector('[data-agreements-rows]');
   const filters = page.querySelector('[data-agreements-filters]');
+  const activeFilters = page.querySelector('[data-active-filters]');
   const search = filters.querySelector('[data-agreements-search]');
   const columns = filters.querySelector('[data-agreements-columns]');
   const columnToggles = [...columns.querySelectorAll('[data-column-toggle]')];
   const columnHeaders = [...table.querySelectorAll('[data-column]')];
-  const columnStorageKey = 'admin-agreements-columns';
+  const columnStorageKey = 'admin-agreements-columns-v2';
   const emptyMessage = emptyNote.querySelector('[data-agreements-empty-message]');
   const formatSignedAt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
@@ -124,10 +131,32 @@ meta_description: Manage maintenance agreements.
     });
   };
 
+  const getAgreementStatus = agreement => agreement.signedAt || (agreement.signature && agreement.providerSignature) ? 'Signed'
+    : agreement.deliveryStatus === 'draft' ? 'Draft'
+      : agreement.signature ? 'Awaiting My Signature'
+        : agreement.providerSignature ? 'Awaiting Client Signature' : 'Awaiting Both Signatures';
+  const statusColors = {
+    Draft: 'bg-admin-border/50 text-admin-navy',
+    'Awaiting Both Signatures': 'bg-admin-creamsicle/40 text-admin-coffee',
+    'Awaiting Client Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
+    'Awaiting My Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
+    Signed: 'bg-green-100 text-green-800',
+  };
+  const statusFilter = filters.querySelector('[data-agreements-status-filter]');
+  for (const label of Object.keys(statusColors)) {
+    statusFilter.add(new Option(label, label));
+  }
+
   const renderAgreements = () => {
-    const sorted = agreements.filter(({ clientName, organization, website }) =>
-      matchesListSearch([clientName, organization, website], search.value)
-    ).sort((a, b) => {
+    renderFilterChips(activeFilters, [
+      ['Search', search],
+      ['Status', statusFilter],
+    ], renderAgreements);
+    const sorted = agreements.filter(agreement => {
+      if (statusFilter.value && getAgreementStatus(agreement) !== statusFilter.value) return false;
+      const { title, clientName, organization, website } = agreement;
+      return matchesListSearch([title, clientName, organization, website], search.value);
+    }).sort((a, b) => {
       const left = String(a[sortKey] || '').toLocaleLowerCase();
       const right = String(b[sortKey] || '').toLocaleLowerCase();
       return left.localeCompare(right) * sortDirection;
@@ -139,11 +168,17 @@ meta_description: Manage maintenance agreements.
       row.className = 'admin-table__interactive-row';
       row.dataset.detailUrl = href;
       row.tabIndex = 0;
-      row.setAttribute('aria-label', `View agreement for ${agreement.clientName || 'client'}`);
+      row.setAttribute('aria-label', `View ${agreement.title} for ${agreement.clientName || 'client'}`);
+
+      const name = document.createElement('a');
+      name.className = 'wrap-anywhere text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
+      name.href = href;
+      name.textContent = agreement.title;
+      row.insertCell().append(name);
 
       const clientCell = row.insertCell();
       const client = document.createElement('a');
-      client.className = 'wrap-anywhere font-semibold text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
+      client.className = 'wrap-anywhere text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
       client.href = `/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}`;
       client.textContent = agreement.clientName;
       clientCell.append(client);
@@ -165,17 +200,7 @@ meta_description: Manage maintenance agreements.
       row.insertCell().textContent = agreement.startDate ? formatAgreementDate.format(new Date(`${agreement.startDate}T00:00:00Z`)) : '—';
       row.insertCell().textContent = agreement.endDate ? formatAgreementDate.format(new Date(`${agreement.endDate}T00:00:00Z`)) : '—';
       const statusCell = row.insertCell();
-      const agreementStatus = agreement.signedAt || (agreement.signature && agreement.providerSignature) ? 'Signed'
-        : agreement.deliveryStatus === 'draft' ? 'Draft'
-          : agreement.signature ? 'Awaiting My Signature'
-            : agreement.providerSignature ? 'Awaiting Client Signature' : 'Awaiting Both Signatures';
-      const statusColors = {
-        Draft: 'bg-admin-border/50 text-admin-navy',
-        'Awaiting Both Signatures': 'bg-admin-creamsicle/40 text-admin-coffee',
-        'Awaiting Client Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
-        'Awaiting My Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
-        Signed: 'bg-green-100 text-green-800',
-      };
+      const agreementStatus = getAgreementStatus(agreement);
       const badge = document.createElement('span');
       badge.className = `inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold ${statusColors[agreementStatus]}`;
       badge.textContent = agreementStatus;
@@ -198,7 +223,7 @@ meta_description: Manage maintenance agreements.
     table.hidden = sorted.length === 0;
     emptyNote.hidden = sorted.length > 0;
     emptyMessage.textContent = agreements.length
-      ? 'No maintenance agreements match your search.'
+      ? 'No maintenance agreements match your filters.'
       : 'No maintenance agreements yet.';
     status.textContent = '';
     status.classList.remove('text-admin-alert');
@@ -212,13 +237,18 @@ meta_description: Manage maintenance agreements.
     const response = await fetch('/.netlify/functions/maintenance-agreements');
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Unable to load maintenance agreements.');
-    agreements = result;
+    agreements = result.map((agreement) => ({
+      ...agreement,
+      title: agreement.title || 'Untitled agreement',
+    }));
     renderAgreements();
     filters.hidden = false;
   }
 
   try {
-    const saved = JSON.parse(localStorage.getItem(columnStorageKey));
+    const stored = localStorage.getItem(columnStorageKey);
+    const saved = JSON.parse(stored ?? localStorage.getItem('admin-agreements-columns'));
+    if (stored === null && Array.isArray(saved)) saved.push('title');
     if (Array.isArray(saved) && columnToggles.some((toggle) => saved.includes(toggle.value))) {
       columnToggles.forEach((toggle) => {
         toggle.checked = saved.includes(toggle.value);
@@ -227,6 +257,7 @@ meta_description: Manage maintenance agreements.
   } catch {}
 
   search.addEventListener('input', renderAgreements);
+  statusFilter.addEventListener('change', renderAgreements);
   columns.addEventListener('change', () => {
     updateColumns();
     try {

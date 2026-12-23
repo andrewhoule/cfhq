@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 
 export const agreementIdPattern = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -40,7 +40,7 @@ const database = () => {
 };
 
 const summary = (sql) => sql`
-  id, contact_id AS "contactId", client_name AS "clientName", organization,
+  id, title, contact_id AS "contactId", client_name AS "clientName", organization,
   signature, signed_at AS "signedAt", client_signed_at AS "clientSignedAt",
   provider_signature AS "providerSignature", provider_signed_at AS "providerSignedAt",
   start_date::text AS "startDate", end_date::text AS "endDate", website,
@@ -70,17 +70,18 @@ export const deleteAgreement = async (id) => {
   return agreement;
 };
 
-export const saveAgreementDraft = async ({ id, contactId, startDate, endDate, termsContent }) => {
+export const saveAgreementDraft = async ({ id, title, contactId, startDate, endDate, termsContent }) => {
   const sql = database();
   const [agreement] = await sql`
-    INSERT INTO maintenance_agreements (id, contact_id, client_name, client_email, organization,
+    INSERT INTO maintenance_agreements (id, title, contact_id, client_name, client_email, organization,
       website, start_date, end_date, delivery_status, token_hash, terms_content)
-    SELECT ${id}, id,
+    SELECT ${id}, ${title}, id,
       COALESCE(NULLIF(trim(concat_ws(' ', first_name, last_name)), ''), NULLIF(organization, ''), trim(email)),
       trim(email), COALESCE(organization, ''), COALESCE(website, ''),
       ${startDate}, ${endDate}, 'draft', NULL, ${JSON.stringify(termsContent)}::jsonb
     FROM audience_contacts WHERE id = ${contactId} AND NULLIF(trim(email), '') IS NOT NULL
     ON CONFLICT (id) DO UPDATE SET
+      title = EXCLUDED.title,
       contact_id = EXCLUDED.contact_id,
       client_name = EXCLUDED.client_name,
       client_email = EXCLUDED.client_email,
@@ -96,17 +97,26 @@ export const saveAgreementDraft = async ({ id, contactId, startDate, endDate, te
   return agreement;
 };
 
-export const createAgreement = async ({ id, contactId, startDate, endDate, termsContent }, clientToken, providerToken) => {
+const invitationFields = (sql) => sql`
+  client_name AS "clientName", client_email AS "clientEmail",
+  start_date::text AS "startDate", end_date::text AS "endDate",
+  (SELECT c.first_name FROM audience_contacts c
+   WHERE c.id = maintenance_agreements.contact_id
+     AND trim(c.email) = maintenance_agreements.client_email) AS "firstName"
+`;
+
+export const createAgreement = async ({ id, title, contactId, startDate, endDate, termsContent }, clientToken, providerToken) => {
   const sql = database();
   const [agreement] = await sql`
-    INSERT INTO maintenance_agreements (id, contact_id, client_name, client_email, organization,
+    INSERT INTO maintenance_agreements (id, title, contact_id, client_name, client_email, organization,
       website, start_date, end_date, delivery_status, token_hash, client_token_encrypted, provider_token_hash, terms_content)
-    SELECT ${id}, id,
+    SELECT ${id}, ${title}, id,
       COALESCE(NULLIF(trim(concat_ws(' ', first_name, last_name)), ''), NULLIF(organization, ''), trim(email)),
       trim(email), COALESCE(organization, ''),
       COALESCE(website, ''), ${startDate}, ${endDate}, 'unconfirmed', ${hashToken(clientToken)}, ${encryptClientToken(id, clientToken)}, ${hashToken(providerToken)}, ${JSON.stringify(termsContent)}::jsonb
     FROM audience_contacts WHERE id = ${contactId} AND NULLIF(trim(email), '') IS NOT NULL
     ON CONFLICT (id) DO UPDATE SET
+      title = EXCLUDED.title,
       contact_id = EXCLUDED.contact_id,
       client_name = EXCLUDED.client_name,
       client_email = EXCLUDED.client_email,
@@ -126,19 +136,43 @@ export const createAgreement = async ({ id, contactId, startDate, endDate, terms
       terms_content = EXCLUDED.terms_content
     WHERE maintenance_agreements.delivery_status = 'draft'
       AND maintenance_agreements.signed_at IS NULL
-    RETURNING id, client_name AS "clientName", client_email AS "clientEmail", organization
+    RETURNING id, ${invitationFields(sql)}, organization
   `;
   return agreement;
 };
 
+// Keep contact dates atomic with the send or signature. A late signature on
+// an older agreement must not replace the dates of a newer renewal.
+const updateAgreementAndContact = (sql, update, fields) => sql`
+  WITH changed AS (
+    ${update}
+    RETURNING *
+  ), synced AS (
+    UPDATE audience_contacts c SET
+      maintenance_agreement_sent_on = (a.sent_at AT TIME ZONE 'America/New_York')::date,
+      maintenance_agreement_ends_on = CASE
+        WHEN a.signed_at IS NOT NULL AND a.signature IS NOT NULL AND a.provider_signature IS NOT NULL
+        THEN a.end_date ELSE c.maintenance_agreement_ends_on END
+    FROM changed a
+    WHERE c.id = a.contact_id AND NOT EXISTS (
+      SELECT 1 FROM maintenance_agreements newer
+      WHERE newer.contact_id = a.contact_id AND newer.id <> a.id
+        AND newer.delivery_status IN ('sent', 'signed')
+        AND (COALESCE(newer.sent_at, newer.created_at), newer.created_at, newer.id)
+          > (a.sent_at, a.created_at, a.id)
+    )
+  )
+  SELECT ${fields} FROM changed AS maintenance_agreements
+`;
+
 export const markAgreementSent = (id) => {
   const sql = database();
-  return sql`
+  return updateAgreementAndContact(sql, sql`
     UPDATE maintenance_agreements
     SET sent_at = COALESCE(sent_at, now()),
       delivery_status = CASE WHEN signed_at IS NULL THEN 'sent' ELSE delivery_status END
-    WHERE id = ${id}
-  `;
+    WHERE id = ${id} AND delivery_status <> 'draft'
+  `, sql`id`);
 };
 
 export const readSignableAgreement = async (token) => {
@@ -162,8 +196,9 @@ export const readSignableAgreement = async (token) => {
 
 export const signAgreement = async (token) => {
   const sql = database();
-  const [agreement] = await sql`
+  const [agreement] = await updateAgreementAndContact(sql, sql`
     UPDATE maintenance_agreements SET
+      sent_at = COALESCE(sent_at, created_at),
       signature = CASE WHEN token_hash = ${hashToken(token)} THEN client_name ELSE signature END,
       client_signed_at = CASE WHEN token_hash = ${hashToken(token)} THEN now() ELSE client_signed_at END,
       token_hash = CASE WHEN token_hash = ${hashToken(token)} THEN NULL ELSE token_hash END,
@@ -187,18 +222,20 @@ export const signAgreement = async (token) => {
       END
     WHERE (token_hash = ${hashToken(token)} AND signature IS NULL)
       OR (provider_token_hash = ${hashToken(token)} AND provider_signature IS NULL)
-    RETURNING client_name AS "clientName", client_email AS "clientEmail",
+  `, sql`
+    id, title, ${invitationFields(sql)},
       signature AS "clientSignature", client_signed_at AS "clientSignedAt",
       provider_signature AS "providerSignature", provider_signed_at AS "providerSignedAt",
       delivery_status AS "deliveryStatus", signed_at AS "signedAt"
-  `;
+  `);
   return agreement;
 };
 
 export const signAgreementAsProvider = async (id) => {
   const sql = database();
-  const [agreement] = await sql`
+  const [agreement] = await updateAgreementAndContact(sql, sql`
     UPDATE maintenance_agreements SET
+      sent_at = COALESCE(sent_at, created_at),
       provider_signature = 'Andrew Houle',
       provider_signed_at = now(),
       signed_at = CASE WHEN signature IS NOT NULL THEN now() ELSE signed_at END,
@@ -207,12 +244,13 @@ export const signAgreementAsProvider = async (id) => {
       AND delivery_status IN ('unconfirmed', 'sent')
       AND signed_at IS NULL
       AND provider_signature IS NULL
-    RETURNING id, contact_id AS "contactId", client_name AS "clientName",
-      organization, website, start_date::text AS "startDate", end_date::text AS "endDate",
+  `, sql`
+    id, title, contact_id AS "contactId", ${invitationFields(sql)},
+      organization, website,
       terms_content AS "termsContent", signature, client_signed_at AS "clientSignedAt",
       provider_signature AS "providerSignature", provider_signed_at AS "providerSignedAt",
       signed_at AS "signedAt", sent_at AS "sentAt", delivery_status AS "deliveryStatus"
-  `;
+  `);
   return agreement;
 };
 
@@ -229,15 +267,35 @@ export const getOrIssueClientSigningToken = async (id) => {
       AND delivery_status IN ('unconfirmed', 'sent')
       AND signature IS NULL
       AND signed_at IS NULL
-    RETURNING client_name AS "clientName", client_email AS "clientEmail",
+    RETURNING ${invitationFields(sql)},
       client_token_encrypted AS "encryptedToken", token_hash AS "tokenHash"
   `;
   if (!agreement) return;
 
-  const { encryptedToken, tokenHash, clientName, clientEmail } = agreement;
+  const { encryptedToken, tokenHash, ...invitation } = agreement;
   const clientToken = decryptClientToken(id, encryptedToken);
   if (!signingTokenPattern.test(clientToken) || hashToken(clientToken) !== tokenHash) {
     throw new Error("The stored client signing link could not be verified.");
   }
-  return { clientToken, clientName, clientEmail, replaced: encryptedToken === encrypted };
+  return { clientToken, ...invitation, replaced: encryptedToken === encrypted };
+};
+
+// Bind the download to this signing event, independently of the one-use signing links.
+const pdfMac = payload => createHmac("sha256", signingTokenKey())
+  .update(`completed-agreement-pdf:${payload}`).digest("base64url");
+
+export const agreementPdfToken = agreement => {
+  const payload = `${agreement.id}.${new Date(agreement.signedAt).getTime()}`;
+  return `${payload}.${pdfMac(payload)}`;
+};
+
+export const readCompletedAgreement = async token => {
+  const [id, timestamp, mac, extra] = token.split(".");
+  if (extra !== undefined || !agreementIdPattern.test(id) || !/^\d{13}$/.test(timestamp)
+    || !signingTokenPattern.test(mac)) return null;
+  if (!timingSafeEqual(Buffer.from(mac), Buffer.from(pdfMac(`${id}.${timestamp}`)))) return null;
+  const agreement = await readAgreement(id);
+  if (agreement?.deliveryStatus !== "signed" || !agreement.signature || !agreement.providerSignature
+    || new Date(agreement.signedAt).getTime() !== Number(timestamp)) return null;
+  return agreement;
 };

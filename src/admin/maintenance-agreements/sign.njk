@@ -2,7 +2,6 @@
 title: Sign Maintenance Agreement
 permalink: /maintenance-agreement/sign/
 layout: layouts/admin.njk
-hideAdminSidebar: true
 eleventyExcludeFromCollections: true
 meta_description: Review and sign a Craft and Function maintenance agreement.
 ---
@@ -66,6 +65,22 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
     margin: 0 0 16px;
   }
 
+  .sign-agreement-document ul {
+    margin: 0 0 16px;
+    padding-left: 2rem;
+    list-style: disc outside;
+  }
+
+  .sign-agreement-document ol {
+    margin: 0 0 16px;
+    padding-left: 2rem;
+    list-style: decimal outside;
+  }
+
+  .sign-agreement-document li {
+    display: list-item;
+  }
+
   .sign-agreement-document dl {
     display: grid;
     grid-template-columns: 160px 1fr;
@@ -102,20 +117,6 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
   .sign-agreement-signature-line {
     border-top: 1px solid #777777;
     padding-top: 8px;
-  }
-
-  @supports (anchor-name: --signature-box) {
-    [data-sign-agreement] {
-      anchor-name: --signature-box;
-    }
-
-    [data-sign-tag] {
-      position: absolute;
-      position-anchor: --signature-box;
-      top: calc(anchor(center) + 15px);
-      left: calc(anchor(left) + 20px);
-      transform: translate(-50%, -50%);
-    }
   }
 
   @media (max-width: 600px) {
@@ -158,12 +159,12 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
             <div class="sign-agreement-signature-line">Andrew Houle<br>Craft and Function</div>
           </div>
           <div class="relative" data-client-signature-field>
-            <span class="absolute -left-3 top-1/2 hidden -translate-x-full -translate-y-1/2 bg-[var(--color--creamsicle)] py-1.5 pl-5 pr-8 text-sm font-bold text-admin-navy shadow-sm [font-family:var(--font-family--primary)] [clip-path:polygon(0_0,calc(100%_-_12px)_0,100%_50%,calc(100%_-_12px)_100%,0_100%)]" data-sign-tag>Sign</span>
             <span class="sign-agreement-signature" data-client-signature></span>
             <div class="sign-agreement-signature-line"><span data-client-signature-name></span><br><span data-client-organization></span></div>
           </div>
         </div>
-        <button class="mb-px flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded border border-solid border-green-300 bg-green-50 px-3 py-1 text-[0.875rem] font-semibold text-green-900 transition-[border-color,background-color] duration-200 enabled:hover:border-green-600 disabled:cursor-wait disabled:opacity-55" type="submit" id="agreement-signature" data-sign-agreement>
+        <button class="relative mb-px flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded border border-solid border-green-300 bg-green-50 px-3 py-1 text-[0.875rem] font-semibold text-green-900 transition-[border-color,background-color] duration-200 enabled:hover:border-green-600 disabled:cursor-wait disabled:opacity-55" type="submit" id="agreement-signature" data-sign-agreement>
+          <span class="pointer-events-none absolute left-0 top-1/2 -translate-x-[65%] -translate-y-1/2 bg-[var(--color--creamsicle)] py-1.5 pl-3 pr-5 text-sm font-bold text-admin-navy shadow-sm [font-family:var(--font-family--primary)] [clip-path:polygon(0_0,calc(100%_-_12px)_0,100%_50%,calc(100%_-_12px)_100%,0_100%)]" aria-hidden="true" data-sign-tag>Sign</span>
           <svg class="size-4 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 13-13a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
           <span data-signature-label>Signature</span>
         </button>
@@ -193,11 +194,28 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
     const signatureLink = signatureInstruction.querySelector('[data-signature-link]');
     const signTag = form.querySelector('[data-sign-tag]');
     const instructionText = signatureInstruction.querySelector('[data-signature-instruction-text]');
+    let bounce;
+    const whenVisible = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < 1) return;
+      whenVisible.disconnect();
+      bounce = signTag.animate(
+        [
+          { transform: 'translateX(0)', easing: 'ease-in-out' },
+          { transform: 'translateX(-12px)', easing: 'ease-in-out' },
+          { transform: 'translateX(0)' },
+        ],
+        { duration: 520, iterations: 2 },
+      );
+    }, { threshold: 1 });
+
     signatureLink.addEventListener('click', (event) => {
       event.preventDefault();
-      button.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      bounce?.cancel();
+      whenVisible.disconnect();
+      button.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' });
       button.focus({ preventScroll: true });
-      signTag.classList.remove('hidden');
+      if (!reducedMotion) whenVisible.observe(signTag);
     });
     const signatureLabel = button.querySelector('[data-signature-label]');
     const clientSignature = form.querySelector('[data-client-signature]');
@@ -268,8 +286,7 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
       documentEl.querySelector('[data-client-organization]').textContent = agreement.organization || '';
       documentEl.querySelector('[data-client-signature-name]').textContent = agreement.clientName;
       const field = agreement.signerRole === 'provider' ? providerSignature : clientSignature;
-      signTag.parentElement.classList.toggle('hidden', agreement.signerRole !== 'client');
-      signatureInstruction.hidden = Boolean(agreement.clientSignature || agreement.providerSignature);
+      signatureInstruction.hidden = Boolean(field.textContent);
       field.hidden = true;
       field.before(button);
       button.setAttribute('aria-label', 'Sign Agreement As ' + agreement.signerName);
@@ -302,7 +319,8 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'Unable to sign the agreement.');
         clientSignature.textContent = result.agreement.clientSignature || '';
-        signTag.classList.add('hidden');
+        whenVisible.disconnect();
+        bounce?.cancel();
         signatureInstruction.classList.remove('admin-info-note');
         signatureInstruction.classList.add('flex', 'items-center', 'gap-3', 'rounded-[10px]', 'border', 'border-solid', 'border-green-300', 'bg-green-50', 'px-4', 'py-3', 'text-sm', 'font-semibold', 'text-green-900');
         signatureInstruction.querySelector('svg').classList.remove('text-admin-blue');

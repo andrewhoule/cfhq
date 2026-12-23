@@ -35,11 +35,10 @@ meta_description: Create and manage maintenance agreement templates.
       <tbody data-template-rows></tbody>
     </table>
   </div>
-  <form class="mt-8 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" data-template-editor-form hidden>
-    <div class="grid gap-1.5 text-sm font-semibold">
-      <label for="agreement-template-name">Template Name</label>
-      <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" id="agreement-template-name" name="name" required maxlength="120" data-template-name>
-    </div>
+  <form class="mt-8 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" id="template-editor-form" data-template-editor-form hidden>
+    <h2 class="flex min-w-0 max-w-full items-center gap-2 text-[clamp(1.8rem,2.5vw,2.4rem)] [&[hidden]]:hidden" data-template-heading>
+      {% include "./template-name.inc" %}
+    </h2>
     <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine" data-template-editor-region>
       <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
         <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
@@ -52,26 +51,26 @@ meta_description: Create and manage maintenance agreement templates.
     </div>
     <div class="flex flex-wrap gap-2">
       <button class="inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="submit" data-save-template>Save Template</button>
-      <button class="inline-flex cursor-pointer items-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10" type="button" data-cancel-template>Cancel</button>
+      <button class="inline-flex rounded-(--button-radius) cursor-pointer items-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10" type="button" data-cancel-template>Cancel</button>
     </div>
   </form>
 </section>
 
 <script type="module">
+  import { initTemplateName } from '/admin/js/template-name.js';
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
   import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
-  import { defaultAgreementTerms, createMaintenanceAgreementEditor } from '/admin/js/maintenance-agreement-editor.bundle.js';
+  import { createMaintenanceAgreementEditor } from '/admin/js/maintenance-agreement-editor.bundle.js';
 
   const page = document.querySelector('[data-agreement-templates-page]');
   const table = page.querySelector('[data-template-table]');
   const rows = page.querySelector('[data-template-rows]');
   const form = page.querySelector('[data-template-editor-form]');
-  const nameInput = page.querySelector('[data-template-name]');
+  const { input: nameInput, setName } = initTemplateName(page);
   const saveButton = page.querySelector('[data-save-template]');
   const flash = createAdminFlash(page);
   let templates = [];
-  let currentTemplate = null;
   let editor;
   if (document.querySelector('[data-dev-sync="agreement-templates"]')) {
     attachDevelopmentSync(page, async () => {
@@ -100,13 +99,44 @@ meta_description: Create and manage maintenance agreement templates.
     for (const template of templates) {
       const row = document.createElement('tr');
       row.className = 'admin-table__interactive-row';
-      row.innerHTML = '<td></td><td></td><td class="admin-table__actions"><div class="admin-table__action-list"><button class="admin-table__action admin-table__action--icon" type="button" title="Edit" aria-label="Edit template"></button><button class="admin-table__action admin-table__action--icon admin-table__action--delete" type="button" title="Delete" aria-label="Delete template"></button></div></td>';
+      row.innerHTML = `
+        <td></td><td></td>
+        <td class="admin-table__actions">
+          <div class="admin-table__action-list">
+            <button class="admin-table__action admin-table__action--icon aria-pressed:text-admin-tangerine aria-pressed:opacity-100" type="button" data-default-template>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 7 1-5.05 4.93 1.19 6.96L12 17.9l-6.24 3.29 1.19-6.96L1.9 9.3l7-1Z"/></svg>
+            </button>
+            <button class="admin-table__action admin-table__action--icon" type="button" title="Edit" aria-label="Edit Template"></button>
+            <button class="admin-table__action admin-table__action--icon admin-table__action--delete" type="button" title="Delete"></button>
+          </div>
+        </td>`;
       row.children[0].textContent = template.name;
       row.children[1].textContent = formatDate(template.updatedAt);
-      row.querySelector('button').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
       const open = () => { window.location.href = '/maintenance-agreements/templates/edit/?id=' + encodeURIComponent(template.id); };
       row.addEventListener('click', (event) => { if (!event.target.closest('button')) open(); });
-      const [editButton, deleteButton] = row.querySelectorAll('button');
+      const [star, editButton, deleteButton] = row.querySelectorAll('button');
+      star.title = template.isDefault ? 'Default Template' : 'Set as Default';
+      star.setAttribute('aria-label', template.isDefault ? `${template.name} Is the Default` : `Set ${template.name} as Default`);
+      star.setAttribute('aria-pressed', String(template.isDefault));
+      star.disabled = template.isDefault;
+      if (template.isDefault) {
+        star.querySelector('svg').setAttribute('fill', 'currentColor');
+        deleteButton.disabled = true;
+        deleteButton.title = 'Choose another default before deleting this template.';
+      }
+      star.addEventListener('click', async () => {
+        rows.inert = true;
+        try {
+          await request('PATCH', { id: template.id });
+          for (const item of templates) item.isDefault = item.id === template.id;
+          renderRows();
+          flash.show(`${template.name} is now the default template.`);
+        } catch (error) {
+          flash.show(error.message, true);
+        } finally {
+          rows.inert = false;
+        }
+      });
       editButton.addEventListener('click', open);
       editButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
       deleteButton.setAttribute('aria-label', `Delete ${template.name} Template`);
@@ -146,19 +176,11 @@ meta_description: Create and manage maintenance agreement templates.
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const openEditor = (template) => {
-    currentTemplate = template;
-    nameInput.value = template.name;
-    saveButton.textContent = 'Save Template';
-    showEditor(template.termsContent);
-    nameInput.focus({ preventScroll: true });
-  };
-
   page.querySelector('[data-create-template]').addEventListener('click', () => {
-    currentTemplate = null;
-    nameInput.value = '';
+    setName('Untitled template');
     showEditor({ type: 'doc', content: [{ type: 'paragraph' }] });
     nameInput.focus({ preventScroll: true });
+    nameInput.select();
   });
 
   page.querySelector('[data-cancel-template]').addEventListener('click', () => { form.hidden = true; });
@@ -167,13 +189,11 @@ meta_description: Create and manage maintenance agreement templates.
     if (!form.reportValidity()) return;
     saveButton.disabled = true;
     try {
-      const result = await request(currentTemplate ? 'PUT' : 'POST', {
-        ...(currentTemplate ? { id: currentTemplate.id } : {}),
+      const result = await request('POST', {
         name: nameInput.value,
         termsContent: editor.getJSON(),
       });
-      if (currentTemplate) templates = templates.map((template) => template.id === result.template.id ? result.template : template);
-      else templates.push(result.template);
+      templates.push(result.template);
       renderRows();
       form.hidden = true;
       flash.show('Template saved.');

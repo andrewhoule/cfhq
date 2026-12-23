@@ -63,17 +63,23 @@ async function syncAgreements(source, target) {
 
 async function syncAgreementTemplates(source, target) {
   const [rows] = await source.transaction([
-    source`SELECT id, name, terms_content, updated_at FROM public.maintenance_agreement_templates`,
+    source`SELECT id, name, terms_content, updated_at,
+      (to_jsonb(t)->>'is_default')::boolean AS is_default
+      FROM public.maintenance_agreement_templates t
+      ORDER BY (id = 'hourly-maintenance') DESC, name, id`,
   ], { readOnly: true });
+  if (!rows.length) throw new Error("No production templates to sync.");
+  // Older production databases may not have the default column yet.
+  if (!rows.some(row => row.is_default)) rows[0].is_default = true;
   const templates = JSON.stringify(rows);
   await target.transaction([
     target`LOCK TABLE public.maintenance_agreement_templates IN SHARE ROW EXCLUSIVE MODE`,
     target`DELETE FROM public.maintenance_agreement_templates`,
     target`
-      INSERT INTO public.maintenance_agreement_templates (id, name, terms_content, updated_at)
-      SELECT id, name, terms_content, updated_at
+      INSERT INTO public.maintenance_agreement_templates (id, name, terms_content, updated_at, is_default)
+      SELECT id, name, terms_content, updated_at, COALESCE(is_default, false)
       FROM jsonb_to_recordset(${templates}::jsonb)
-      AS templates(id text, name text, terms_content jsonb, updated_at timestamptz)
+      AS templates(id text, name text, terms_content jsonb, updated_at timestamptz, is_default boolean)
     `,
   ]);
   return rows.length;

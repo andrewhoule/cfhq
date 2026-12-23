@@ -172,6 +172,15 @@ also copies sender settings and requires `EMAIL_CAMPAIGN_STORAGE=neon`.
 Use **Send Test** to deliver a message from a development admin configured for
 sync. The campaign scheduler skips Netlify Dev.
 
+## Agreement templates
+
+Apply `db/migrations/010_agreement_templates.sql` and then
+`db/migrations/011_default_agreement_template.sql` on each branch before deploying.
+The orange star marks the shared default. Select another star to change it.
+New agreements start with a copy of the selected terms. Existing drafts and
+sent agreements retain their saved terms. Choose another default before deleting
+the current one.
+
 ## Maintenance agreement reminders
 
 **Maintenance Agreements** in the admin lets you choose a contact, edit and
@@ -181,8 +190,9 @@ and Function, and view both cursive signatures on the saved agreement. Apply
 `db/migrations/004_add_maintenance_agreement_terms.sql`,
 `db/migrations/005_add_maintenance_agreement_drafts.sql`,
 `db/migrations/006_maintenance_agreement_countersignatures.sql`,
-`db/migrations/007_reusable_client_signing_links.sql`, and
-`db/migrations/008_add_maintenance_agreement_sent_at.sql` on each Neon
+`db/migrations/007_reusable_client_signing_links.sql`,
+`db/migrations/008_add_maintenance_agreement_sent_at.sql`, and
+`db/migrations/012_agreement_title.sql` on each Neon
 branch where you use the workflow. Agreement terms, drafts, signer tokens, and
 signatures are stored in Neon. Each party signs with a single click, and each
 signing link can be used once. MailHog captures both signing emails and

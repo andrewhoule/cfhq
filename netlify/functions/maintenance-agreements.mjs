@@ -1,7 +1,7 @@
 import { requireAdmin } from "./_shared/admin-auth.js";
-import { agreementIdPattern, deleteAgreement, getOrIssueClientSigningToken, listAgreements, readAgreement, saveAgreementDraft, signAgreementAsProvider } from "./_shared/maintenance-agreements-store.mjs";
-import { normalizeAgreementTerms } from "./_shared/maintenance-agreement-content.mjs";
-import { agreementInbox, sendAgreementMail } from "./_shared/maintenance-agreement-mail.mjs";
+import { agreementIdPattern, deleteAgreement, getOrIssueClientSigningToken, listAgreements, markAgreementSent, readAgreement, saveAgreementDraft, signAgreementAsProvider } from "./_shared/maintenance-agreements-store.mjs";
+import { normalizeAgreementTerms, normalizeAgreementTitle } from "./_shared/maintenance-agreement-content.mjs";
+import { sendClientInvitation, notifyAgreementSignature } from "./_shared/maintenance-agreement-mail.mjs";
 import { deliveryProvider, hasMailjetCredentials, usesLocalMailHog } from "./_shared/email-delivery.mjs";
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -23,6 +23,7 @@ export default async (request) => {
           return json({ error: "Invalid agreement ID." }, 400);
         }
         const agreement = await signAgreementAsProvider(input.id);
+        if (agreement) await notifyAgreementSignature(agreement, request.url);
         return agreement ? json({ signed: true, agreement })
           : json({ error: "This agreement is a draft, already signed, or no longer available to sign." }, 409);
       }
@@ -45,11 +46,8 @@ export default async (request) => {
           return json({ link: String(signingUrl), recipient: agreement.clientEmail, replaced: agreement.replaced });
         }
         try {
-          await sendAgreementMail(
-            `Sign maintenance agreement with ${agreement.clientName}`,
-            `Review and sign the maintenance agreement for ${agreement.clientName}:\n\n${signingUrl}`,
-            agreement.clientEmail,
-          );
+          await sendClientInvitation(agreement, signingUrl);
+          await markAgreementSent(input.id);
         } catch (error) {
           console.error("Client agreement resend unconfirmed.", input.id, error.name);
           return json({ error: `${deliveryProvider()} did not confirm the client signing email.` }, 502);
@@ -57,7 +55,7 @@ export default async (request) => {
         return json({ sent: true, recipient: agreement.clientEmail, provider: deliveryProvider(), replaced: agreement.replaced });
       }
 
-      const { id, contactId, startDate, endDate, termsContent } = input;
+      const { id, title, contactId, startDate, endDate, termsContent } = input;
       if (typeof id !== "string" || typeof contactId !== "string"
         || !agreementIdPattern.test(id) || !agreementIdPattern.test(contactId)) {
         return json({ error: "Choose a contact to save this draft." }, 400);
@@ -70,8 +68,10 @@ export default async (request) => {
       if (!validDate(startDate) || !validDate(endDate) || endDate < startDate) {
         return json({ error: "Enter valid agreement dates with the end date on or after the start date." }, 400);
       }
+      let normalizedTitle;
       let normalizedTerms;
       try {
+        normalizedTitle = normalizeAgreementTitle(title);
         normalizedTerms = normalizeAgreementTerms(termsContent);
       } catch (error) {
         return json({ error: error.message || "Enter valid agreement terms." }, 400);
@@ -79,10 +79,10 @@ export default async (request) => {
 
       let agreement;
       try {
-        agreement = await saveAgreementDraft({ id, contactId, startDate, endDate, termsContent: normalizedTerms });
+        agreement = await saveAgreementDraft({ id, title: normalizedTitle, contactId, startDate, endDate, termsContent: normalizedTerms });
       } catch (error) {
         if (error.code === "42703") {
-          return json({ error: "Agreement terms are not enabled on this Neon branch. Apply database migration 004 and retry." }, 503);
+          return json({ error: "Check that agreement migrations 004 and 012 are applied on this Neon branch." }, 503);
         }
         if (error.code === "23514") {
           return json({ error: "Agreement drafts are not enabled on this Neon branch. Apply database migration 005 and retry." }, 503);

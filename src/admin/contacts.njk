@@ -23,6 +23,7 @@ meta_description: Admin contacts list.
         <option value="">All maintenance</option>
         <option value="active">Active</option>
         <option value="pending">Pending</option>
+        <option value="partially-signed">Partially Signed</option>
         <option value="expired">Expired</option>
         <option value="none">None</option>
       </select>
@@ -127,6 +128,8 @@ meta_description: Admin contacts list.
 
 
 <script type="module">
+  import { renderFilterChips } from '/admin/js/filter-chips.js';
+  import { getMaintenanceStatus, maintenanceStatusLabel } from '/admin/js/maintenance-status.js';
   import { matchesListSearch } from '/admin/js/admin-list-search.js';
   import { createTagPicker } from '/admin/js/tag-picker.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
@@ -186,21 +189,9 @@ meta_description: Admin contacts list.
       '"': '&quot;',
     })[character]);
 
-    const getTodayInNewYork = () => {
-      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).formatToParts(new Date()).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
-      return `${parts.year}-${parts.month}-${parts.day}`;
-    };
-
-    const getMaintenanceStatus = (person) => {
-      const endDate = String(person.maintenanceAgreementEndsOn || '').trim();
-      if (endDate) return endDate >= getTodayInNewYork() ? 'active' : 'expired';
-      return person.maintenanceAgreementSentOn ? 'pending' : null;
-    };
+    const getMaintenanceDate = person => person.maintenanceSigningStatus
+      ? person.maintenanceAgreementSentOn
+      : person.maintenanceAgreementEndsOn || person.maintenanceAgreementSentOn;
 
     const formatMaintenanceDate = (date) => new Intl.DateTimeFormat('en-US', {
       timeZone: 'UTC',
@@ -226,14 +217,9 @@ meta_description: Admin contacts list.
           ? `<a class="transition-colors duration-200" href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer">${escapeHtml(organization)}</a>`
           : escapeHtml(organization);
         const maintenanceStatus = getMaintenanceStatus(person);
-        const maintenanceEndDate = String(person.maintenanceAgreementEndsOn || '').trim();
-        const maintenanceSentDate = String(person.maintenanceAgreementSentOn || '').trim();
-        const maintenanceStatusLabel = maintenanceStatus
-          ? maintenanceStatus.charAt(0).toUpperCase() + maintenanceStatus.slice(1)
-          : '';
-        const maintenanceDate = maintenanceEndDate || maintenanceSentDate;
+        const maintenanceDate = getMaintenanceDate(person);
         const maintenanceMarkup = maintenanceStatus
-          ? `<span class="audience-maintenance-status audience-maintenance-status--${maintenanceStatus}">${maintenanceStatusLabel}</span> <span class="audience-maintenance-date">${escapeHtml(formatMaintenanceDate(maintenanceDate))}</span>`
+          ? `<span class="audience-maintenance-status audience-maintenance-status--${maintenanceStatus}">${maintenanceStatusLabel(maintenanceStatus)}</span> <span class="audience-maintenance-date">${escapeHtml(formatMaintenanceDate(maintenanceDate))}</span>`
           : '—';
         const row = document.createElement('tr');
         row.className = 'admin-table__interactive-row';
@@ -423,39 +409,6 @@ meta_description: Admin contacts list.
       return true;
     };
 
-    const renderFilterChips = () => {
-      const filters = [
-        ['Search', searchInput, searchInput.value.trim()],
-        ['Tag', tagFilterEl, tagFilterEl.selectedOptions[0]?.textContent],
-        ['Maintenance', maintenanceFilterEl, maintenanceFilterEl.selectedOptions[0]?.textContent],
-      ];
-      activeFiltersEl.replaceChildren();
-
-      for (const [label, input, value] of filters) {
-        if (!input.value || !value) continue;
-        const item = document.createElement('li');
-        item.className = 'max-w-full';
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'inline-flex max-w-full cursor-pointer items-center gap-2 border border-admin-border bg-white px-3 py-1.5 text-left text-sm text-admin-blue hover:border-admin-blue hover:bg-admin-khaki';
-        chip.setAttribute('aria-label', `Remove ${label} Filter, ${value}`);
-        const text = document.createElement('span');
-        text.className = 'wrap-anywhere';
-        text.textContent = `${label}: ${value}`;
-        const remove = document.createElement('span');
-        remove.setAttribute('aria-hidden', 'true');
-        remove.textContent = '×';
-        chip.append(text, remove);
-        chip.addEventListener('click', () => {
-          input.value = '';
-          applyFilters();
-          input.focus();
-        });
-        item.append(chip);
-        activeFiltersEl.append(item);
-      }
-    };
-
     const applyFilters = () => {
       const selectedTag = tagFilterEl.value;
       const selectedMaintenanceStatus = maintenanceFilterEl.value;
@@ -474,7 +427,7 @@ meta_description: Admin contacts list.
       if (sortKey) {
         const direction = sortDirection === 'ascending' ? 1 : -1;
         const getSortValue = (person) => sortKey === 'maintenanceAgreementStatus'
-          ? `${getMaintenanceStatus(person) || 'none'} ${person.maintenanceAgreementEndsOn || person.maintenanceAgreementSentOn || ''}`
+          ? `${getMaintenanceStatus(person) || 'none'} ${getMaintenanceDate(person) || ''}`
           : String(person[sortKey] || '');
         filteredAudience = [...filteredAudience].sort((a, b) =>
           getSortValue(a).localeCompare(getSortValue(b), undefined, {
@@ -484,7 +437,11 @@ meta_description: Admin contacts list.
       }
 
       renderAudience(filteredAudience);
-      renderFilterChips();
+      renderFilterChips(activeFiltersEl, [
+        ['Search', searchInput],
+        ['Tag', tagFilterEl],
+        ['Maintenance', maintenanceFilterEl],
+      ], applyFilters);
     };
 
     const updateSortHeaders = () => {

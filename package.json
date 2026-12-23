@@ -49,6 +49,7 @@
     "aos": "^2.3.4",
     "nodemailer": "^6.9.15",
     "otpauth": "^9.6.0",
+    "pdfkit": "^0.21.0",
     "qrcode": "^1.5.4",
     "rss-parser": "^3.13.0"
   }

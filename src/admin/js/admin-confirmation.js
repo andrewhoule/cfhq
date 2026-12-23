@@ -4,7 +4,9 @@ export function confirmAdminAction(message, { title, confirmLabel }) {
 
   dialog.querySelector('#admin-confirmation-title').textContent = title;
   dialog.querySelector('#admin-confirmation-description').textContent = message;
-  dialog.querySelector('[data-confirm-button]').textContent = confirmLabel;
+  const confirmButton = dialog.querySelector('[data-confirm-button]');
+  confirmButton.textContent = confirmLabel;
+  confirmButton.toggleAttribute('data-delete', /^Delete\b/.test(confirmLabel));
   dialog.returnValue = '';
   dialog.showModal();
 
