@@ -31,12 +31,35 @@ export function verified(request, identity) {
   return Boolean(match && Number(match[1]) > Date.now() && matches(match[2], proof(identity, match[1])));
 }
 
-function grant(request, identity, recoveryCodes) {
+const deviceLifetime = 30 * 24 * 60 * 60;
+const deviceProof = (id, enrollment, expires, nonce) =>
+  mac("device", id, enrollment, expires, nonce).toString("hex");
+
+export async function rememberedDevice(request, { id }) {
+  const cookie = request.headers.get("cookie") || "";
+  const match = /(?:^|;\s*)__Host-hq_device=(\d+)\.([a-f0-9]{32})\.([a-f0-9]{64})(?:;|$)/.exec(cookie);
+  if (!match || Number(match[1]) <= Date.now()) return false;
+  const [, expires, nonce, signature] = match;
+  // Bind trust to this enrollment so replacing an authenticator revokes old devices.
+  const sql = neon(process.env.DATABASE_URL);
+  const [row] = await sql`SELECT encrypted_secret FROM hq_admin_factors WHERE user_id = ${id}`;
+  return Boolean(row?.encrypted_secret && matches(signature, deviceProof(id, row.encrypted_secret, expires, nonce)));
+}
+
+function grant(request, identity, enrollment, rememberDevice, recoveryCodes) {
   const expires = String(Date.now() + lifetime * 1000);
   const secure = new URL(request.url).hostname === "localhost" ? "" : "; Secure";
-  return Response.json({ recoveryCodes }, { headers: {
+  const response = Response.json({ recoveryCodes }, { headers: {
     "Set-Cookie": `hq_factor=${expires}.${proof(identity, expires)}; Path=/; Max-Age=${lifetime}; HttpOnly; SameSite=Strict${secure}`,
   } });
+  if (rememberDevice === true) {
+    const until = String(Date.now() + deviceLifetime * 1000);
+    const nonce = randomBytes(16).toString("hex");
+    const signature = deviceProof(identity.id, enrollment, until, nonce);
+    response.headers.append("Set-Cookie",
+      `__Host-hq_device=${until}.${nonce}.${signature}; Path=/; Max-Age=${deviceLifetime}; HttpOnly; SameSite=Strict; Secure`);
+  }
+  return response;
 }
 
 const fail = (message, status = 400) => Response.json({ message }, { status });
@@ -71,7 +94,7 @@ export async function challenge(request, identity) {
     const used = await sql`UPDATE hq_admin_factors SET attempts = 0,
       recovery_hashes = array_remove(recovery_hashes, ${hash})
       WHERE user_id = ${id} AND ${hash} = ANY(recovery_hashes) RETURNING user_id`;
-    return used.length ? grant(request, identity) : invalid();
+    return used.length ? grant(request, identity, stored, body.rememberDevice) : invalid();
   }
 
   if (!stored) {
@@ -96,14 +119,15 @@ export async function challenge(request, identity) {
   if (stored) {
     const used = await sql`UPDATE hq_admin_factors SET attempts = 0, last_step = ${step}
       WHERE user_id = ${id} AND encrypted_secret = ${stored} AND last_step < ${step} RETURNING user_id`;
-    return used.length ? grant(request, identity) : invalid();
+    return used.length ? grant(request, identity, stored, body.rememberDevice) : invalid();
   }
 
   const codes = Array.from({ length: 8 }, () => randomBytes(10).toString("hex"));
+  const enrollment = encrypt(id, secret);
   const saved = await sql`UPDATE hq_admin_factors SET attempts = 0, last_step = ${step},
-    encrypted_secret = ${encrypt(id, secret)}, recovery_hashes = ${codes.map(digest)}::text[]
+    encrypted_secret = ${enrollment}, recovery_hashes = ${codes.map(digest)}::text[]
     WHERE user_id = ${id} AND encrypted_secret IS NULL RETURNING user_id`;
-  return saved.length ? grant(request, identity, codes) : invalid();
+  return saved.length ? grant(request, identity, enrollment, body.rememberDevice, codes) : invalid();
 }
 
 export async function enrolled(id) {

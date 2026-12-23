@@ -70,7 +70,7 @@
   @apply box-border inline-flex h-11 cursor-pointer items-center gap-1.75 border border-solid border-admin-blue bg-admin-blue px-3.5 py-2.25 text-base font-semibold text-white;
 }
 
-.admin-list-add:hover,
+.admin-list-add:hover:where(:not(:disabled)),
 .admin-list-add:focus-visible {
   @apply bg-admin-navy;
 }

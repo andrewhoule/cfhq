@@ -23,7 +23,7 @@
     @apply w-4.25 h-4.25;
   }
 
-  .audience-detail-action:hover,
+  .audience-detail-action:hover:where(:not(:disabled)),
   .audience-detail-action:focus-visible {
     @apply bg-admin-blue text-white;
   }
@@ -32,7 +32,7 @@
     @apply border-admin-alert text-admin-alert;
   }
 
-  .audience-detail-action--delete:hover,
+  .audience-detail-action--delete:hover:where(:not(:disabled)),
   .audience-detail-action--delete:focus-visible {
     @apply bg-admin-alert text-white;
   }
@@ -63,7 +63,7 @@
 
   .audience-detail-item a:hover,
   .audience-detail-item a:focus-visible,
-  .audience-detail-back:hover,
+  .audience-detail-back:hover:where(:not(:disabled)),
   .audience-detail-back:focus-visible {
     @apply text-admin-tangerine;
   }

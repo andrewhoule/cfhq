@@ -38,7 +38,7 @@
   @apply cursor-pointer;
 }
 
-.tag-picker__options [role="option"]:hover,
+.tag-picker__options [role="option"]:hover:where(:not(:disabled)),
 .tag-picker__options [data-active] {
   @apply bg-[#eef1f5];
 }

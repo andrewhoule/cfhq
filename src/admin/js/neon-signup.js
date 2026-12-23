@@ -216,6 +216,11 @@ async function initLogin(gate) {
   submitButton.disabled = true;
   try {
     const url = new URL(window.location.href);
+    if (url.hostname === 'localhost' && url.searchParams.get('preview') === '2fa'
+        && gate.querySelector('[data-factor][data-preview-enabled]')) {
+      await openDashboard({ factor: 'verify', preview: true });
+      return;
+    }
     if (url.hostname === 'localhost' && url.searchParams.get('dev-logout') === '1') {
       await logout();
       url.searchParams.delete('dev-logout');
@@ -270,7 +275,10 @@ async function initLogin(gate) {
 function showFactor(gate, user) {
   const panel = gate.querySelector("[data-factor]");
   const form = panel.querySelector("form");
-  const input = form.querySelector("input");
+  const input = form.querySelector("#factor-code");
+  const remember = form.querySelector("[data-remember-device]");
+  const group = form.querySelector("[data-digits]");
+  const digits = [...group.querySelectorAll("input")];
   const error = form.querySelector("[role=alert]");
   const toggle = form.querySelector("[data-recovery]");
   const pair = form.querySelector("[data-pair]");
@@ -287,6 +295,47 @@ function showFactor(gate, user) {
     if (event.persisted) location.reload();
   });
 
+  function updateSubmit() {
+    submit.disabled = toggle.disabled || (mode === "verify" && digits.some(field => !field.value));
+  }
+
+  function fillDigits(index, value) {
+    const numbers = value.replace(/\D/g, "").slice(0, digits.length);
+    const start = numbers.length === digits.length ? 0 : index;
+    for (const [offset, number] of [...numbers].entries()) {
+      const target = digits[start + offset];
+      if (target) target.value = number;
+    }
+    error.textContent = "";
+    updateSubmit();
+    digits[Math.min(start + numbers.length, digits.length - 1)].select();
+  }
+
+  digits.forEach((field, index) => {
+    field.onclick = () => field.select();
+    field.onfocus = () => field.select();
+    field.oninput = () => {
+      const value = field.value;
+      field.value = "";
+      fillDigits(index, value);
+    };
+    field.onpaste = event => {
+      event.preventDefault();
+      fillDigits(index, event.clipboardData.getData("text"));
+    };
+    field.onkeydown = event => {
+      if (event.key === "Backspace" && !field.value && index > 0) {
+        event.preventDefault();
+        digits[index - 1].value = "";
+        digits[index - 1].focus();
+        updateSubmit();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        digits[index + (event.key === "ArrowLeft" ? -1 : 1)]?.select();
+      }
+    };
+  });
+
   function changeMode(next) {
     mode = next;
     const enrolling = mode === "setup";
@@ -297,20 +346,39 @@ function showFactor(gate, user) {
       ? `Run npm run setup-2fa in the project terminal. Enter the setup code for user ${user.id}.`
       : recovery ? "Enter one of your unused recovery codes."
       : setup ? "Scan the QR code with your authenticator app, then enter the six-digit code."
-      : "Enter the six-digit code from your authenticator app.";
+      : "Enter the 6 digit code from your authenticator app.";
     form.querySelector("label").textContent = enrolling ? "Setup code" : recovery ? "Recovery code" : "Authenticator code";
-    submit.textContent = enrolling ? "Show QR Code" : "Verify Code";
+    submit.querySelector("[data-factor-submit-label]").textContent = enrolling ? "Show QR Code" : numeric ? "Verify" : "Verify Code";
     toggle.hidden = user.factor === "setup";
     toggle.textContent = recovery ? "Use Authenticator App" : "Use a Recovery Code";
-    input.inputMode = numeric ? "numeric" : "text";
+    remember.hidden = enrolling;
+    group.hidden = !numeric;
+    form.querySelector("[data-long-code]").hidden = numeric;
+    input.disabled = numeric;
     input.value = "";
-    input.focus();
+    for (const field of digits) {
+      field.disabled = !numeric;
+      field.value = "";
+    }
+    updateSubmit();
+    (numeric ? digits[0] : input).focus();
     error.textContent = "";
   }
 
   changeMode(user.factor);
   toggle.onclick = () => changeMode(mode === "recovery" ? "verify" : "recovery");
-  form.querySelector("[data-cancel]").onclick = async () => {
+  const cancel = form.querySelector("[data-cancel]");
+  if (user.preview) {
+    cancel.textContent = "Exit Preview";
+    cancel.onclick = () => location.replace("/");
+    form.onsubmit = event => {
+      event.preventDefault();
+      changeMode(mode);
+      form.querySelector("[data-help]").textContent = "Preview only. No code was sent.";
+    };
+    return;
+  }
+  cancel.onclick = async () => {
     try {
       await logout();
       location.replace("/");
@@ -322,7 +390,7 @@ function showFactor(gate, user) {
   form.onsubmit = async event => {
     event.preventDefault();
     if (submit.disabled) return;
-    const code = input.value.replace(/[\s-]/g, "").toLowerCase();
+    const code = mode === "verify" ? digits.map(field => field.value).join("") : input.value.replace(/[\s-]/g, "").toLowerCase();
     if (!(mode === "verify" ? /^\d{6}$/ : /^[a-f0-9]{20}$/).test(code)) {
       error.textContent = mode === "verify" ? "Enter six digits." : "Enter all 20 characters.";
       return;
@@ -333,7 +401,7 @@ function showFactor(gate, user) {
       const response = await fetch("/api/auth/admin-factor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, setup }),
+        body: JSON.stringify({ code, setup, rememberDevice: remember.querySelector("input").checked }),
       });
       if (response.status === 401) return location.replace("/");
       const result = await response.json().catch(() => ({}));
@@ -357,9 +425,15 @@ function showFactor(gate, user) {
       location.replace("/dashboard/");
     } catch (cause) {
       error.textContent = cause.message || "Verification failed. Try again.";
-      input.select();
+      if (mode === "verify") {
+        digits.forEach(field => { field.value = ""; });
+        digits[0].focus();
+      } else {
+        input.select();
+      }
     } finally {
-      submit.disabled = toggle.disabled = false;
+      toggle.disabled = false;
+      updateSubmit();
     }
   };
 }

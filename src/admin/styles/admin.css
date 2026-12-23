@@ -12,6 +12,19 @@
 @import "./campaigns.css" layer(components);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
+/* Keep Tailwind hover utilities inactive on disabled controls. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled)) {
+      @slot;
+    }
+  }
+}
+
+button:disabled {
+  cursor: inherit;
+}
+
 @font-face {
   font-display: swap;
   font-family: "Nunito Sans";

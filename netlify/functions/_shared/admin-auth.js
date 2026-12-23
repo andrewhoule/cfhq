@@ -1,4 +1,4 @@
-import { verified } from "./admin-factor.js";
+import { rememberedDevice, verified } from "./admin-factor.js";
 import { extractNeonAuthCookies, handleAuthRequest } from "@neon/auth/server";
 
 const development = () => process.env.NETLIFY_DEV === "true"
@@ -9,7 +9,8 @@ export const allowDevelopmentSignup = () => development() && Boolean(process.env
 export const localAdminLogin = request => development()
   && ["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname);
 
-export const adminAccessGranted = (request, identity) => localAdminLogin(request) || verified(request, identity);
+export const adminAccessGranted = async (request, identity) =>
+  localAdminLogin(request) || verified(request, identity) || rememberedDevice(request, identity);
 
 export const sameOrigin = (request) => request.headers.get("Origin") === new URL(request.url).origin;
 
@@ -44,7 +45,7 @@ export const requireAdmin = async (request, { checkOrigin = false } = {}) => {
 
   const identity = await getAdminIdentity(request);
   if (identity instanceof Response) return identity;
-  return adminAccessGranted(request, identity) ? null : new Response("Two-factor authentication required.", { status: 401 });
+  return await adminAccessGranted(request, identity) ? null : new Response("Two-factor authentication required.", { status: 401 });
 };
 
 export const toLegacyEvent = async (request) => ({

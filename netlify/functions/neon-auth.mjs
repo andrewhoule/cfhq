@@ -49,7 +49,7 @@ export default async (request) => {
       response = identity.status === 403 ? Response.json({ roles: [] }) : identity;
     } else if (method === "POST") {
       response = await challenge(request, identity);
-    } else if (adminAccessGranted(request, identity)) {
+    } else if (await adminAccessGranted(request, identity)) {
       response = Response.json({ id: identity.id, roles: ["admin"] });
     } else {
       response = Response.json({ roles: [], factor: await enrolled(identity.id) ? "verify" : "setup", id: identity.id });

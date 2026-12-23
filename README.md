@@ -44,9 +44,14 @@ key makes existing authenticator secrets unreadable.
 3. Enter the matching code, scan the QR code in an authenticator app, and
    confirm the six-digit code. Save the eight single-use recovery codes offline.
 
-HQ checks the second factor on its server for each Neon session. Verification
-expires after 12 hours or when the session ends. Password resets leave 2FA in
-place. If a device is lost, use a recovery code. To replace the device, verify
+By default, HQ requires a new second factor after 12 hours or when the Neon
+session ends. **Remember this device** skips that prompt for the
+same account in this browser for 30 days from verification. Sign-out ends the
+session but preserves this choice. Clear site cookies to forget the browser.
+A valid allowlisted Neon session is always required. Replacing the authenticator
+revokes remembered devices. Password resets leave 2FA in place.
+
+If a device is lost, use a recovery code. To replace the device, verify
 the admin's identity, revoke their Neon sessions, and remove only their row
 from `hq_admin_factors` before repeating enrollment. Other applications sharing
 the Neon database must enforce their own access checks.

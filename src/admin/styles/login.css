@@ -20,7 +20,7 @@
     @apply font-semibold;
   }
 
-  .audience-form input {
+  .audience-form input:where(:not([type="checkbox"])) {
     @apply py-3 px-3.5 border border-solid border-[#c9c9c9] rounded-[10px] bg-white text-base text-admin-navy;
   }
 
@@ -36,7 +36,7 @@
     @apply absolute top-1/2 right-2 inline-grid size-9 -translate-y-1/2 place-items-center bg-transparent p-0 text-admin-blue;
   }
 
-  .audience-form .audience-password__toggle:hover {
+  .audience-form .audience-password__toggle:hover:where(:not(:disabled)) {
     @apply bg-admin-khaki;
   }
 
@@ -44,7 +44,7 @@
     @apply py-3 px-4.5 border-0 bg-admin-blue text-white font-semibold cursor-pointer w-fit;
   }
 
-  .audience-form button:hover {
+  .audience-form button:hover:where(:not(:disabled)) {
     @apply bg-admin-navy;
   }
 
@@ -53,7 +53,7 @@
   }
 
   .audience-form .audience-form__forgot-password,
-  .audience-form .audience-form__forgot-password:hover {
+  .audience-form .audience-form__forgot-password:hover:where(:not(:disabled)) {
     @apply bg-transparent p-0 font-normal text-admin-blue;
   }
 

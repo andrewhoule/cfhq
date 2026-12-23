@@ -98,7 +98,7 @@
     @apply inline-flex items-center gap-1.5 p-[0] border-0 bg-transparent text-inherit [font:inherit] font-semibold [letter-spacing:inherit] [text-transform:inherit] cursor-pointer;
   }
 
-  .audience-table__sort:hover,
+  .audience-table__sort:hover:where(:not(:disabled)),
   .audience-table__sort:focus-visible {
     @apply text-admin-blue underline;
   }
