@@ -5,15 +5,189 @@ layout: layouts/admin.njk
 meta_description: Create and manage maintenance agreement templates.
 ---
 
-<section>
+<section data-agreement-templates-page>
   <nav class="mb-3" aria-label="Breadcrumb">
     <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/">← Back to Agreements</a>
   </nav>
-  <div class="admin-page-header">
+  <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Agreement Templates</h1>
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      {% if env.developmentSync %}
+      <button class="admin-list-add admin-list-add--ghost" type="button" title="Sync from production" data-dev-sync="agreement-templates">
+        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
+        Sync
+      </button>
+      {% endif %}
+      <button class="admin-list-add rounded-(--button-radius)" type="button" data-create-template>
+      <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+      Create Template
+      </button>
+    </div>
   </div>
-  <div class="admin-info-note mt-6">
-    <svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-    <p>We can create templates for agreements here.</p>
+  {% if env.developmentSync %}
+  {% include "components/_dev-sync-feedback.njk" %}
+  {% endif %}
+  {% include "components/_admin-flash.njk" %}
+  <p class="empty:hidden" role="status" data-template-status></p>
+  <div class="mt-4 overflow-x-auto pt-4 [&[hidden]]:hidden" data-template-table hidden>
+    <table class="admin-table [&_th]:py-2 [&_td]:py-2" aria-label="Agreement templates">
+      <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]"><tr><th scope="col">Template</th><th scope="col">Last Updated</th><th scope="col" class="admin-table__actions"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody data-template-rows></tbody>
+    </table>
   </div>
+  <form class="mt-8 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" data-template-editor-form hidden>
+    <div class="grid gap-1.5 text-sm font-semibold">
+      <label for="agreement-template-name">Template Name</label>
+      <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" id="agreement-template-name" name="name" required maxlength="120" data-template-name>
+    </div>
+    <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine" data-template-editor-region>
+      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 italic hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">H2</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bulleted List" aria-pressed="false" data-agreement-editor-action="bulletList">• List</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Numbered List" aria-pressed="false" data-agreement-editor-action="orderedList">1. List</button>
+      </div>
+      <div class="min-h-64 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_li]:mb-0 [&_li_p]:mb-0 [&_li_p]:mt-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-template-editor></div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button class="inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="submit" data-save-template>Save Template</button>
+      <button class="inline-flex cursor-pointer items-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10" type="button" data-cancel-template>Cancel</button>
+    </div>
+  </form>
 </section>
+
+<script type="module">
+  import { createAdminFlash } from '/admin/js/admin-flash.js';
+  import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
+  import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
+  import { defaultAgreementTerms, createMaintenanceAgreementEditor } from '/admin/js/maintenance-agreement-editor.bundle.js';
+
+  const page = document.querySelector('[data-agreement-templates-page]');
+  const table = page.querySelector('[data-template-table]');
+  const rows = page.querySelector('[data-template-rows]');
+  const form = page.querySelector('[data-template-editor-form]');
+  const nameInput = page.querySelector('[data-template-name]');
+  const saveButton = page.querySelector('[data-save-template]');
+  const flash = createAdminFlash(page);
+  let templates = [];
+  let currentTemplate = null;
+  let editor;
+  if (document.querySelector('[data-dev-sync="agreement-templates"]')) {
+    attachDevelopmentSync(page, async () => {
+      ({ templates } = await request('GET'));
+      renderRows();
+    });
+  }
+
+  const request = async (method, body) => {
+    const response = await fetch('/.netlify/functions/maintenance-agreement-templates', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Unable to load agreement templates.');
+    return result;
+  };
+
+  const formatDate = (value) => value
+    ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(new Date(value))
+    : '—';
+
+  const renderRows = () => {
+    rows.replaceChildren();
+    for (const template of templates) {
+      const row = document.createElement('tr');
+      row.className = 'admin-table__interactive-row';
+      row.innerHTML = '<td></td><td></td><td class="admin-table__actions"><div class="admin-table__action-list"><button class="admin-table__action admin-table__action--icon" type="button" title="Edit" aria-label="Edit template"></button><button class="admin-table__action admin-table__action--icon admin-table__action--delete" type="button" title="Delete" aria-label="Delete template"></button></div></td>';
+      row.children[0].textContent = template.name;
+      row.children[1].textContent = formatDate(template.updatedAt);
+      row.querySelector('button').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+      const open = () => { window.location.href = '/maintenance-agreements/templates/edit/?id=' + encodeURIComponent(template.id); };
+      row.addEventListener('click', (event) => { if (!event.target.closest('button')) open(); });
+      const [editButton, deleteButton] = row.querySelectorAll('button');
+      editButton.addEventListener('click', open);
+      editButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L19 8a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
+      deleteButton.setAttribute('aria-label', `Delete ${template.name} Template`);
+      deleteButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>';
+      deleteButton.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        const confirmed = await confirmAdminAction(`Delete ${template.name}?`, {
+          title: 'Delete Template',
+          confirmLabel: 'Delete Template',
+        });
+        if (!confirmed) return;
+        deleteButton.disabled = true;
+        try {
+          await request('DELETE', { id: template.id });
+          templates = templates.filter((item) => item.id !== template.id);
+          renderRows();
+          flash.show('Template deleted.');
+        } catch (error) {
+          deleteButton.disabled = false;
+          flash.show(error.message, true);
+        }
+      });
+      rows.append(row);
+    }
+    table.hidden = templates.length === 0;
+  };
+
+  const showEditor = (content) => {
+    editor?.destroy();
+    editor = createMaintenanceAgreementEditor(
+      form.querySelector('[data-template-editor]'),
+      form.querySelector('[data-template-toolbar]'),
+      () => {},
+      content,
+    );
+    form.hidden = false;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const openEditor = (template) => {
+    currentTemplate = template;
+    nameInput.value = template.name;
+    saveButton.textContent = 'Save Template';
+    showEditor(template.termsContent);
+    nameInput.focus({ preventScroll: true });
+  };
+
+  page.querySelector('[data-create-template]').addEventListener('click', () => {
+    currentTemplate = null;
+    nameInput.value = '';
+    showEditor({ type: 'doc', content: [{ type: 'paragraph' }] });
+    nameInput.focus({ preventScroll: true });
+  });
+
+  page.querySelector('[data-cancel-template]').addEventListener('click', () => { form.hidden = true; });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    saveButton.disabled = true;
+    try {
+      const result = await request(currentTemplate ? 'PUT' : 'POST', {
+        ...(currentTemplate ? { id: currentTemplate.id } : {}),
+        name: nameInput.value,
+        termsContent: editor.getJSON(),
+      });
+      if (currentTemplate) templates = templates.map((template) => template.id === result.template.id ? result.template : template);
+      else templates.push(result.template);
+      renderRows();
+      form.hidden = true;
+      flash.show('Template saved.');
+    } catch (error) {
+      flash.show(error.message, true);
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  try {
+    ({ templates } = await request('GET'));
+    renderRows();
+  } catch (error) {
+    flash.show(error.message, true, { persistent: true });
+  }
+</script>

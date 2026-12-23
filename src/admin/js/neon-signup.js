@@ -132,6 +132,7 @@ const loginPage = document.querySelector("[data-admin-login]");
 if (loginPage) await initLogin(loginPage);
 
 async function initLogin(gate) {
+  const content = gate.querySelector('[data-login-content]');
   const form = gate.querySelector('[data-audience-form]');
   const emailInput = gate.querySelector('[data-audience-email]');
   const passwordInput = gate.querySelector('[data-audience-password]');
@@ -187,6 +188,7 @@ async function initLogin(gate) {
     if (user?.factor) {
       passwordInput.value = '';
       gate.querySelector("[data-audience-locked]").hidden = true;
+      content.hidden = false;
       showFactor(gate, user);
       return;
     }
@@ -206,13 +208,17 @@ async function initLogin(gate) {
       window.history.replaceState(window.history.state, '', url);
     } else {
       const user = await getUser();
-      if (user) await openDashboard(user);
+      if (user) {
+        await openDashboard(user);
+        return;
+      }
     }
   } catch (cause) {
     error.textContent = cause.message || 'Session check failed. Please try again.';
   } finally {
     submitButton.disabled = false;
   }
+  content.hidden = false;
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

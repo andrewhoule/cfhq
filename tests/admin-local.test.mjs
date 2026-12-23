@@ -32,3 +32,19 @@ test("only local Netlify Dev with development data skips the admin second factor
   assert.equal((await requireAdmin(local)).status, 401);
   assert.equal((await requireAdmin(hosted)).status, 401);
 });
+
+test("missing Neon endpoints give setup guidance only in local development", async t => {
+  const previous = process.env;
+  process.env = { ...previous, NETLIFY_DEV: "true", NEON_BRANCH: "development",
+    NEON_AUTH_BASE_URL: "https://auth.example.com", NEON_AUTH_COOKIE_SECRET: "x".repeat(32) };
+  t.after(() => { process.env = previous; });
+  t.mock.method(globalThis, "fetch", async () => new Response("Not found", { status: 404 }));
+  const signOut = origin => auth(new Request(origin + "/api/auth/sign-out", {
+    method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: "{}",
+  }));
+  const response = await signOut("http://localhost:8890");
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).message, /NEON_AUTH_BASE_URL/);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal((await signOut("https://hq.example.com")).status, 404);
+});

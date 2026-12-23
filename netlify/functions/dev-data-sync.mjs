@@ -61,6 +61,24 @@ async function syncAgreements(source, target) {
   return rows.length;
 }
 
+async function syncAgreementTemplates(source, target) {
+  const [rows] = await source.transaction([
+    source`SELECT id, name, terms_content, updated_at FROM public.maintenance_agreement_templates`,
+  ], { readOnly: true });
+  const templates = JSON.stringify(rows);
+  await target.transaction([
+    target`LOCK TABLE public.maintenance_agreement_templates IN SHARE ROW EXCLUSIVE MODE`,
+    target`DELETE FROM public.maintenance_agreement_templates`,
+    target`
+      INSERT INTO public.maintenance_agreement_templates (id, name, terms_content, updated_at)
+      SELECT id, name, terms_content, updated_at
+      FROM jsonb_to_recordset(${templates}::jsonb)
+      AS templates(id text, name text, terms_content jsonb, updated_at timestamptz)
+    `,
+  ]);
+  return rows.length;
+}
+
 export default async (request) => {
   const { DATABASE_URL, PRODUCTION_SYNC_DATABASE_URL, NETLIFY_DEV, NEON_BRANCH } = process.env;
   const { hostname } = new URL(request.url);
@@ -75,7 +93,7 @@ export default async (request) => {
   if (authError) return authError;
 
   const { scope } = (await request.json().catch(() => null)) ?? {};
-  if (!["audience", "emails", "agreements"].includes(scope)) return json({ error: "Choose a sync scope." }, 400);
+  if (!["audience", "emails", "agreements", "agreement-templates"].includes(scope)) return json({ error: "Choose a sync scope." }, 400);
   try {
     if (!DATABASE_URL || !PRODUCTION_SYNC_DATABASE_URL || endpoint(DATABASE_URL) === endpoint(PRODUCTION_SYNC_DATABASE_URL)) {
       return json({ error: "Configure separate development and read-only production database connections." }, 503);
@@ -85,7 +103,7 @@ export default async (request) => {
     }
     const source = neon(PRODUCTION_SYNC_DATABASE_URL);
     const target = neon(DATABASE_URL);
-    const sync = { audience: syncAudience, emails: syncEmails, agreements: syncAgreements }[scope];
+    const sync = { audience: syncAudience, emails: syncEmails, agreements: syncAgreements, "agreement-templates": syncAgreementTemplates }[scope];
     const count = await sync(source, target);
     return json({ count });
   } catch (error) {

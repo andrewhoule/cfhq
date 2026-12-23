@@ -16,3 +16,7 @@
 ## Admin info notes
 
 - Use the shared `.admin-info-note` style for neutral informational notes in admin pages. It uses a subtle blue tint and border, with a blue info icon, so it reads as a note rather than a warning. Keep informational icons inside the note and away from error-status text.
+
+## Admin tables
+
+- Match admin table header styling to the shared admin tables. Use a muted khaki-gray header background and remove the header bottom border.

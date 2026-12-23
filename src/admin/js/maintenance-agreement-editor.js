@@ -55,7 +55,7 @@ const commandMap = {
   orderedList: (editor) => editor.chain().focus().toggleOrderedList().run(),
 };
 
-export function createMaintenanceAgreementEditor(element, toolbar, onUpdate) {
+export function createMaintenanceAgreementEditor(element, toolbar, onUpdate, content = defaultAgreementTerms) {
   const buttons = [...toolbar.querySelectorAll('[data-agreement-editor-action]')];
   const editor = new Editor({
     element,
@@ -69,7 +69,7 @@ export function createMaintenanceAgreementEditor(element, toolbar, onUpdate) {
         strike: false,
       }),
     ],
-    content: defaultAgreementTerms,
+    content,
     injectCSS: false,
     editorProps: {
       attributes: {

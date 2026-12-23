@@ -11,6 +11,7 @@ export function attachDevelopmentSync(section, refresh) {
     audience: 'audience contacts',
     emails: 'email campaigns and sender settings',
     agreements: 'maintenance agreements',
+    'agreement-templates': 'agreement templates',
   };
   const records = recordsByScope[scope];
   let toastTimer;

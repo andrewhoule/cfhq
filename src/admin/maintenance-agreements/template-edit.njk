@@ -1,0 +1,88 @@
+---
+permalink: /maintenance-agreements/templates/edit/
+title: Edit Agreement Template
+layout: layouts/admin.njk
+meta_description: Edit an agreement template.
+---
+
+<section data-agreement-template-edit>
+  <nav class="mb-3" aria-label="Breadcrumb">
+    <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/templates/">← Back to Templates</a>
+  </nav>
+  <div class="admin-page-header">
+    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]" data-page-title>Edit Agreement Template</h1>
+  </div>
+  {% include "components/_admin-flash.njk" %}
+  <p class="empty:hidden" role="status" data-template-status></p>
+  <form class="mt-6 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" data-template-editor-form hidden>
+    <div class="grid gap-1.5 text-sm font-semibold">
+      <label for="agreement-template-name">Template Name</label>
+      <input class="w-full rounded-md border border-admin-border bg-white px-3 py-2 text-base font-normal" id="agreement-template-name" name="name" required maxlength="120" data-template-name>
+    </div>
+    <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine">
+      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 italic hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">H2</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bulleted List" aria-pressed="false" data-agreement-editor-action="bulletList">• List</button>
+        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Numbered List" aria-pressed="false" data-agreement-editor-action="orderedList">1. List</button>
+      </div>
+      <div class="min-h-64 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_li]:mb-0 [&_li_p]:mb-0 [&_li_p]:mt-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-template-editor></div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button class="inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="submit" data-save-template>Save Template</button>
+      <a class="inline-flex items-center border border-solid border-admin-blue px-4 py-2 text-sm font-semibold text-admin-blue no-underline hover:bg-admin-blue/10" href="/maintenance-agreements/templates/">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<script type="module">
+  import { createAdminFlash } from '/admin/js/admin-flash.js';
+  import { createMaintenanceAgreementEditor } from '/admin/js/maintenance-agreement-editor.bundle.js';
+
+  const page = document.querySelector('[data-agreement-template-edit]');
+  const form = page.querySelector('[data-template-editor-form]');
+  const nameInput = page.querySelector('[data-template-name]');
+  const saveButton = page.querySelector('[data-save-template]');
+  const flash = createAdminFlash(page);
+  const id = new URLSearchParams(window.location.search).get('id');
+  let editor;
+
+  const request = async (method, body) => {
+    const response = await fetch('/.netlify/functions/maintenance-agreement-templates', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Unable to load agreement template.');
+    return result;
+  };
+
+  try {
+    if (!id) throw new Error('Choose a template to edit.');
+    const { templates } = await request('GET');
+    const template = templates.find((item) => item.id === id);
+    if (!template) throw new Error('Template not found.');
+    nameInput.value = template.name;
+    page.querySelector('[data-page-title]').textContent = `Edit ${template.name} Template`;
+    editor = createMaintenanceAgreementEditor(form.querySelector('[data-template-editor]'), form.querySelector('[data-template-toolbar]'), () => {}, template.termsContent);
+    form.hidden = false;
+  } catch (error) {
+    flash.show(error.message, true, { persistent: true });
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    saveButton.disabled = true;
+    try {
+      await request('PUT', { id, name: nameInput.value, termsContent: editor.getJSON() });
+      flash.show('Template saved.');
+    } catch (error) {
+      flash.show(error.message, true);
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+</script>

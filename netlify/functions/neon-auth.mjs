@@ -63,12 +63,17 @@ export default async (request) => {
     return Response.json({ message: "Authentication is unavailable." }, { status: 503 });
   }
 
-  const response = await handleAuthProxyRequest({
+  let response = await handleAuthProxyRequest({
     request,
     path: url.pathname.slice("/api/auth/".length),
     baseUrl,
     cookieSecret,
   });
+  if (response.status === 404 && localAdminLogin(request)) {
+    response = Response.json({
+      message: "Neon Auth endpoint not found. Check the development branch and NEON_AUTH_BASE_URL in .env, then restart Netlify Dev.",
+    }, { status: 503 });
+  }
   if (url.pathname === "/api/auth/sign-out") {
     response.headers.append("Set-Cookie", "hq_factor=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict");
   }
