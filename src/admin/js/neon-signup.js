@@ -1,6 +1,8 @@
-import { createAuthClient } from "@neon/auth";
+async function getAuth() {
+  const { auth } = await import("/admin/js/neon-client.bundle.js");
+  return auth;
+}
 
-const auth = createAuthClient(new URL("/api/auth", window.location.origin).href);
 export async function getUser() {
   const response = await fetch("/api/auth/admin-session", { cache: "no-store" });
   if (response.status === 401) return null;
@@ -10,22 +12,26 @@ export async function getUser() {
 }
 
 export async function login(email, password) {
+  const auth = await getAuth();
   const { error } = await auth.signIn.email({ email, password });
   if (error) throw new Error(error.message || "Login failed.");
   return getUser();
 }
 
 export async function logout() {
+  const auth = await getAuth();
   const { error } = await auth.signOut();
   if (error) throw new Error(error.message || "Unable to sign out.");
 }
 
 export async function requestPasswordReset(email) {
+  const auth = await getAuth();
   const { error } = await auth.emailOtp.requestPasswordReset({ email });
   if (error) throw new Error(error.message || "Unable to request a password reset.");
 }
 
 export async function resetPassword(email, otp, password) {
+  const auth = await getAuth();
   const { error } = await auth.emailOtp.resetPassword({ email, otp, password });
   if (error) throw new Error(error.message || "Unable to reset your password.");
 }
@@ -34,6 +40,7 @@ const signupPage = document.querySelector("[data-neon-signup]");
 if (signupPage) await initSignup(signupPage);
 
 async function initSignup(page) {
+  const auth = await getAuth();
   const form = page.querySelector("[data-neon-form]");
   const session = page.querySelector("[data-neon-session]");
   const sessionEmail = page.querySelector("[data-neon-email]");
@@ -133,6 +140,13 @@ if (loginPage) await initLogin(loginPage);
 
 async function initLogin(gate) {
   const content = gate.querySelector('[data-login-content]');
+  const loader = gate.querySelector('[data-list-loader]');
+
+  function showContent() {
+    loader.hidden = true;
+    content.hidden = false;
+  }
+
   const form = gate.querySelector('[data-audience-form]');
   const emailInput = gate.querySelector('[data-audience-email]');
   const passwordInput = gate.querySelector('[data-audience-password]');
@@ -188,7 +202,7 @@ async function initLogin(gate) {
     if (user?.factor) {
       passwordInput.value = '';
       gate.querySelector("[data-audience-locked]").hidden = true;
-      content.hidden = false;
+      showContent();
       showFactor(gate, user);
       return;
     }
@@ -218,7 +232,7 @@ async function initLogin(gate) {
   } finally {
     submitButton.disabled = false;
   }
-  content.hidden = false;
+  showContent();
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

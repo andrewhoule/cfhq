@@ -5,6 +5,8 @@ meta_description: Admin login.
 ---
 
 <section class="grid flex-1 place-items-center py-12!" data-admin-login>
+  {% from "components/_admin-list-loader.njk" import adminListLoader %}
+  {{ adminListLoader("Checking your session…") }}
   <div class="w-full max-w-sm" data-login-content hidden>
     <img eleventy:ignore src="/admin/img/admin-logo.svg" alt="Craft and Function" width="709" height="377" class="mb-8 block h-auto w-full max-w-[170px]">
     <h1 class="sr-only">Log in</h1>

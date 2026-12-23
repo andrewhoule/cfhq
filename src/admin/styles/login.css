@@ -1,4 +1,9 @@
 :where([data-admin-view="/"]) {
+  /* The login page has no sidebar. */
+  [data-list-loader] {
+    @apply left-0!;
+  }
+
   .audience-form {
     @apply grid gap-4 mb-[0];
   }
