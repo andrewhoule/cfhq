@@ -1,0 +1,118 @@
+@font-face {
+  font-family: 'Agreement Signature';
+  src: url('/admin/fonts/mr-dafoe.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Agreement Heading';
+  font-weight: 200 900;
+  src: url('/admin/fonts/literata.woff2') format('woff2');
+}
+
+.agreement-detail-document {
+  max-width: 850px;
+  overflow-wrap: anywhere;
+  padding: clamp(32px, 7vw, 72px);
+  background: #ffffff;
+  color: #26343d;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.agreement-detail-document[hidden] {
+  display: none;
+}
+
+.agreement-detail-document__logo {
+  display: block;
+  width: 180px;
+  margin-bottom: 36px;
+}
+
+.agreement-detail-document h1,
+.agreement-detail-document h2 {
+  color: #26343d;
+  font-family: 'Agreement Heading', serif;
+  letter-spacing: -1px;
+  break-after: avoid;
+}
+
+.agreement-detail-document h1 {
+  margin: 0 0 28px;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.agreement-detail-document h2 {
+  margin: 28px 0 12px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.agreement-detail-document dl {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 4px 20px;
+  margin: 0 0 32px;
+}
+
+.agreement-detail-document dt {
+  font-weight: 700;
+}
+
+.agreement-detail-document dd {
+  margin: 0;
+}
+
+.agreement-detail-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 64px;
+  padding-top: 54px;
+}
+
+.agreement-detail-signature-line {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.agreement-detail-signature {
+  display: block;
+  align-self: end;
+  min-height: 42px;
+  border-bottom: 1px solid #777;
+  margin-bottom: 8px;
+  font-family: 'Agreement Signature', cursive;
+  font-weight: 400;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.agreement-detail-document :is(p, ol, ul) { margin: 0 0 1rem; }
+.agreement-detail-document :is(ol, ul) { padding-left: 2rem; }
+.agreement-detail-document ul { list-style: disc; }
+.agreement-detail-document ol { list-style: decimal; }
+.agreement-detail-signature-line small {
+  margin-top: 0.375rem;
+  color: #15803d;
+  font-size: 0.75rem;
+}
+@media screen and (max-width: 600px) {
+  .agreement-detail-document dl,
+  .agreement-detail-signatures { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { size: letter; margin: 0.5in 0.625in; }
+  .agreement-detail-document {
+    padding: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+  }
+  .agreement-detail-signatures {
+    break-inside: avoid;
+    padding-top: 24px;
+  }
+}

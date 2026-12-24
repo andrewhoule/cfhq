@@ -5,10 +5,10 @@ layout: layouts/admin.njk
 meta_description: Time tracking.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 <section>
-  <div class="admin-page-header">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">{{ title }}</h1>
-  </div>
+  {{ pageHeader(title) }}
 </section>
 
 <script type="module">

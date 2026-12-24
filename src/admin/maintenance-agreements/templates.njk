@@ -5,28 +5,20 @@ layout: layouts/admin.njk
 meta_description: Create and manage maintenance agreement templates.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 <section data-agreement-templates-page>
   <nav class="mb-3" aria-label="Breadcrumb">
     <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/">← Back to Agreements</a>
   </nav>
-  <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Agreement Templates</h1>
-    <div class="ml-auto flex flex-wrap items-center gap-2">
-      {% if env.developmentSync %}
-      <button class="admin-list-add admin-list-add--ghost" type="button" title="Sync from production" data-dev-sync="agreement-templates">
-        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
-        Sync
-      </button>
-      {% endif %}
+  {% call pageHeader("Agreement Templates", { actions: true }) %}
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
       <button class="admin-list-add rounded-(--button-radius)" type="button" data-create-template>
       <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
       Create Template
       </button>
     </div>
-  </div>
-  {% if env.developmentSync %}
-  {% include "components/_dev-sync-feedback.njk" %}
-  {% endif %}
+  {% endcall %}
   {% include "components/_admin-flash.njk" %}
   <p class="empty:hidden" role="status" data-template-status></p>
   <div class="mt-4 overflow-x-auto pt-4 [&[hidden]]:hidden" data-template-table hidden>
@@ -60,7 +52,6 @@ meta_description: Create and manage maintenance agreement templates.
   import { initTemplateName } from '/admin/js/template-name.js';
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
-  import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
   import { createMaintenanceAgreementEditor } from '/admin/js/maintenance-agreement-editor.bundle.js';
 
   const page = document.querySelector('[data-agreement-templates-page]');
@@ -72,12 +63,6 @@ meta_description: Create and manage maintenance agreement templates.
   const flash = createAdminFlash(page);
   let templates = [];
   let editor;
-  if (document.querySelector('[data-dev-sync="agreement-templates"]')) {
-    attachDevelopmentSync(page, async () => {
-      ({ templates } = await request('GET'));
-      renderRows();
-    });
-  }
 
   const request = async (method, body) => {
     const response = await fetch('/.netlify/functions/maintenance-agreement-templates', {

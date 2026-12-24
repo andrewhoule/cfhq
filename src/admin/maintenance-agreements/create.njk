@@ -5,11 +5,13 @@ layout: layouts/admin.njk
 meta_description: Create a maintenance agreement.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 <section data-create-maintenance-agreement>
     <a class="mb-3 inline-flex items-center gap-1.5 text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/">
       <span aria-hidden="true">←</span> Back to Agreements
     </a>
-    <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
+    {% call pageHeader("", { actions: true }) %}
       <h1 class="flex min-w-0 max-w-full items-center gap-2 text-[clamp(1.8rem,2.5vw,2.4rem)]" data-agreement-page-title>
         <input class="field-sizing-content min-w-0 max-w-full rounded-md placeholder:text-admin-blue"
           id="maintenance-agreement-title" name="title" form="maintenance-agreement-form" placeholder="Agreement title"
@@ -20,7 +22,7 @@ meta_description: Create a maintenance agreement.
           <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
       </h1>
-      <div class="ml-auto grid max-w-full grid-cols-2 gap-2">
+      <div class="flex min-w-0 flex-wrap items-baseline gap-2">
         <button class="inline-flex cursor-pointer items-center justify-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10 disabled:cursor-default disabled:opacity-55" type="button" disabled data-save-pdf>
           <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h6M8 14h2a1.5 1.5 0 0 1 0 3H8v-3Zm6 0h1a2 2 0 0 1 0 4h-1v-4Zm5 0h-2v4m0-2h2"/></svg>
           Save As PDF
@@ -30,7 +32,7 @@ meta_description: Create a maintenance agreement.
           Save Draft
         </button>
       </div>
-    </div>
+    {% endcall %}
     {% include "components/_admin-flash.njk" %}
 
     {% set fieldsetClass = "min-w-0 rounded-lg border border-solid border-admin-blue/45 px-5 pt-3 pb-5" %}

@@ -5,6 +5,8 @@ layout: layouts/admin.njk
 meta_description: Manage maintenance agreements.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 {% from "components/_admin-list-loader.njk" import adminListLoader %}
 {% set agreementColumns = [
   { key: "title", label: "Agreement Name", sortable: true },
@@ -17,9 +19,8 @@ meta_description: Manage maintenance agreements.
 ] %}
 
 <section data-admin-maintenance-agreements>
-  <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Maintenance Agreements</h1>
-    <div class="ml-auto flex flex-wrap items-center gap-2">
+  {% call pageHeader("Maintenance Agreements", { actions: true }) %}
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
       <div class="flex min-w-0 flex-wrap items-center gap-2 [&[hidden]]:hidden" data-agreements-filters hidden>
         <input class="audience-search" type="search" placeholder="Search agreements" aria-label="Search agreements by name, client, organization, or website" data-agreements-search>
         <select class="h-11 max-w-full rounded-lg border border-solid border-[#c9c9c9] bg-white py-2 pr-6 pl-3 text-base leading-tight text-admin-blue" aria-label="Filter by agreement status" data-agreements-status-filter>
@@ -37,22 +38,13 @@ meta_description: Manage maintenance agreements.
           </div>
         </details>
       </div>
-      {% if env.developmentSync %}
-      <button class="admin-list-add admin-list-add--ghost" type="button" title="Sync from production" data-dev-sync="agreements">
-        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
-        Sync
-      </button>
-      {% endif %}
       <a class="admin-list-add rounded-(--button-radius) no-underline" href="/maintenance-agreements/create/">
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 22q-1.25 0-2.125-.875T3 19v-3h3V2h15v17q0 1.25-.875 2.125T18 22zm12-2q.425 0 .713-.288T19 19V4H8v12h9v3q0 .425.288.713T18 20M9 9V7h9v2zm0 3v-2h9v2zm-3 8h9v-2H5v1q0 .425.288.713T6 20m0 0H5h10z"/></svg>
         Create An Agreement
       </a>
     </div>
-  </div>
+  {% endcall %}
 
-  {% if env.developmentSync %}
-    {% include "components/_dev-sync-feedback.njk" %}
-  {% endif %}
   {{ adminListLoader("Loading agreements…") }}
   <p class="empty:hidden" role="status" data-agreements-status></p>
   <ul class="mt-8 -mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
@@ -85,7 +77,6 @@ meta_description: Manage maintenance agreements.
   import { renderFilterChips } from '/admin/js/filter-chips.js';
   import { matchesListSearch } from '/admin/js/admin-list-search.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
-  import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
 
   const page = document.querySelector('[data-admin-maintenance-agreements]');
@@ -111,7 +102,6 @@ meta_description: Manage maintenance agreements.
     timeZone: 'UTC',
     dateStyle: 'medium',
   });
-  let isAdmin = false;
   let agreements = [];
   let sortKey = 'createdAt';
   let sortDirection = -1;
@@ -332,7 +322,6 @@ meta_description: Manage maintenance agreements.
     if (!user?.roles?.includes('admin')) {
       window.location.href = '/';
     } else {
-      isAdmin = true;
       await loadAgreements();
     }
   } catch (error) {
@@ -342,7 +331,4 @@ meta_description: Manage maintenance agreements.
     loader.hidden = true;
   }
 
-  if (isAdmin && document.querySelector('[data-dev-sync="agreements"]')) {
-    attachDevelopmentSync(page, loadAgreements);
-  }
 </script>

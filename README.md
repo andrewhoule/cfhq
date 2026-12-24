@@ -164,11 +164,15 @@ The initializer refuses to overwrite existing data.
 ### Sync production data into development
 
 Set `PRODUCTION_SYNC_DATABASE_URL` in the local `.env` to a production Neon
-connection with only `SELECT` access to `public.audience_contacts` and
-`public.email_campaign_state`. Restart Netlify Dev, sign in as a development
-admin, and choose **Sync** on Audience or Emails. Each button
-replaces the development records for that page after confirmation. Email sync
-also copies sender settings and requires `EMAIL_CAMPAIGN_STORAGE=neon`.
+read-only connection. Contacts and Emails use `SELECT` on
+`public.audience_contacts` and `public.email_campaign_state`. For Agreements
+and Agreement Templates, grant the sync role only the columns listed in
+`db/maintenance-sync-reader.sql`. Production signing tokens and hashes are
+excluded. Restart Netlify Dev, sign in as a development admin, and choose
+**Sync From Production** above **Log Out** in the sidebar. After confirmation,
+contacts, campaigns, sender settings, agreements, and agreement templates are
+replaced together in one development transaction. The page reloads on success.
+This requires `EMAIL_CAMPAIGN_STORAGE=neon`.
 Use **Send Test** to deliver a message from a development admin configured for
 sync. The campaign scheduler skips Netlify Dev.
 

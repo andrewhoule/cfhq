@@ -19,6 +19,8 @@ export default function(eleventyConfig) {
 	eleventyConfig.addPassthroughCopy('src/assets');
 	eleventyConfig.addPassthroughCopy({ 'src/admin/js': 'admin/js' });
 	eleventyConfig.addPassthroughCopy({ 'src/admin/img': 'admin/img' });
+	eleventyConfig.addPassthroughCopy({ "src/admin/fonts/*.woff2": "admin/fonts" });
+	eleventyConfig.ignores.add("src/admin/maintenance-agreements/_document.njk");
 	eleventyConfig.ignores.add('src/admin/styles/**');
 	eleventyConfig.addPassthroughCopy('src/robots.txt');
 	eleventyConfig.addPassthroughCopy({

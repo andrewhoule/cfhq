@@ -5,15 +5,15 @@ layout: layouts/admin.njk
 meta_description: Set the default sender and reply-to addresses for audience emails.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 {% from "components/_admin-list-loader.njk" import adminListLoader %}
 
 <section>
   <nav class="mb-3" aria-label="Breadcrumb">
     <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/emails/manage/">← Back to Emails</a>
   </nav>
-  <div class="admin-page-header">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Email Settings</h1>
-  </div>
+  {{ pageHeader("Email Settings") }}
   {{ adminListLoader("Loading email settings…") }}
   <form class="mt-4 grid max-w-265 gap-5 pt-4" data-email-settings hidden>
     <div class="admin-info-note">

@@ -1,6 +1,6 @@
 import { agreementPdfToken } from "./maintenance-agreements-store.mjs";
 import { brandedEmail, escapeHtml } from "../../../src/admin/emails/email-layout.mjs";
-import { agreementInvitation, agreementUpdate, completedAgreement } from "../../../src/admin/emails/agreement-invitation.mjs";
+import { adminConfirmation, agreementInvitation, agreementUpdate, completedAgreement } from "../../../src/admin/emails/agreement-invitation.mjs";
 import { deliverEmailMessage } from "./email-delivery.mjs";
 
 export const agreementInbox = "andrew@craftandfunction.com";
@@ -46,18 +46,9 @@ export const sendFullySignedNotices = async (agreement, requestUrl) => {
 };
 
 const sendAdminConfirmation = (agreement, origin) => {
-  const title = agreement.title || "Maintenance Agreement";
-  const message = `${title} for ${agreement.clientName} has been signed by both parties.`;
-  const content = {
-    Subject: `Maintenance agreement fully signed: ${agreement.clientName}`,
-    TextPart: message,
-    HTMLPart: `<p><strong>${escapeHtml(title)}</strong> for <strong>${escapeHtml(agreement.clientName)}</strong> has been signed by both parties.</p>`,
-  };
   const url = new URL("/maintenance-agreements/detail/", origin);
   url.searchParams.set("id", agreement.id);
-  content.TextPart += `\n\nView the Agreement\n${url}`;
-  content.HTMLPart += `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#15803d" style="background-color:#15803d;border-radius:8px;mso-padding-alt:12px 20px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 20px;color:#ffffff;font-weight:bold;text-decoration:none">View the Agreement</a></td></tr></table>`;
-  return deliver(agreementInbox, content);
+  return deliver(agreementInbox, adminConfirmation(agreement, url));
 };
 
 export const sendClientInvitation = (agreement, url) =>

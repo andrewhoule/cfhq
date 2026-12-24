@@ -5,9 +5,11 @@ layout: layouts/admin.njk
 meta_description: Contact details.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 <section class="max-w-250 my-0" data-admin-audience-detail>
   <a class="audience-detail-back transition-colors duration-200" href="/contacts/">← Back to Contacts</a>
-  <div class="audience-detail-header flex items-start justify-between flex-wrap gap-4 mb-7 pb-5 border-b border-solid border-b-[#dedede]">
+  {% call pageHeader("", { classes: "audience-detail-header flex items-baseline justify-between flex-wrap gap-4 mb-7 pb-5 border-b border-solid border-b-[#dedede]" }) %}
     <h1 data-detail-title>Contact</h1>
     <div class="audience-detail-actions" data-detail-actions hidden>
       <a class="audience-detail-action transition-colors duration-200" href="/contacts/" data-button data-detail-edit>
@@ -19,7 +21,7 @@ meta_description: Contact details.
         <span>Delete</span>
       </button>
     </div>
-  </div>
+  {% endcall %}
   <aside class="audience-detail-note" data-detail-note hidden>
     <h2>Notes</h2>
     <p data-detail-note-text></p>

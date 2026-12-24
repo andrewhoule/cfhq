@@ -5,6 +5,8 @@ layout: layouts/admin.njk
 meta_description: Admin dashboard.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 {% set cards = [
   { title: "Contacts", href: "/contacts/", description: "View and manage contacts and tags." },
   { title: "Emails", href: "/emails/manage/", description: "Create, edit, and send emails to your audience." },
@@ -12,9 +14,7 @@ meta_description: Admin dashboard.
 ] %}
 
 <section data-admin-dashboard>
-  <div class="admin-page-header">
-    <h1 class="m-0 font-admin-heading font-black text-[clamp(1.8rem,2.5vw,2.4rem)] leading-tight text-admin-blue">Dashboard</h1>
-  </div>
+  {{ pageHeader("Dashboard", { heading: { font: "m-0 font-admin-heading font-black", classes: "leading-tight text-admin-blue" } }) }}
   <div class="mb-4 text-sm font-semibold text-red-800 empty:hidden" data-admin-message></div>
   <div class="mt-8 grid max-w-7xl grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-5">
     {% for card in cards %}

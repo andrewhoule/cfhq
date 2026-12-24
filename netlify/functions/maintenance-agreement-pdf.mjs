@@ -1,75 +1,68 @@
-import { Buffer } from "node:buffer";
-import PDFDocument from "pdfkit";
-import { readCompletedAgreement } from "./_shared/maintenance-agreements-store.mjs";
+import { readFile } from "node:fs/promises";
+import chromium from "@sparticuz/chromium";
+import puppeteer from "puppeteer-core";
+import { populateAgreementDocument } from "../../src/admin/js/agreement-document.js";
+import { requireAdmin } from "./_shared/admin-auth.js";
+import { agreementIdPattern, readAgreement, readCompletedAgreement } from "./_shared/maintenance-agreements-store.mjs";
 
-const date = value => new Date(value).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
-const signed = value => new Date(value).toLocaleString("en-US", {
-  dateStyle: "medium", timeStyle: "long", timeZone: "UTC",
-});
+// Embed trusted assets so the renderer never needs a site URL, login cookie or network access.
+async function documentTemplate() {
+  const [article, styles, print, logo] = await Promise.all([
+    readFile("src/admin/maintenance-agreements/_document.njk", "utf8"),
+    readFile("src/admin/styles/agreement-document.css", "utf8"),
+    readFile("src/admin/styles/agreement-pdf.css", "utf8"),
+    readFile("src/admin/img/admin-logo.svg", "base64"),
+  ]);
+  let css = styles + print;
+  for (const [, path] of css.matchAll(/url\(['"](\/[^'"]+\.woff2)['"]\)/g)) {
+    css = css.replace(path, "data:font/woff2;base64," + await readFile("src" + path, "base64"));
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+    <style>${css}</style></head><body>${article.replace("/admin/img/admin-logo.svg", "data:image/svg+xml;base64," + logo)}</body></html>`;
+}
 
 export async function renderAgreementPdf(agreement) {
-  const title = agreement.title || "Maintenance Agreement";
-  const doc = new PDFDocument({ size: "LETTER", margin: 54, font: null, info: { Title: title } });
-  const chunks = [];
-  const output = new Promise((resolve, reject) => {
-    doc.on("data", chunk => chunks.push(chunk));
-    doc.on("end", () => resolve(Buffer.concat(chunks)));
-    doc.on("error", reject);
+  const html = await documentTemplate();
+  const browser = await puppeteer.launch({
+    args: chromium.args,
+    executablePath: await chromium.executablePath(),
+    headless: "shell",
   });
-  for (const weight of [400, 700]) {
-    for (const variant of ["", "-italic"]) {
-      doc.registerFont(`${weight}${variant}`, `src/admin/fonts/nunito-sans-latin-${weight}${variant || "-normal"}.woff`);
-    }
+  try {
+    const page = await browser.newPage();
+    await page.emulateMediaType("print");
+    await page.setContent(html);
+    await page.evaluate(populateAgreementDocument, agreement);
+    await page.evaluate(async title => {
+      document.title = title;
+      await document.images[0].decode();
+      await document.fonts.ready;
+      if ([...document.fonts].some(font => font.status === "error")) throw new Error("Font load failed");
+    }, agreement.title || "Maintenance Agreement");
+    return await page.pdf({ preferCSSPageSize: true, displayHeaderFooter: false, printBackground: true });
+  } finally {
+    await browser.close();
   }
-  doc.image("src/admin/img/email-logo.png", 54, 48, { width: 110 });
-  doc.fillColor("#26343d").font("700").fontSize(19).text(title, 54, 128);
-  doc.moveDown(0.6).font("400").fontSize(11)
-    .text(`Between ${agreement.clientName} and Craft and Function`)
-    .text(`Effective ${date(agreement.startDate)} – ${date(agreement.endDate)}`).moveDown();
-
-  function block(node, indent = 0, prefix = "") {
-    const children = node.content || [];
-    if (node.type === "orderedList" || node.type === "bulletList") {
-      children.forEach((item, index) => block(item, indent + 16, node.type === "bulletList" ? "•  " : `${index + 1}.  `));
-    } else if (node.type === "doc" || node.type === "listItem") {
-      children.forEach((child, index) => block(child, indent, index ? "" : prefix));
-    } else {
-      const heading = node.type === "heading";
-      if (doc.y + (heading ? 54 : 18) > doc.page.height - 54) doc.addPage();
-      doc.fontSize(heading ? 14 : 11);
-      doc.x = 54 + indent;
-      children.forEach((part, index) => {
-        const marks = part.marks?.map(mark => mark.type) || [];
-        const weight = heading || marks.includes("bold") ? "700" : "400";
-        doc.font(weight + (marks.includes("italic") ? "-italic" : ""));
-        const text = part.type === "hardBreak" ? "\n" : part.text;
-        doc.text((index ? "" : prefix) + text, { continued: index < children.length - 1, lineGap: 2 });
-      });
-      doc.moveDown(indent ? 0.25 : 0.6);
-    }
-  }
-  block(agreement.termsContent);
-  if (doc.y + 150 > doc.page.height - 54) doc.addPage();
-  doc.x = 54;
-  doc.moveDown().font("700").fontSize(14).text("Signatures");
-  for (const [role, name, time] of [
-    ["Craft and Function", agreement.providerSignature, agreement.providerSignedAt],
-    [agreement.organization || "Client", agreement.signature, agreement.clientSignedAt],
-  ]) {
-    doc.moveDown(0.7).font("700-italic").fontSize(13).text(name);
-    doc.font("400").fontSize(10).text(`${role} · Signed ${signed(time || agreement.signedAt)}`);
-  }
-  doc.end();
-  return output;
 }
 
 export default async request => {
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex" };
   if (request.method !== "GET") return new Response(null, { status: 405, headers: { ...headers, Allow: "GET" } });
   try {
-    const token = new URL(request.url).searchParams.get("token") || "";
-    const agreement = await readCompletedAgreement(token);
-    if (!agreement) return new Response("This agreement link is unavailable.", { status: 404, headers });
+    const params = new URL(request.url).searchParams;
+    let agreement;
+    if (params.has("id")) {
+      const authError = await requireAdmin(request, { checkOrigin: false });
+      if (authError) return authError;
+      const id = params.get("id");
+      if (agreementIdPattern.test(id)) agreement = await readAgreement(id);
+    } else {
+      agreement = await readCompletedAgreement(params.get("token") || "");
+    }
+    if (agreement?.deliveryStatus !== "signed" || !agreement.signedAt || !agreement.signature || !agreement.providerSignature) {
+      return new Response("This agreement link is unavailable.", { status: 404, headers });
+    }
     const filename = (agreement.title || "Maintenance Agreement").replace(/[^a-z0-9_-]+/gi, "-");
     return new Response(await renderAgreementPdf(agreement), { headers: {
       ...headers, "Content-Type": "application/pdf",

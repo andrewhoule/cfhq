@@ -45,7 +45,7 @@
 </head>
 <body{% block body_attributes %}{% endblock %}>
   {% block header %}
-    {% from "chrome/_header.njk" import header with context %}
+    {% from "chrome/_public-header.njk" import header with context %}
     {% include "chrome/_nav-panel.njk" %}
 
     <div class="header-and-main">

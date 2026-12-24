@@ -44,13 +44,14 @@
     "@neon/env": "^2.1.23",
     "@neondatabase/serverless": "^1.2.2",
     "@netlify/blobs": "^10.1.0",
+    "@sparticuz/chromium": "158.0.1",
     "@tiptap/core": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "aos": "^2.3.4",
     "nodemailer": "^6.9.15",
     "otpauth": "^9.6.0",
-    "pdfkit": "^0.21.0",
+    "puppeteer-core": "26.0.0",
     "qrcode": "^1.5.4",
     "rss-parser": "^3.13.0"
   }

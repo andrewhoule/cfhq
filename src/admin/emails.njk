@@ -5,15 +5,15 @@ layout: layouts/admin.njk
 meta_description: Admin emails.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 {% from "components/_tag-picker.njk" import tagPicker %}
 
 <section data-admin-emails>
   <nav class="mb-3" aria-label="Breadcrumb">
     <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/emails/manage/">← Back to Emails</a>
   </nav>
-  <div class="admin-page-header">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Send Latest Post</h1>
-  </div>
+  {{ pageHeader("Send Latest Post") }}
   <div class="pointer-events-none fixed top-4 right-4 z-50 max-w-[calc(100%_-_2rem)] sm:top-6 sm:right-6">
     <div class="flex items-center gap-2.5 rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm font-semibold text-green-900 shadow-lg" data-latest-post-toast role="status" aria-atomic="true" hidden>
       <svg class="size-5 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-latest-post-toast-icon><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>

@@ -6,6 +6,8 @@ eleventyExcludeFromCollections: true
 meta_description: Review and sign a Craft and Function maintenance agreement.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe&amp;display=swap">
 <style>
   .sign-agreement-error {
@@ -129,9 +131,7 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
 
 <section>
   {% include "components/_admin-flash.njk" %}
-  <header class="admin-page-header">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">{{ title }}</h1>
-  </header>
+  {{ pageHeader(title, { tag: "header" }) }}
   <div class="mt-8 max-w-[900px]">
     <p class="sign-agreement-error" role="alert" hidden data-agreement-error>
       <svg class="size-5 shrink-0 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>

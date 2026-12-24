@@ -1,39 +1,19 @@
-{% from "atoms/_button.njk" import button %}
-{% from "layouts/_container.njk" import container %}
-{% from "chrome/_primary-nav.njk" import primary_nav with context %}
+{% macro pageTitle(text, options = {}) -%}
+  <h1 class="{% if options.font %}{{ options.font }} {% endif %}text-[clamp(1.8rem,2.5vw,2.4rem)]{% if options.classes %} {{ options.classes }}{% endif %}"{% if options.focusable %} tabindex="-1"{% endif %}{% if options.hook %} data-{{ options.hook }}{% endif %}>{{ text | escape }}</h1>
+{%- endmacro %}
 
-{% macro header(args) %}
-  {% call container({
-    size: "full",
-    theme: args.theme or "blue"
-  }) %}
-    <header
-      class="header"
-      role="banner"
-    >
-      <div class="header__cols">
-        <div class="header__col header__col--left">
-          {% include "chrome/_logo-stacked.njk" %}
-        </div><!-- /.header__col header__col--left -->
-
-        <div class="header__col header__col--middle">
-          {{ primary_nav({
-            items: args.items
-          })}}
-        </div><!-- /.header__col header__col--middle -->
-
-        <div class="header__col header__col--right">
-          <div class="header__cta">
-            {{ button({
-              link_text: "Start Your Site",
-              link_url: "https://craftandfunction.com/contact",
-              size: "md"
-            })}}
-          </div><!-- /.header__cta -->
-
-          {% include "chrome/_hamburger.njk" %}
-        </div><!-- /.header__col header__col--right -->
-      </div><!-- /.header__cols -->
-    </div>
-  {% endcall %}
-{% endmacro %}
+{# Pass a title for standard pages. Use a call block for counts, editable titles and actions. #}
+{% macro pageHeader(text, options = {}) -%}
+  {% set tag = options.tag or "div" %}
+  {% set classes = "admin-page-header" %}
+  {% if options.extraClass %}{% set classes = classes + " " + options.extraClass %}{% endif %}
+  {% if options.toolbar %}
+    {% set classes = classes + " flex flex-wrap items-center justify-between gap-x-4 gap-y-3" %}
+  {% elif options.actions %}
+    {% set classes = classes + " flex flex-wrap items-center justify-between gap-3" %}
+  {% endif %}
+  <{{ tag }} class="{{ options.classes or classes }}"{% if options.hook %} data-{{ options.hook }}{% endif %}>
+    {% if text %}{{ pageTitle(text, options.heading) }}{% endif %}
+    {% if caller %}{{ caller() }}{% endif %}
+  </{{ tag }}>
+{%- endmacro %}

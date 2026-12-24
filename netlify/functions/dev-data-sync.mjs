@@ -10,79 +10,65 @@ const json = (body, status = 200) => Response.json(body, {
 
 const endpoint = (url) => new URL(url).hostname.replace(/-pooler\./, ".");
 
-async function syncAudience(source, target) {
-  const [rows] = await source.transaction([
+async function syncAll(source, target) {
+  // Read one consistent snapshot before changing any development records.
+  const [contacts, [campaign], agreements, templates] = await source.transaction([
     source`SELECT to_jsonb(contact) AS contact FROM public.audience_contacts AS contact`,
-  ], { readOnly: true });
-  const contacts = JSON.stringify(rows.map(({ contact }) => contact));
-  await target.transaction([
-    target`LOCK TABLE public.audience_contacts IN SHARE ROW EXCLUSIVE MODE`,
-    target`DELETE FROM public.audience_contacts`,
-    target`
-      INSERT INTO public.audience_contacts
-      SELECT * FROM jsonb_populate_recordset(NULL::public.audience_contacts, ${contacts}::jsonb)
-    `,
-  ]);
-  return rows.length;
-}
-
-async function syncEmails(source, target) {
-  const [[row]] = await source.transaction([
     source`SELECT state FROM public.email_campaign_state WHERE singleton`,
-  ], { readOnly: true });
-  if (!row?.state?.settings || !Array.isArray(row.state.emails)) {
+    source`SELECT to_jsonb(agreement) AS agreement FROM (
+      SELECT id, title, contact_id, client_name, client_email, organization, website,
+        start_date, end_date, terms_version, terms_content, created_at, delivery_status,
+        sent_at, signed_at, signature, client_signed_at, provider_signature, provider_signed_at
+      FROM public.maintenance_agreements
+    ) AS agreement`,
+    source`SELECT id, name, terms_content, updated_at, is_default
+      FROM public.maintenance_agreement_templates
+      ORDER BY (id = 'hourly-maintenance') DESC, name, id`,
+  ], { readOnly: true, isolationLevel: "RepeatableRead" });
+
+  const state = campaign?.state;
+  if (!state?.settings || !Array.isArray(state.emails)) {
     throw new Error("Production campaign storage is unavailable.");
   }
-  const { state } = row;
+  if (!templates.length) throw new Error("No production templates to sync.");
+  if (!templates.some(row => row.is_default)) templates[0].is_default = true;
+
   // Invalidate open development editors even when the campaign IDs match.
   for (const email of state.emails) email.revision = randomUUID();
-  await target`
-    INSERT INTO public.email_campaign_state (state, next_send_at)
-    VALUES (${JSON.stringify(state)}::jsonb, ${nextCampaignSend(state)})
-    ON CONFLICT (singleton) DO UPDATE
-    SET state = EXCLUDED.state, next_send_at = EXCLUDED.next_send_at, revision = gen_random_uuid()
-  `;
-  return state.emails.length;
-}
+  const contactData = JSON.stringify(contacts.map(row => row.contact));
+  const agreementData = JSON.stringify(agreements.map(({ agreement }) => {
+    // A null provider hash means a legacy client-only agreement. Keep countersigning
+    // enabled locally without copying production signing credentials.
+    if (!agreement.provider_signature && !agreement.signed_at && agreement.delivery_status !== "draft") {
+      agreement.provider_token_hash = randomUUID();
+    }
+    return agreement;
+  }));
 
-async function syncAgreements(source, target) {
-  const [rows] = await source.transaction([
-    source`SELECT to_jsonb(agreement) - 'client_token_encrypted' AS agreement FROM public.maintenance_agreements AS agreement`,
-  ], { readOnly: true });
-  const agreements = JSON.stringify(rows.map(({ agreement }) => agreement));
   await target.transaction([
-    target`LOCK TABLE public.maintenance_agreements IN SHARE ROW EXCLUSIVE MODE`,
+    target`LOCK TABLE public.audience_contacts, public.email_campaign_state,
+      public.maintenance_agreements, public.maintenance_agreement_templates IN SHARE ROW EXCLUSIVE MODE`,
     target`DELETE FROM public.maintenance_agreements`,
-    target`
-      INSERT INTO public.maintenance_agreements
-      SELECT * FROM jsonb_populate_recordset(NULL::public.maintenance_agreements, ${agreements}::jsonb)
-    `,
-  ]);
-  return rows.length;
-}
-
-async function syncAgreementTemplates(source, target) {
-  const [rows] = await source.transaction([
-    source`SELECT id, name, terms_content, updated_at,
-      (to_jsonb(t)->>'is_default')::boolean AS is_default
-      FROM public.maintenance_agreement_templates t
-      ORDER BY (id = 'hourly-maintenance') DESC, name, id`,
-  ], { readOnly: true });
-  if (!rows.length) throw new Error("No production templates to sync.");
-  // Older production databases may not have the default column yet.
-  if (!rows.some(row => row.is_default)) rows[0].is_default = true;
-  const templates = JSON.stringify(rows);
-  await target.transaction([
-    target`LOCK TABLE public.maintenance_agreement_templates IN SHARE ROW EXCLUSIVE MODE`,
     target`DELETE FROM public.maintenance_agreement_templates`,
-    target`
-      INSERT INTO public.maintenance_agreement_templates (id, name, terms_content, updated_at, is_default)
+    target`DELETE FROM public.audience_contacts`,
+    target`INSERT INTO public.audience_contacts
+      SELECT * FROM jsonb_populate_recordset(NULL::public.audience_contacts, ${contactData}::jsonb)`,
+    target`INSERT INTO public.email_campaign_state (state, next_send_at)
+      VALUES (${JSON.stringify(state)}::jsonb, ${nextCampaignSend(state)})
+      ON CONFLICT (singleton) DO UPDATE
+      SET state = EXCLUDED.state, next_send_at = EXCLUDED.next_send_at, revision = gen_random_uuid()`,
+    target`INSERT INTO public.maintenance_agreement_templates (id, name, terms_content, updated_at, is_default)
       SELECT id, name, terms_content, updated_at, COALESCE(is_default, false)
-      FROM jsonb_to_recordset(${templates}::jsonb)
-      AS templates(id text, name text, terms_content jsonb, updated_at timestamptz, is_default boolean)
-    `,
+      FROM jsonb_to_recordset(${JSON.stringify(templates)}::jsonb)
+      AS templates(id text, name text, terms_content jsonb, updated_at timestamptz, is_default boolean)`,
+    target`INSERT INTO public.maintenance_agreements
+      SELECT * FROM jsonb_populate_recordset(NULL::public.maintenance_agreements, ${agreementData}::jsonb)`,
   ]);
-  return rows.length;
+
+  return {
+    contacts: contacts.length, emails: state.emails.length,
+    agreements: agreements.length, templates: templates.length,
+  };
 }
 
 export default async (request) => {
@@ -99,21 +85,23 @@ export default async (request) => {
   if (authError) return authError;
 
   const { scope } = (await request.json().catch(() => null)) ?? {};
-  if (!["audience", "emails", "agreements", "agreement-templates"].includes(scope)) return json({ error: "Choose a sync scope." }, 400);
+  if (scope !== "all") return json({ error: "Reload the page to use Sync From Production." }, 400);
   try {
     if (!DATABASE_URL || !PRODUCTION_SYNC_DATABASE_URL || endpoint(DATABASE_URL) === endpoint(PRODUCTION_SYNC_DATABASE_URL)) {
       return json({ error: "Configure separate development and read-only production database connections." }, 503);
     }
-    if (scope === "emails" && !useNeonCampaigns()) {
+    if (!useNeonCampaigns()) {
       return json({ error: "Enable Neon campaign storage in development before syncing emails." }, 503);
     }
     const source = neon(PRODUCTION_SYNC_DATABASE_URL);
     const target = neon(DATABASE_URL);
-    const sync = { audience: syncAudience, emails: syncEmails, agreements: syncAgreements, "agreement-templates": syncAgreementTemplates }[scope];
-    const count = await sync(source, target);
-    return json({ count });
+    const counts = await syncAll(source, target);
+    return json({ counts });
   } catch (error) {
     console.error("Development sync failed.", scope, error.code || error.name);
+    if (error.code === "42501") {
+      return json({ error: "Sync failed. Check read access in production and write access in development." }, 403);
+    }
     return json({ error: "Unable to sync from production. Check the local Functions log." }, 500);
   }
 };

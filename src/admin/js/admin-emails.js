@@ -1,6 +1,5 @@
 import { requestEmailAdmin as request } from './admin-email-api.js';
 import { createTagPicker } from './tag-picker.js';
-import { attachDevelopmentSync } from './dev-data-sync.js';
 import { confirmAdminAction } from './admin-confirmation.js';
 
 const page = document.querySelector('[data-email-admin]');
@@ -553,7 +552,6 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-attachDevelopmentSync(page, loadEmails);
 
 loadEmails().then(() => {
   status(pageStatus, '');

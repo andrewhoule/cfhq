@@ -10,6 +10,7 @@
 @import "./contact-detail.css" layer(components);
 @import "./latest-post.css" layer(components);
 @import "./campaigns.css" layer(components);
+@import "./agreement-document.css";
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
 /* Keep Tailwind hover utilities inactive on disabled controls. */
@@ -19,6 +20,18 @@
       @slot;
     }
   }
+}
+
+[data-list-loader]:not([hidden]) {
+  @apply fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-white px-6 text-center text-admin-blue;
+}
+
+[data-list-loader] > span:last-child {
+  @apply text-lg font-semibold;
+}
+
+[data-admin-spinner] {
+  @apply size-10 shrink-0 text-admin-turquoise motion-safe:animate-spin;
 }
 
 button:disabled {
@@ -99,6 +112,10 @@ button:disabled {
     position: relative;
   }
 
+  .admin-page-header > * {
+    @apply self-baseline;
+  }
+
   .admin-page-header::after {
     background-color: color-mix(in srgb, var(--color-admin-blue) 30%, transparent);
     content: '';
@@ -121,10 +138,10 @@ button:disabled {
 @source "../../index.njk";
 @source "..";
 @source "../../_includes/layouts/admin.njk";
+@source "../../_includes/chrome/_primary-nav.njk";
+@source "../../_includes/chrome/_header.njk";
 @source "../../_includes/components/_tag-picker.njk";
-@source "../../_includes/components/_dev-sync-feedback.njk";
 @source "../../_includes/components/_admin-confirmation.njk";
-@source "../../_includes/components/_admin-list-loader.njk";
 @source "../js/admin-emails.js";
 @source "../js/tag-picker.js";
 

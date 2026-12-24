@@ -5,13 +5,15 @@ layout: layouts/admin.njk
 meta_description: Admin contacts list.
 ---
 
+{% from "chrome/_header.njk" import pageHeader, pageTitle %}
+
 {% from "components/_tag-picker.njk" import tagPicker %}
 {% from "components/_admin-list-loader.njk" import adminListLoader %}
 
 <section data-admin-audience>
-  <div class="admin-page-header audience-header flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">Contacts</h1>
+  {% call pageHeader("", { extraClass: "audience-header", toolbar: true }) %}
+    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      {{ pageTitle("Contacts") }}
       <div class="audience-header__count" hidden><strong data-audience-count>0</strong> people</div>
     </div>
     <div class="audience-filters flex min-w-0 flex-wrap items-center gap-2">
@@ -44,21 +46,12 @@ meta_description: Admin contacts list.
           <label><input type="checkbox" value="subscription" checked data-column-toggle> Subscribed</label>
         </div>
       </details>
-      {% if env.developmentSync %}
-      <button class="admin-list-add admin-list-add--ghost" type="button" title="Sync from production" data-dev-sync="audience">
-        <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
-        Sync
-      </button>
-      {% endif %}
       <button class="admin-list-add" type="button" data-add-record>
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m4-12v6m-3-3h6"/></svg>
         <span>Add</span>
       </button>
     </div>
-  </div>
-  {% if env.developmentSync %}
-  {% include "components/_dev-sync-feedback.njk" %}
-  {% endif %}
+  {% endcall %}
   <div class="audience-error empty:hidden" data-audience-error></div>
   {{ adminListLoader("Loading contacts…") }}
   <div class="mt-4 pt-4" data-audience-list hidden>
@@ -133,7 +126,6 @@ meta_description: Admin contacts list.
   import { matchesListSearch } from '/admin/js/admin-list-search.js';
   import { createTagPicker } from '/admin/js/tag-picker.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
-  import { attachDevelopmentSync } from '/admin/js/dev-data-sync.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
 
   window.addEventListener('load', () => {
@@ -598,7 +590,6 @@ meta_description: Admin contacts list.
     });
 
     restoreColumnVisibility();
-    attachDevelopmentSync(gate, fetchAudience);
 
     loadSession().catch(() => {
       listLoader.hidden = true;

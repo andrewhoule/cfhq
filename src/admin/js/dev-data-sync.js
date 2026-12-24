@@ -1,52 +1,41 @@
+import { createAdminFlash } from './admin-flash.js';
 import { confirmAdminAction } from './admin-confirmation.js';
 
-export function attachDevelopmentSync(section, refresh) {
-  const button = section.querySelector('[data-dev-sync]');
-  if (!button) return;
-  const status = section.querySelector('[data-dev-sync-status]');
-  const toast = section.querySelector('[data-dev-sync-toast]');
-  const toastMessage = section.querySelector('[data-dev-sync-toast-message]');
-  const scope = button.dataset.devSync;
-  const recordsByScope = {
-    audience: 'audience contacts',
-    emails: 'email campaigns and sender settings',
-    agreements: 'maintenance agreements',
-    'agreement-templates': 'agreement templates',
-  };
-  const records = recordsByScope[scope];
-  let toastTimer;
+export function attachDevelopmentSync() {
+  const button = document.querySelector('[data-dev-sync]');
+  if (!button || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+  const label = button.querySelector('[data-sync-label]');
+  const flash = createAdminFlash(document.querySelector('[data-dev-sync-feedback]'));
+  const successKey = 'admin-development-sync-complete';
+  button.hidden = false;
+  if (sessionStorage.getItem(successKey)) {
+    sessionStorage.removeItem(successKey);
+    flash.show('Sync complete');
+  }
 
   button.addEventListener('click', async () => {
-    const confirmed = await confirmAdminAction(`Replace development ${records} with a copy from production?`, {
-      title: 'Sync from production',
-      confirmLabel: 'Sync',
-    });
+    const confirmed = await confirmAdminAction(
+      'Replace all local contacts, email campaigns, sender settings, agreements, and agreement templates with production data? This page will reload and unsaved changes will be lost.',
+      { title: 'Sync From Production', confirmLabel: 'Sync' },
+    );
     if (!confirmed) return;
+
     button.disabled = true;
-    clearTimeout(toastTimer);
-    toast.hidden = true;
-    toastMessage.textContent = '';
-    status.textContent = 'Syncing from production…';
+    label.textContent = 'Syncing…';
+    flash.hide();
     try {
       const response = await fetch('/.netlify/functions/dev-data-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scope }),
+        body: JSON.stringify({ scope: 'all' }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || !result) throw new Error(result?.error || 'Unable to sync from production.');
-      status.textContent = '';
-      toast.hidden = false;
-      toastMessage.textContent = 'Sync complete';
-      toastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
-      try {
-        await refresh();
-      } catch {
-        status.textContent = 'Sync complete. Reload this page to see the updated records.';
-      }
+      if (!response.ok || !result?.counts) throw new Error(result?.error || 'Unable to sync from production.');
+      sessionStorage.setItem(successKey, 'true');
+      location.reload();
     } catch (error) {
-      status.textContent = error.message;
-    } finally {
+      flash.show(error.message || 'Unable to sync from production.', true, { persistent: true });
+      label.textContent = 'Sync From Production';
       button.disabled = false;
     }
   });

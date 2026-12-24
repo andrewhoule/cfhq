@@ -5,8 +5,9 @@ layout: layouts/admin.njk
 meta_description: View a maintenance agreement.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe&amp;display=swap">
+
 <style>
   .agreement-detail-error {
     padding: 24px;
@@ -16,79 +17,7 @@ meta_description: View a maintenance agreement.
     font-weight: 700;
   }
 
-  .agreement-detail-document {
-    max-width: 850px;
-    padding: clamp(32px, 7vw, 72px);
-    background: #ffffff;
-    color: #26343d;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-    font-family: 'Nunito Sans', sans-serif;
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-
-  .agreement-detail-document[hidden],
-  .agreement-detail-error[hidden] {
-    display: none;
-  }
-
-  .agreement-detail-document__logo {
-    display: block;
-    width: 180px;
-    margin-bottom: 36px;
-  }
-
-  .agreement-detail-document h1,
-  .agreement-detail-document h2 {
-    color: #26343d;
-  }
-
-  .agreement-detail-document h1 {
-    margin: 0 0 28px;
-    font-size: 1.5rem;
-  }
-
-  .agreement-detail-document h2 {
-    margin: 28px 0 12px;
-    font-size: 1.35rem;
-  }
-
-  .agreement-detail-document dl {
-    display: grid;
-    grid-template-columns: 160px 1fr;
-    gap: 4px 20px;
-    margin: 0 0 32px;
-  }
-
-  .agreement-detail-document dt {
-    font-weight: 700;
-  }
-
-  .agreement-detail-document dd {
-    margin: 0;
-  }
-
-  .agreement-detail-signatures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 64px;
-    margin-top: 100px;
-  }
-
-  .agreement-detail-signature-line {
-    padding-top: 8px;
-    border-top: 1px solid #777777;
-  }
-
-  .agreement-detail-signature {
-    display: block;
-    min-height: 42px;
-    margin: -50px 0 4px;
-    font-family: 'Mr Dafoe', cursive;
-    font-weight: 400;
-    font-size: 2rem;
-    text-align: center;
-  }
+  .agreement-detail-error[hidden], .agreement-detail-signature-action[hidden] { display: none; }
 
   .agreement-detail-signature-action {
     display: block;
@@ -108,20 +37,6 @@ meta_description: View a maintenance agreement.
   .agreement-detail-signature-action__prompt {
     font-family: 'Nunito Sans', sans-serif;
     font-size: 0.875rem;
-  }
-
-  .agreement-detail-signature-action__name {
-    color: #26343d;
-    font-family: 'Mr Dafoe', cursive;
-    font-weight: 400;
-    font-size: 2rem;
-  }
-
-  @media (max-width: 600px) {
-    .agreement-detail-document dl,
-    .agreement-detail-signatures {
-      grid-template-columns: 1fr;
-    }
   }
 
   @media print {
@@ -148,40 +63,11 @@ meta_description: View a maintenance agreement.
     <nav class="mb-3" aria-label="Breadcrumb">
       <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/">← Back to Agreements</a>
     </nav>
-    <div class="admin-page-header flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]" data-agreement-title>Maintenance Agreement</h1>
-    </div>
+    {{ pageHeader("Maintenance Agreement", { actions: true, heading: { hook: "agreement-title" } }) }}
     <div class="mt-4 pt-4">
       <p class="agreement-detail-error" hidden data-agreement-error></p>
       <div class="flex flex-col items-start gap-6 lg:flex-row">
-        <article class="agreement-detail-document w-full min-w-0" hidden data-agreement-document>
-          <img class="agreement-detail-document__logo" src="/admin/img/admin-logo.svg" alt="Craft and Function">
-          <h1>Ongoing Maintenance Agreement</h1>
-          <dl>
-            <dt>BETWEEN:</dt><dd data-client-name></dd>
-            <dt>AND:</dt><dd>Craft and Function</dd>
-            <dt>EFFECTIVE:</dt><dd data-effective-dates></dd>
-          </dl>
-
-          <div class="[&_p]:mb-4 [&_li]:mb-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-agreement-terms></div>
-          <div class="agreement-detail-signatures">
-            <div class="agreement-detail-signature-line relative">
-              <button class="agreement-detail-signature-action group absolute inset-x-0 bottom-[calc(100%+1px)]" type="button" aria-label="Signature for Andrew Houle" data-sign-provider hidden>
-                <span class="agreement-detail-signature-action__prompt flex min-h-[50px] w-full -translate-y-px items-center justify-center gap-2 rounded border border-solid border-green-300 bg-green-50 px-3 py-1 font-semibold text-green-900 transition-[border-color,background-color] duration-200 group-[:enabled:hover]:border-admin-tangerine group-[:enabled:hover]:bg-neutral-100" data-sign-provider-prompt>
-                  <svg class="size-4 shrink-0 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 13-13a2.8 2.8 0 0 0-4-4L4 15z"/></svg>
-                  <span data-sign-provider-label>Signature</span>
-                </span>
-                <span class="agreement-detail-signature-action__name" data-provider-signature hidden></span>
-              </button>
-              Andrew Houle<br>Craft and Function
-            </div>
-            <div class="agreement-detail-signature-line">
-              <span class="agreement-detail-signature" data-client-signature></span>
-              <span data-client-signature-name></span><br>
-              <span data-client-organization></span>
-            </div>
-          </div>
-        </article>
+        {% include "./_document.njk" %}
         <aside class="w-full lg:w-84 lg:shrink-0 print:hidden [&[hidden]]:hidden" aria-label="Agreement Summary" data-agreement-sidebar hidden>
           <span class="agreement-detail-status inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold" data-signed-status></span>
           <h2 class="mt-5 text-base text-admin-navy">Actions</h2>
@@ -227,11 +113,11 @@ meta_description: View a maintenance agreement.
   </section>
 
 <script type="module">
+  import { populateAgreementDocument } from '/admin/js/agreement-document.js';
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
 
   const page = document.querySelector('[data-agreement-detail]');
-  const documentEl = page.querySelector('[data-agreement-document]');
   const flash = createAdminFlash(page);
   const errorEl = page.querySelector('[data-agreement-error]');
   const signProviderButton = page.querySelector('[data-sign-provider]');
@@ -239,78 +125,26 @@ meta_description: View a maintenance agreement.
   const signedActions = page.querySelector('[data-signed-actions]');
   const signProviderPrompt = page.querySelector('[data-sign-provider-prompt]');
   const signProviderLabel = signProviderPrompt.querySelector('[data-sign-provider-label]');
-  const providerSignature = page.querySelector('[data-provider-signature]');
   const statusEl = page.querySelector('[data-signed-status]');
   const sidebar = page.querySelector('[data-agreement-sidebar]');
   const clientSigningActions = page.querySelector('[data-client-signing-actions]');
   const resendClientButton = page.querySelector('[data-resend-client]');
   const copyClientLinkButton = page.querySelector('[data-copy-client-link]');
 
-  const formatDate = (date, includeTime = false) => new Intl.DateTimeFormat('en-US', {
-    timeZone: includeTime ? 'America/New_York' : 'UTC',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    ...(includeTime ? { hour: 'numeric', minute: '2-digit' } : {}),
-  }).format(new Date(includeTime ? date : `${date}T00:00:00Z`));
-
-  const appendTermsNode = (parent, node) => {
-    if (!node) return;
-    if (node.type === 'doc') {
-      node.content?.forEach((child) => appendTermsNode(parent, child));
-      return;
-    }
-    if (node.type === 'text') {
-      let textNode = document.createTextNode(node.text || '');
-      for (const mark of node.marks || []) {
-        const tag = mark.type === 'bold' ? 'strong' : mark.type === 'italic' ? 'em' : null;
-        if (!tag) continue;
-        const wrapper = document.createElement(tag);
-        wrapper.append(textNode);
-        textNode = wrapper;
-      }
-      parent.append(textNode);
-      return;
-    }
-    if (node.type === 'listItem') {
-      const item = document.createElement('li');
-      node.content?.forEach((child) => {
-        if (child.type === 'paragraph') child.content?.forEach((textNode) => appendTermsNode(item, textNode));
-        else appendTermsNode(item, child);
-      });
-      parent.append(item);
-      return;
-    }
-    const tagByType = { paragraph: 'p', heading: 'h2', bulletList: 'ul', orderedList: 'ol', listItem: 'li', hardBreak: 'br' };
-    const tag = tagByType[node.type];
-    if (!tag) return;
-    const element = document.createElement(tag);
-    node.content?.forEach((child) => appendTermsNode(element, child));
-    parent.append(element);
-  };
-
   const renderAgreement = (agreement) => {
     page.querySelector('[data-agreement-title]').textContent = agreement.title || `${agreement.clientName} Maintenance Agreement`;
-    page.querySelector('[data-client-name]').textContent = agreement.clientName;
-    const effectiveDates = `${formatDate(agreement.startDate)} – ${formatDate(agreement.endDate)}`;
-    page.querySelector('[data-effective-dates]').textContent = effectiveDates;
+    const effectiveDates = populateAgreementDocument(agreement);
     page.querySelector('[data-agreement-summary-client]').textContent = agreement.clientName;
     page.querySelector('[data-agreement-summary-sent]').textContent = agreement.sentAt
       ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', dateStyle: 'medium' }).format(new Date(agreement.sentAt))
       : agreement.deliveryStatus === 'draft' ? 'Unsent' : 'Unavailable';
     page.querySelector('[data-agreement-summary-effective]').textContent = effectiveDates;
-    page.querySelector('[data-client-signature]').textContent = agreement.signature || '';
-    providerSignature.textContent = agreement.providerSignature || '';
-    providerSignature.hidden = !agreement.providerSignature;
-    signProviderPrompt.hidden = Boolean(agreement.providerSignature);
     signedActions.hidden = !agreement.signedAt;
-    signProviderButton.hidden = agreement.deliveryStatus === 'draft';
+    signProviderButton.hidden = agreement.deliveryStatus === 'draft' || Boolean(agreement.providerSignature || agreement.signedAt);
     signProviderButton.disabled = Boolean(agreement.providerSignature || agreement.signedAt);
     signProviderButton.title = agreement.providerSignature ? 'Signed by Andrew Houle' : 'Signature for Andrew Houle';
     signProviderButton.setAttribute('aria-label', signProviderButton.title);
     clientSigningActions.hidden = agreement.deliveryStatus === 'draft' || Boolean(agreement.signature || agreement.signedAt);
-    page.querySelector('[data-client-signature-name]').textContent = agreement.clientName;
-    page.querySelector('[data-client-organization]').textContent = agreement.organization || '';
     const agreementStatus = agreement.signedAt || (agreement.signature && agreement.providerSignature)
       ? 'Signed'
       : agreement.providerSignature
@@ -330,14 +164,28 @@ meta_description: View a maintenance agreement.
     statusEl.textContent = agreementStatus;
     statusEl.classList.remove(...Object.values(statusColors).flatMap((classes) => classes.split(' ')));
     statusEl.classList.add(...statusColors[agreementStatus].split(' '));
-    const terms = page.querySelector('[data-agreement-terms]');
-    terms.replaceChildren();
-    appendTermsNode(terms, agreement.termsContent);
-    documentEl.hidden = false;
     sidebar.hidden = false;
   };
 
-  downloadAgreementButton.addEventListener('click', () => window.print());
+  downloadAgreementButton.addEventListener('click', async () => {
+    const id = new URLSearchParams(location.search).get('id');
+    downloadAgreementButton.disabled = true;
+    downloadAgreementButton.textContent = 'Preparing PDF…';
+    try {
+      const response = await fetch('/.netlify/functions/maintenance-agreement-pdf?id=' + encodeURIComponent(id));
+      if (!response.ok || !response.headers.get('Content-Type')?.startsWith('application/pdf')) throw new Error();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || 'agreement.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch {
+      flash.show('Unable to download the agreement. Please try again.', true);
+    } finally {
+      downloadAgreementButton.disabled = false;
+      downloadAgreementButton.textContent = 'Download PDF';
+    }
+  });
 
   signProviderButton.addEventListener('click', async () => {
     if (signProviderButton.disabled) return;

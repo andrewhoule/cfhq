@@ -5,16 +5,17 @@ layout: layouts/admin.njk
 meta_description: Edit an agreement template.
 ---
 
+{% from "chrome/_header.njk" import pageHeader %}
+
 <section data-agreement-template-edit>
   <nav class="mb-3" aria-label="Breadcrumb">
     <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/maintenance-agreements/templates/">← Back to Templates</a>
   </nav>
-  <div class="admin-page-header">
-    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]" data-page-title>Edit Agreement Template</h1>
+  {% call pageHeader("Edit Agreement Template", { heading: { hook: "page-title" } }) %}
     <h1 class="flex min-w-0 max-w-full items-center gap-2 text-[clamp(1.8rem,2.5vw,2.4rem)] [&[hidden]]:hidden" data-template-heading hidden>
       {% include "./template-name.inc" %}
     </h1>
-  </div>
+  {% endcall %}
   {% include "components/_admin-flash.njk" %}
   <p class="empty:hidden" role="status" data-template-status></p>
   <form class="mt-6 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" id="template-editor-form" data-template-editor-form hidden>
