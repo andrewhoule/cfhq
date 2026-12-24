@@ -15,9 +15,10 @@ const deliver = (recipient, content) => deliverEmailMessage({
 export const sendAgreementMail = (subject, message, recipient = agreementInbox) =>
   deliver(recipient, { Subject: subject, TextPart: message });
 
-const agreementOrigin = requestUrl => {
+export const agreementOrigin = requestUrl => {
   const local = process.env.NETLIFY_DEV === "true";
-  const origin = new URL(local ? requestUrl : process.env.SITE_URL);
+  // SITE_URL belongs to the public website. Agreement routes live on HQ.
+  const origin = new URL(local ? requestUrl : process.env.URL || "https://hq.craftandfunction.com");
   if (!local && origin.protocol !== "https:") throw new Error("Configure an HTTPS site URL.");
   return origin;
 };

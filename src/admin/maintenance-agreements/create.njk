@@ -478,7 +478,7 @@ meta_description: Create a maintenance agreement.
         } else if (result.alreadySent) {
           showToast('This agreement has already been sent. Create a new agreement to send another request.', true);
         } else {
-          showToast('Agreement saved. We couldn’t confirm that both signing emails were sent. Check with the signers before sending again.', true);
+          showToast(result.warning || 'Agreement saved. We couldn’t confirm that both signing emails were sent. Check with the signers before sending again.', true);
         }
       } catch (error) {
         showToast(error.message || 'Unable to send the agreement.', true);

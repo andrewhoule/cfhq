@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { requireAdmin } from "./_shared/admin-auth.js";
 import { agreementIdPattern, createAgreement, readAgreement, markAgreementSent } from "./_shared/maintenance-agreements-store.mjs";
-import { agreementInbox, sendClientInvitation, sendProviderInvitation } from "./_shared/maintenance-agreement-mail.mjs";
+import { agreementOrigin, agreementInbox, sendClientInvitation, sendProviderInvitation } from "./_shared/maintenance-agreement-mail.mjs";
 import { deliveryProvider, hasMailjetCredentials, usesLocalMailHog } from "./_shared/email-delivery.mjs";
 import { normalizeAgreementTerms, normalizeAgreementTitle } from "./_shared/maintenance-agreement-content.mjs";
 
@@ -35,9 +35,7 @@ export default async (request) => {
   }
 
   try {
-    const local = process.env.NETLIFY_DEV === "true";
-    const origin = new URL(local ? request.url : process.env.SITE_URL);
-    if (!local && origin.protocol !== "https:") throw new Error("Configure an HTTPS site URL.");
+    const origin = agreementOrigin(request.url);
     if (!usesLocalMailHog() && !hasMailjetCredentials()) throw new Error("Mailjet is unavailable.");
     const delivery = { recipients: [agreementInbox], provider: deliveryProvider() };
     const clientToken = randomBytes(32).toString("base64url");
@@ -57,13 +55,21 @@ export default async (request) => {
     clientSigningUrl.hash = new URLSearchParams({ token: clientToken }).toString();
     const providerSigningUrl = new URL("/maintenance-agreement/sign/", origin);
     providerSigningUrl.hash = new URLSearchParams({ token: providerToken }).toString();
+    let stage = "client";
     try {
       await sendClientInvitation(agreement, clientSigningUrl);
+      stage = "record";
       await markAgreementSent(id);
+      stage = "provider";
       await sendProviderInvitation(agreement, providerSigningUrl);
     } catch (error) {
-      console.error("Maintenance agreement delivery unconfirmed.", id, error.name);
-      return json({ id, sent: false, ...delivery });
+      console.error("Maintenance agreement delivery unconfirmed.", id, stage, error.code || error.name);
+      const warnings = {
+        client: "Agreement saved. We couldn’t confirm the client email. Your invitation wasn’t sent. Check with the client before resending.",
+        record: "The email service accepted the client invitation, but we couldn’t record the sent date. You can sign from the agreement page.",
+        provider: "The email service accepted the client invitation. We couldn’t confirm your invitation. You can sign from the agreement page.",
+      };
+      return json({ id, sent: false, warning: warnings[stage], ...delivery });
     }
     return json({ id, sent: true, ...delivery });
   } catch (error) {

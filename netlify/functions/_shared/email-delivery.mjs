@@ -62,10 +62,20 @@ export async function deliverEmailMessages(messages, { allowConfiguredSmtp = fal
     signal: AbortSignal.timeout(8000),
     body: JSON.stringify({ Messages: messages }),
   });
-  if (!response.ok) throw new Error(`Mailjet returned HTTP ${response.status}.`);
+  if (!response.ok) {
+    throw Object.assign(new Error(`Mailjet returned HTTP ${response.status}.`), {
+      code: `MAILJET_HTTP_${response.status}`,
+    });
+  }
   const data = await response.json();
   if (!Array.isArray(data.Messages) || data.Messages.length !== messages.length) {
     throw new Error("Mailjet returned an incomplete delivery response.");
+  }
+  for (const message of data.Messages) {
+    if (message.Status !== "success") {
+      // Avoid logging recipient addresses, signing links or the message body.
+      console.error("Mailjet rejected a message.", message.Errors?.map(error => error.ErrorCode));
+    }
   }
   return data.Messages.filter((message) => message.Status === "success").length;
 }

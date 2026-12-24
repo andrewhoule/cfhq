@@ -1,0 +1,19 @@
+---
+permalink: /time/
+title: Time Tracking
+layout: layouts/admin.njk
+meta_description: Time tracking.
+---
+
+<section>
+  <div class="admin-page-header">
+    <h1 class="text-[clamp(1.8rem,2.5vw,2.4rem)]">{{ title }}</h1>
+  </div>
+</section>
+
+<script type="module">
+  import { getUser } from '/admin/js/neon-signup.bundle.js';
+
+  const user = await getUser().catch(() => null);
+  if (!user?.roles?.includes('admin')) window.location.replace('/');
+</script>

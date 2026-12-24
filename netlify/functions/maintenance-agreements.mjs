@@ -1,7 +1,7 @@
 import { requireAdmin } from "./_shared/admin-auth.js";
 import { agreementIdPattern, deleteAgreement, getOrIssueClientSigningToken, listAgreements, markAgreementSent, readAgreement, saveAgreementDraft, signAgreementAsProvider } from "./_shared/maintenance-agreements-store.mjs";
 import { normalizeAgreementTerms, normalizeAgreementTitle } from "./_shared/maintenance-agreement-content.mjs";
-import { sendClientInvitation, notifyAgreementSignature } from "./_shared/maintenance-agreement-mail.mjs";
+import { agreementOrigin, sendClientInvitation, notifyAgreementSignature } from "./_shared/maintenance-agreement-mail.mjs";
 import { deliveryProvider, hasMailjetCredentials, usesLocalMailHog } from "./_shared/email-delivery.mjs";
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -31,9 +31,7 @@ export default async (request) => {
         if (typeof input.id !== "string" || !agreementIdPattern.test(input.id)) {
           return json({ error: "Invalid agreement ID." }, 400);
         }
-        const local = process.env.NETLIFY_DEV === "true";
-        const origin = new URL(local ? request.url : process.env.SITE_URL);
-        if (!local && origin.protocol !== "https:") throw new Error("Configure an HTTPS site URL.");
+        const origin = agreementOrigin(request.url);
         if (input.action === "resend-client" && !usesLocalMailHog() && !hasMailjetCredentials()) {
           return json({ error: "Mailjet is unavailable." }, 503);
         }

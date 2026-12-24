@@ -3,7 +3,7 @@
   publish = "_site"
 
 [dev]
-  command = "env ELEVENTY_ENV=development npx @11ty/eleventy --serve --port=8090"
+  command = "env ELEVENTY_ENV=development node node_modules/.bin/eleventy --serve --port=8090"
   framework = "#custom"
   targetPort = 8090
   port = 8890

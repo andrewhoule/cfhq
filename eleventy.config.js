@@ -131,8 +131,9 @@ export default function(eleventyConfig) {
       .map(({ value }) => value);
   });
 
-	// BrowserSync Settings
+	// Netlify Dev proxies a fixed targetPort, so never fall back to 8091.
 	eleventyConfig.setServerOptions({
+    portReassignmentRetryCount: 0,
     showAllHosts: true
   });
 
