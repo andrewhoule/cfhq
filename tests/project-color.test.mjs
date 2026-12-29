@@ -38,7 +38,7 @@ test("projects inherit organization colors and total completed time across edits
     await sql`DELETE FROM organizations WHERE id = ${organization.id}`;
   });
   const { project } = await (await request(input)).json();
-  assert.equal(project.color, "#808080");
+  assert.equal(project.color, "#a3a3a3");
   const second = await (await request(input)).json();
   const changeColor = color => request({ name, id: organization.id, color }, "PUT", organizations);
   assert.equal((await changeColor("bad")).status, 400);

@@ -11,6 +11,7 @@ meta_description: Organizations and their contacts, projects, and agreements.
   <a class="mb-3 inline-block admin-inline-link" href="/contacts/organizations/" data-back hidden>← Back to Organizations</a>
   {% call pageHeader("", { toolbar: true }) %}
     <div class="flex min-w-0 items-center gap-3">
+      <span class="size-4 shrink-0 rounded-full ring-1 ring-inset ring-black/15" data-organization-color aria-hidden="true" hidden></span>
       {{ pageTitle(title, { hook: "organization-heading", classes: "wrap-anywhere" }) }}
       <span class="admin-header-count" data-count hidden></span>
     </div>

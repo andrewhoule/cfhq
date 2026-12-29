@@ -14,7 +14,7 @@ export function renderTimeChart(figure, rows, total) {
   const projects = rows.filter(row => row.milliseconds > 0).sort((a, b) => b.milliseconds - a.milliseconds);
   for (const row of projects) {
     const name = row.name ?? 'No Project';
-    const color = row.color || '#808080';
+    const color = row.color || '#a3a3a3';
     const fraction = row.milliseconds / total;
     const share = fraction < 0.0005 ? '<0.1%' : percent.format(fraction);
     const time = duration(row.milliseconds);

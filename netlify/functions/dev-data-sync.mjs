@@ -20,7 +20,7 @@ async function syncAll(source, target) {
     : hasColor('projects') ? source`coalesce((
         SELECT nullif(p.color, '#0f766e') FROM public.projects p WHERE p.organization_id = o.id
         ORDER BY p.updated_at DESC, p.created_at DESC, p.id DESC LIMIT 1
-      ), '#808080')` : source`'#808080'`;
+      ), '#a3a3a3')` : source`'#a3a3a3'`;
   // Older production branches have only the contact and agreement name snapshots.
   const [{ migrated }] = await source`SELECT to_regclass('public.organizations') IS NOT NULL AS migrated`;
   const agreementOrg = migrated ? source`organization_id` : source`NULL::uuid AS organization_id`;

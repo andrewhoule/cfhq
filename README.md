@@ -202,6 +202,7 @@ in a transaction. The latest updated project supplies the initial color.
 The former default teal becomes medium gray (#808080). After deploying the
 updated functions, run 020 in a transaction to archive the project colors
 and remove the old column. Apply the organization sync grants after 018.
+Apply 021 to lighten the default gray and existing #808080 swatches to #a3a3a3.
 
 Open **Organizations** to add or edit an organization and see
 its members, projects, completed time, and agreements. Contact forms suggest

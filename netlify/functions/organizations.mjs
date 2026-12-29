@@ -6,7 +6,7 @@ const validId = id => typeof id === 'string' && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[
 
 export default async request => {
   const method = request.method;
-  if (!['GET', 'POST', 'PUT', 'DELETE'].includes(method)) return new Response(null, { status: 405 });
+  if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return new Response(null, { status: 405 });
   const denied = await requireAdmin(request, { checkOrigin: method !== 'GET' });
   if (denied) return denied;
   const { DATABASE_URL, NETLIFY_DEV, NEON_BRANCH } = process.env;
@@ -67,14 +67,20 @@ export default async request => {
     }
     const [name, website, address] = ['name', 'website', 'address'].map(key =>
       typeof input?.[key] === 'string' ? input[key].trim() : '');
-    if (!name) return json({ error: 'Enter an organization name.' }, 400);
-    const color = input.color ?? null;
+    const color = input?.color ?? null;
     if (color !== null && (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color))) {
       return json({ error: 'Choose a valid organization color.' }, 400);
     }
+    if (method === 'PATCH') {
+      if (!validId(input?.id) || !color) return json({ error: 'Choose an organization and color.' }, 400);
+      const [organization] = await sql`UPDATE organizations SET color = ${color}
+        WHERE id = ${input.id} RETURNING id, color`;
+      return organization ? json({ organization }) : json({ error: 'Organization not found.' }, 404);
+    }
+    if (!name) return json({ error: 'Enter an organization name.' }, 400);
     if (method === 'POST') {
       const [organization] = await sql`INSERT INTO organizations (name, website, address, color)
-        VALUES (${name}, ${website}, ${address}, ${color ?? '#808080'}) RETURNING id, name, website, address, color`;
+        VALUES (${name}, ${website}, ${address}, ${color ?? '#a3a3a3'}) RETURNING id, name, website, address, color`;
       return json({ organization }, 201);
     }
     if (!validId(input.id)) return json({ error: 'Invalid organization.' }, 400);

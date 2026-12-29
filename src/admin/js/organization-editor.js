@@ -11,16 +11,20 @@ function initOrganizationColor(form) {
   const color = form.elements.namedItem('color');
   const presets = palette.querySelectorAll('[data-color]');
 
+  let colorOnly = false;
+
   function expand(open) {
     palette.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
   }
 
   function refresh() {
-    toggle.style.backgroundColor = color.value;
-    toggle.title = color.value;
+    if (!color.validity.valid) return;
+    const hex = '#' + color.value.replace(/^#/, '').toLowerCase();
+    toggle.style.backgroundColor = hex;
+    toggle.title = hex;
     for (const preset of presets) {
-      preset.setAttribute('aria-pressed', String(preset.dataset.color === color.value));
+      preset.setAttribute('aria-pressed', String(preset.dataset.color === hex));
     }
   }
 
@@ -34,24 +38,25 @@ function initOrganizationColor(form) {
     preset.addEventListener('click', () => {
       color.value = preset.dataset.color;
       refresh();
-      close();
+      if (!colorOnly) close();
     });
   }
   toggle.addEventListener('click', () => expand(palette.hidden));
   color.addEventListener('input', refresh);
-  color.addEventListener('change', () => {
-    refresh();
-    close();
+  color.addEventListener('invalid', () => expand(true));
+  form.addEventListener('formdata', event => {
+    event.formData.set('color', '#' + color.value.replace(/^#/, '').toLowerCase());
   });
   form.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !palette.hidden) {
+    if (event.key === 'Escape' && !colorOnly && !palette.hidden) {
       event.preventDefault();
       close();
     }
   });
 
-  return () => {
-    expand(false);
+  return (standalone) => {
+    colorOnly = standalone;
+    expand(colorOnly);
     refresh();
   };
 }
@@ -62,6 +67,7 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
   const cancel = form.querySelector('[data-cancel-organization]');
   const save = form.querySelector('[type="submit"]');
   const error = form.querySelector('[role="alert"]');
+  const fields = form.querySelector('[data-organization-fields]');
   let id;
 
   function dismiss() {
@@ -83,7 +89,7 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
     let data;
     try {
       data = await requestOrganizations('', {
-        method: id ? 'PUT' : 'POST',
+        method: fields.disabled ? 'PATCH' : id ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), id }),
       });
@@ -97,16 +103,19 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
     onSaved(data.organization);
   });
 
-  return (organization = {}) => {
+  return (organization = {}, { colorOnly = false } = {}) => {
     id = organization.id;
-    dialog.querySelector('h2').textContent = id ? 'Edit Organization' : 'Add Organization';
+    fields.hidden = fields.disabled = colorOnly;
+    save.textContent = colorOnly ? 'Save Color' : 'Save Organization';
+    dialog.querySelector('h2').textContent = colorOnly ? organization.name : id ? 'Edit Organization' : 'Add Organization';
     error.textContent = '';
     for (const field of ['name', 'website', 'address']) {
       form.elements[field].value = organization[field] || '';
     }
     form.elements.color.value = organization.color || form.elements.color.defaultValue;
-    resetColor();
+    resetColor(colorOnly);
     dialog.showModal();
-    form.elements.name.focus();
+    if (colorOnly) form.elements.color.select();
+    else form.elements.name.focus();
   };
 }
