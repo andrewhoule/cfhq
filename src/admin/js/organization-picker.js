@@ -41,6 +41,7 @@ export function initOrganizationPicker(page) {
   });
 
   return {
+    value: picker.value,
     setChoices(items) {
       organizations = items;
       picker.setChoices(items);
