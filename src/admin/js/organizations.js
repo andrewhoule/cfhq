@@ -210,7 +210,7 @@ function detail(data) {
   list('agreements', data.agreements, (item, agreement) => {
     const route = agreement.status === 'draft' ? 'create' : 'detail';
     link(item, '/maintenance-agreements/' + route + '/?id=' + agreement.id, agreement.title || 'Maintenance Agreement');
-    item.append(agreement.clientName + ' · ');
+    if (agreement.clientName) item.append(agreement.clientName);
     const status = agreement.signedAt ? 'active' : agreement.status === 'sent' ? 'pending' : agreement.status;
     const badge = document.createElement('span');
     badge.className = `audience-detail-status audience-detail-status--${status}`;

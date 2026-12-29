@@ -31,7 +31,7 @@ const decryptClientToken = (id, value) => {
   return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]).toString("utf8");
 };
 
-const database = () => {
+export const database = () => {
   const { DATABASE_URL, NETLIFY_DEV, NEON_BRANCH } = process.env;
   if (!DATABASE_URL || (NETLIFY_DEV === "true" && NEON_BRANCH !== "development")) {
     throw new Error("Configure the Neon database for this environment.");
@@ -49,7 +49,7 @@ const summary = (sql) => sql`
 
 export const listAgreements = () => {
   const sql = database();
-  return sql`SELECT ${summary(sql)} FROM maintenance_agreements ORDER BY created_at DESC`;
+  return sql`SELECT ${summary(sql)}, signed_on::text AS "signedOn", import_status AS "importStatus" FROM agreement_directory ORDER BY created_at DESC`;
 };
 
 export const readAgreement = async (id) => {
@@ -61,11 +61,21 @@ export const readAgreement = async (id) => {
   return agreement;
 };
 
+export const readImportedAgreement = async id => {
+  const sql = database();
+  const [record] = await sql`
+    SELECT a.id, a.title, a.organization, a.client_name AS "clientName", a.import_status AS "importStatus",
+           a.signed_on::text AS "signedOn", a.start_date::text AS "startDate", a.end_date::text AS "endDate", d.notes
+    FROM agreement_directory a JOIN agreement_documents d ON d.id = a.id WHERE a.id = ${id}`;
+  return record;
+};
+
 export const deleteAgreement = async (id) => {
   const sql = database();
   const [agreement] = await sql`
-    DELETE FROM maintenance_agreements WHERE id = ${id}
-    RETURNING id
+    WITH imported AS (DELETE FROM agreement_documents WHERE id = ${id} RETURNING id),
+    native AS (DELETE FROM maintenance_agreements WHERE id = ${id} AND NOT EXISTS (SELECT FROM imported) RETURNING id)
+    SELECT id FROM imported UNION ALL SELECT id FROM native
   `;
   return agreement;
 };

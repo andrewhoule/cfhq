@@ -1,5 +1,5 @@
 import { requireAdmin } from "./_shared/admin-auth.js";
-import { agreementIdPattern, deleteAgreement, getOrIssueClientSigningToken, listAgreements, markAgreementSent, readAgreement, saveAgreementDraft, signAgreementAsProvider } from "./_shared/maintenance-agreements-store.mjs";
+import { agreementIdPattern, deleteAgreement, getOrIssueClientSigningToken, listAgreements, markAgreementSent, readAgreement, readImportedAgreement, saveAgreementDraft, signAgreementAsProvider } from "./_shared/maintenance-agreements-store.mjs";
 import { normalizeAgreementTerms, normalizeAgreementTitle } from "./_shared/maintenance-agreement-content.mjs";
 import { agreementOrigin, sendClientInvitation, notifyAgreementSignature } from "./_shared/maintenance-agreement-mail.mjs";
 import { deliveryProvider, hasMailjetCredentials, usesLocalMailHog } from "./_shared/email-delivery.mjs";
@@ -108,7 +108,7 @@ export default async (request) => {
     const id = new URL(request.url).searchParams.get("id");
     if (id === null) return json(await listAgreements());
     if (!agreementIdPattern.test(id)) return json({ error: "Invalid agreement ID." }, 400);
-    const agreement = await readAgreement(id);
+    const agreement = await readAgreement(id) ?? await readImportedAgreement(id);
     return agreement ? json(agreement) : json({ error: "Maintenance agreement not found." }, 404);
   } catch (error) {
     console.error("Unable to process maintenance agreements.", error.code || error.name);

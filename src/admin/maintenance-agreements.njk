@@ -38,6 +38,7 @@ meta_description: Manage maintenance agreements.
           </div>
         </details>
       </div>
+      <button class="admin-button admin-button--ghost admin-button--toolbar" type="button" data-import-open>Import Signed Agreement</button>
       <a class="admin-button admin-button--green admin-button--toolbar" href="/maintenance-agreements/create/">
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 22q-1.25 0-2.125-.875T3 19v-3h3V2h15v17q0 1.25-.875 2.125T18 22zm12-2q.425 0 .713-.288T19 19V4H8v12h9v3q0 .425.288.713T18 20M9 9V7h9v2zm0 3v-2h9v2zm-3 8h9v-2H5v1q0 .425.288.713T6 20m0 0H5h10z"/></svg>
         Create An Agreement
@@ -45,6 +46,7 @@ meta_description: Manage maintenance agreements.
     </div>
   {% endcall %}
 
+  {% include "./components/import-agreement.inc" %}
   {{ adminListLoader("Loading agreements…") }}
   <p class="empty:hidden" role="status" data-agreements-status></p>
   <ul class="mt-8 -mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
@@ -74,6 +76,7 @@ meta_description: Manage maintenance agreements.
 </section>
 
 <script type="module">
+  import { initAgreementImport } from '/admin/js/import-agreement.js';
   import { renderFilterChips } from '/admin/js/filter-chips.js';
   import { matchesListSearch } from '/admin/js/admin-list-search.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
@@ -121,11 +124,15 @@ meta_description: Manage maintenance agreements.
     });
   };
 
-  const getAgreementStatus = agreement => agreement.signedAt || (agreement.signature && agreement.providerSignature) ? 'Signed'
+  const getAgreementStatus = agreement => agreement.importStatus
+    ? (agreement.importStatus === 'active' ? 'Active' : 'Expired')
+    : agreement.signedAt || (agreement.signature && agreement.providerSignature) ? 'Signed'
     : agreement.deliveryStatus === 'draft' ? 'Draft'
       : agreement.signature ? 'Awaiting My Signature'
         : agreement.providerSignature ? 'Awaiting Client Signature' : 'Awaiting Both Signatures';
   const statusColors = {
+    Active: 'bg-green-100 text-green-800',
+    Expired: 'bg-red-100 text-red-800',
     Draft: 'bg-admin-border/50 text-admin-navy',
     'Awaiting Both Signatures': 'bg-admin-creamsicle/40 text-admin-coffee',
     'Awaiting Client Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
@@ -164,14 +171,22 @@ meta_description: Manage maintenance agreements.
       name.className = 'wrap-anywhere text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
       name.href = href;
       name.textContent = agreement.title;
-      row.insertCell().append(name);
+      const titleCell = row.insertCell();
+      titleCell.append(name);
+      if (agreement.importStatus) {
+        const tag = document.createElement('span');
+        tag.className = 'ml-2 inline-block rounded-full bg-admin-border/50 px-2 py-1 text-xs font-bold';
+        tag.textContent = 'Imported';
+        titleCell.append(tag);
+      }
 
       const clientCell = row.insertCell();
       const client = document.createElement('a');
       client.className = 'wrap-anywhere text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
       client.href = `/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}`;
       client.textContent = agreement.clientName;
-      clientCell.append(client);
+      if (agreement.contactId) clientCell.append(client);
+      else clientCell.textContent = agreement.clientName || '—';
 
       const organizationCell = row.insertCell();
       if (agreement.website) {
@@ -195,7 +210,9 @@ meta_description: Manage maintenance agreements.
       badge.className = `inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold ${statusColors[agreementStatus]}`;
       badge.textContent = agreementStatus;
       statusCell.append(badge);
-      row.insertCell().textContent = agreement.signedAt ? formatSignedAt.format(new Date(agreement.signedAt)) : '—';
+      row.insertCell().textContent = agreement.signedOn
+        ? formatAgreementDate.format(new Date(agreement.signedOn + 'T00:00:00Z'))
+        : agreement.signedAt ? formatSignedAt.format(new Date(agreement.signedAt)) : '—';
 
       const actions = row.insertCell();
       actions.className = 'admin-table__actions';
@@ -207,6 +224,7 @@ meta_description: Manage maintenance agreements.
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
         </button>
       </div>`;
+      if (agreement.importStatus) actions.querySelector('a').remove();
     }
 
     updateColumns();
@@ -284,8 +302,8 @@ meta_description: Manage maintenance agreements.
     if (deleteButton) {
       const agreement = agreements.find(({ id }) => id === deleteButton.dataset.deleteAgreement);
       if (!agreement) return;
-      const clientName = agreement.clientName || 'this client';
-      if (!await confirmAdminAction(`Delete the agreement for ${clientName}? This cannot be undone.`, {
+      const clientName = agreement.clientName || agreement.organization || 'this client';
+      if (!await confirmAdminAction(`Delete the agreement${agreement.importStatus ? " and its signed PDF" : ""} for ${clientName}? This cannot be undone.`, {
         title: 'Delete Agreement',
         confirmLabel: 'Delete',
       })) return;
@@ -322,6 +340,7 @@ meta_description: Manage maintenance agreements.
     if (!user?.roles?.includes('admin')) {
       window.location.href = '/';
     } else {
+      initAgreementImport(page);
       await loadAgreements();
     }
   } catch (error) {

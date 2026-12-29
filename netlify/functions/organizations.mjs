@@ -25,14 +25,15 @@ export default async request => {
           SELECT o.id, o.name, o.website, o.address, o.color,
             (SELECT count(*)::int FROM audience_contacts WHERE organization_id = o.id) AS contacts,
             (SELECT count(*)::int FROM projects WHERE organization_id = o.id) AS projects,
-            (SELECT count(*)::int FROM maintenance_agreements WHERE organization_id = o.id) AS agreements,
+            (SELECT count(*)::int FROM agreement_directory WHERE organization_id = o.id) AS agreements,
             (SELECT jsonb_object_agg(status, count) FROM (
               SELECT CASE
+                WHEN import_status IS NOT NULL THEN import_status
                 WHEN signed_at IS NOT NULL THEN 'active'
                 WHEN delivery_status = 'sent' THEN 'pending'
                 ELSE coalesce(delivery_status, 'none')
               END AS status, count(*)::int AS count
-              FROM maintenance_agreements WHERE organization_id = o.id
+              FROM agreement_directory WHERE organization_id = o.id
               GROUP BY 1
             ) maintenance_statuses) AS "maintenanceSummary",
             coalesce(t.ms, 0) AS milliseconds
@@ -52,8 +53,8 @@ export default async request => {
               coalesce(sum(extract(epoch FROM e.stopped_at - e.started_at) * 1000), 0)::float8 AS milliseconds
             FROM projects p JOIN organizations o ON o.id = p.organization_id LEFT JOIN time_entries e ON e.project_id = p.id
             WHERE p.organization_id = ${id} GROUP BY p.id, o.color ORDER BY lower(p.name)`,
-        sql`SELECT id, title, client_name AS "clientName", delivery_status AS status, signed_at AS "signedAt"
-            FROM maintenance_agreements WHERE organization_id = ${id} ORDER BY created_at DESC`,
+        sql`SELECT id, title, client_name AS "clientName", coalesce(import_status, delivery_status) AS status, signed_at AS "signedAt"
+            FROM agreement_directory WHERE organization_id = ${id} ORDER BY created_at DESC`,
       ], { readOnly: true, isolationLevel: 'RepeatableRead' });
       if (!organization) return json({ error: 'Organization not found.' }, 404);
       return json({ organization, contacts, projects, agreements });

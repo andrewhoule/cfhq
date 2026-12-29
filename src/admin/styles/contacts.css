@@ -1,3 +1,11 @@
+.audience-edit-modal {
+  @apply fixed inset-0 w-[min(760px,_calc(100%_-_32px))] max-h-[calc(100vh_-_32px)] [margin:auto] p-[0] border-0 rounded-[14px] text-admin-blue shadow-[0_20px_60px_rgba(0,_0,_0,_0.28)];
+}
+
+.audience-edit-modal::backdrop {
+  @apply bg-[rgba(18,_26,_33,_0.88)];
+}
+
 :where([data-admin-view="/contacts/"], [data-projects], [data-organizations], [data-admin-maintenance-agreements]) {
   .audience-search {
     @apply box-border h-11 w-48 max-w-full py-2 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
@@ -119,14 +127,6 @@
   .audience-table th[hidden],
   .audience-table td[hidden] {
     @apply hidden;
-  }
-
-  .audience-edit-modal {
-    @apply fixed inset-0 w-[min(760px,_calc(100%_-_32px))] max-h-[calc(100vh_-_32px)] [margin:auto] p-[0] border-0 rounded-[14px] text-admin-blue shadow-[0_20px_60px_rgba(0,_0,_0,_0.28)];
-  }
-
-  .audience-edit-modal::backdrop {
-    @apply bg-[rgba(18,_26,_33,_0.88)];
   }
 
   .audience-edit-form {

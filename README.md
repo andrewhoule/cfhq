@@ -265,3 +265,20 @@ Functions runtime access. Netlify schedules use UTC, so the function runs at
 * Get on the right version of node `nvm use`
 * Get frontend dependencies `npm i`
 * Start the dev server `npm start`
+
+### Imported signed agreements
+
+Apply `db/migrations/022_imported_agreements.sql` in one transaction before
+deploying the agreement and organization functions. In Agreements, use
+**Import Signed Agreement** to upload an unencrypted PDF up to 4,000,000
+bytes. The date signed is entered manually. Importing does not verify a
+signature or send an invitation.
+
+Neon stores the original bytes in `agreement_documents.pdf`. Only the
+admin document endpoint serves the files. The directory view contains
+metadata only. Imported agreements expire after their end date in New York
+and stay active indefinitely when the end date is blank.
+
+Development sync excludes imported documents. A development import linked
+to a local-only organization will prevent a sync that would remove that
+organization. The transaction rolls back to preserve the document.

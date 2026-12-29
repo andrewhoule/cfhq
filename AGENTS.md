@@ -42,3 +42,11 @@
 ## Admin agreement statuses
 
 - Render agreement statuses consistently throughout the admin using the shared status badge styles from `src/admin/styles/contact-detail.css`.
+
+## Admin modals
+
+- Center admin modals horizontally and vertically over the standard dark overlay. Use a native `<dialog class="audience-edit-modal">` with `showModal()` and the shared `::backdrop` styles in `src/admin/styles/contacts.css`. Keep these rules available across admin pages.
+
+## Editable admin titles
+
+- Match the Create Email heading in `src/admin/emails/manage.njk`. Keep the title directly editable in an auto-sizing heading input with a red required marker and adjacent pencil that focuses and selects the title. Use `initEditableHeading` from `src/admin/js/template-name.js` and a separate header save action that stays disabled until the edit is valid and changed.
