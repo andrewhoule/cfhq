@@ -74,7 +74,7 @@ export default async request => {
     }
     if (method === 'POST') {
       const [organization] = await sql`INSERT INTO organizations (name, website, address, color)
-        VALUES (${name}, ${website}, ${address}, ${color ?? '#0f766e'}) RETURNING id, name, website, address, color`;
+        VALUES (${name}, ${website}, ${address}, ${color ?? '#808080'}) RETURNING id, name, website, address, color`;
       return json({ organization }, 201);
     }
     if (!validId(input.id)) return json({ error: 'Invalid organization.' }, 400);

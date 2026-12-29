@@ -12,8 +12,8 @@
       <button type="button" id="organization-color-toggle" aria-expanded="false" aria-controls="organization-palette"
         class="size-10 cursor-pointer rounded-md ring-1 ring-inset ring-black/15 hover:outline-2 hover:outline-offset-2 hover:outline-admin-blue"></button>
       <div id="organization-palette" class="mt-1 max-w-full rounded-lg border border-admin-border bg-white p-3" hidden>
-        <div class="grid grid-cols-3 gap-2.5" role="group" aria-label="Preset Colors">
-          {% for name, hex in { "Teal": "#0f766e", "Blue": "#2563eb", "Purple": "#7c3aed", "Green": "#15803d", "Amber": "#d97706", "Orange": "#ea580c", "Red": "#dc2626", "Pink": "#db2777", "Slate": "#475569" } %}
+        <div class="grid grid-cols-5 gap-2" role="group" aria-label="Preset Colors">
+          {% for name, hex in { "Teal": "#0f766e", "Blue": "#2563eb", "Purple": "#7c3aed", "Green": "#15803d", "Amber": "#d97706", "Orange": "#ea580c", "Red": "#dc2626", "Pink": "#db2777", "Slate": "#475569", "Gray": "#808080" } %}
             <button type="button" aria-label="{{ name }}" title="{{ name }}" data-color="{{ hex }}"
               class="grid size-9 cursor-pointer place-items-center rounded-md text-white hover:outline-2 hover:outline-offset-2 hover:outline-admin-blue [&[aria-pressed=false]>svg]:hidden">
               <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
@@ -23,7 +23,7 @@
         <label class="relative mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-admin-border py-2 text-sm focus-within:outline-2 focus-within:outline-admin-blue">
           <span class="size-4 rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]"></span>
           Custom Color
-          <input class="absolute inset-0 size-full cursor-pointer opacity-0" id="organization-color" name="color" type="color" value="#0f766e">
+          <input class="absolute inset-0 size-full cursor-pointer opacity-0" id="organization-color" name="color" type="color" value="#808080">
         </label>
       </div>
     </div>

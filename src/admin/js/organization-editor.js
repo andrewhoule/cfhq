@@ -104,7 +104,7 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
     for (const field of ['name', 'website', 'address']) {
       form.elements[field].value = organization[field] || '';
     }
-    form.elements.color.value = organization.color || '#0f766e';
+    form.elements.color.value = organization.color || form.elements.color.defaultValue;
     resetColor();
     dialog.showModal();
     form.elements.name.focus();

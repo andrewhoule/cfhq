@@ -89,7 +89,7 @@ function directory(organizations) {
       const row = body.insertRow();
       const name = row.insertCell();
       name.className = 'wrap-anywhere';
-      name.textContent = org.name;
+      renderProjectLabel(name, org.name, org.color);
       row.className = 'admin-table__interactive-row';
       row.tabIndex = 0;
       row.setAttribute('aria-label', 'View details for ' + org.name);

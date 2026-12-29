@@ -11,10 +11,16 @@ const json = (body, status = 200) => Response.json(body, {
 const endpoint = (url) => new URL(url).hostname.replace(/-pooler\./, ".");
 
 async function syncAll(source, target) {
-  // Production may still be awaiting the color migration and reader grant.
-  const [colorColumn] = await source`
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'projects' AND column_name = 'color'`;
+  // Support production sources on either side of migration 018.
+  const columns = await source`
+    SELECT table_name FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name IN ('organizations', 'projects') AND column_name = 'color'`;
+  const hasColor = table => columns.some(column => column.table_name === table);
+  const orgColor = hasColor('organizations') ? source`o.color`
+    : hasColor('projects') ? source`coalesce((
+        SELECT nullif(p.color, '#0f766e') FROM public.projects p WHERE p.organization_id = o.id
+        ORDER BY p.updated_at DESC, p.created_at DESC, p.id DESC LIMIT 1
+      ), '#808080')` : source`'#808080'`;
   // Older production branches have only the contact and agreement name snapshots.
   const [{ migrated }] = await source`SELECT to_regclass('public.organizations') IS NOT NULL AS migrated`;
   const agreementOrg = migrated ? source`organization_id` : source`NULL::uuid AS organization_id`;
@@ -32,11 +38,9 @@ async function syncAll(source, target) {
     source`SELECT id, name, terms_content, updated_at, is_default
       FROM public.maintenance_agreement_templates
       ORDER BY (id = 'hourly-maintenance') DESC, name, id`,
-    colorColumn
-      ? source`SELECT id, name, color, contact_id, ${projectOrg}, budgeted_hours, created_at, updated_at FROM public.projects`
-      : source`SELECT id, name, '#0f766e' AS color, contact_id, budgeted_hours, created_at, updated_at FROM public.projects`,
+    source`SELECT id, name, contact_id, ${projectOrg}, budgeted_hours, created_at, updated_at FROM public.projects`,
     source`SELECT id, user_id, project_id, description, started_at, stopped_at FROM public.time_entries`,
-    migrated ? source`SELECT id, name, website, address, notes FROM public.organizations` : source`SELECT NULL WHERE false`,
+    migrated ? source`SELECT id, name, website, address, notes, ${orgColor} AS color FROM public.organizations o` : source`SELECT NULL WHERE false`,
   ], { readOnly: true, isolationLevel: "RepeatableRead" });
 
   const state = campaign?.state;
@@ -74,8 +78,8 @@ async function syncAll(source, target) {
     ] : []),
     target`INSERT INTO public.audience_contacts
       SELECT * FROM jsonb_populate_recordset(NULL::public.audience_contacts, ${contactData}::jsonb)`,
-    target`INSERT INTO public.projects (id, name, color, contact_id, budgeted_hours, created_at, updated_at, organization_id)
-      SELECT p.id, p.name, p.color, p.contact_id, p.budgeted_hours, p.created_at, p.updated_at,
+    target`INSERT INTO public.projects (id, name, contact_id, budgeted_hours, created_at, updated_at, organization_id)
+      SELECT p.id, p.name, p.contact_id, p.budgeted_hours, p.created_at, p.updated_at,
         CASE WHEN ${migrated} THEN p.organization_id ELSE c.organization_id END
       FROM jsonb_populate_recordset(NULL::public.projects, ${JSON.stringify(projects)}::jsonb) p
       LEFT JOIN public.audience_contacts c ON c.id = p.contact_id`,

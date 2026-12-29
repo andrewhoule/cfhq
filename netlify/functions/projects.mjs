@@ -31,7 +31,7 @@ export default async request => {
       FROM time_entries
       WHERE project_id = projects.id AND stopped_at IS NOT NULL
     ) AS "timeSpentMs"`;
-    const projectFields = sql`id, name, coalesce((SELECT o.color FROM organizations o WHERE o.id = projects.organization_id), projects.color) AS color, projects.contact_id AS "contactId", projects.organization_id AS "organizationId",
+    const projectFields = sql`id, name, coalesce((SELECT o.color FROM organizations o WHERE o.id = projects.organization_id), '#808080') AS color, projects.contact_id AS "contactId", projects.organization_id AS "organizationId",
       (SELECT o.name FROM organizations o WHERE o.id = projects.organization_id) AS organization,
       (SELECT o.website FROM organizations o WHERE o.id = projects.organization_id) AS website,
       budgeted_hours::float8 AS "budgetedHours", created_at AS "createdAt", ${timeSpent}`;

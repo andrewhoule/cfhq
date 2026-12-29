@@ -197,7 +197,13 @@ the database unchanged. For a production sync source, also apply
 migrated, sync keeps development organizations and links imported records by
 name. After migration, sync replaces organizations with the source records.
 
-Open **Contacts → Organizations** to add or edit an organization and see
+Before deploying organization colors, apply migrations 018 and 019 in order
+in a transaction. The latest updated project supplies the initial color.
+The former default teal becomes medium gray (#808080). After deploying the
+updated functions, run 020 in a transaction to archive the project colors
+and remove the old column. Apply the organization sync grants after 018.
+
+Open **Organizations** to add or edit an organization and see
 its members, projects, completed time, and agreements. Contact forms suggest
 existing names and create new ones on save. Names match exactly after trimming
 outer spaces. Review possible duplicates in the directory. Individual contacts
