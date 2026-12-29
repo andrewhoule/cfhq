@@ -5,9 +5,61 @@ export async function requestOrganizations(query = '', options) {
   return data;
 }
 
+function initOrganizationColor(form) {
+  const toggle = form.querySelector('#organization-color-toggle');
+  const palette = form.querySelector('#organization-palette');
+  const color = form.elements.namedItem('color');
+  const presets = palette.querySelectorAll('[data-color]');
+
+  function expand(open) {
+    palette.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+
+  function refresh() {
+    toggle.style.backgroundColor = color.value;
+    toggle.title = color.value;
+    for (const preset of presets) {
+      preset.setAttribute('aria-pressed', String(preset.dataset.color === color.value));
+    }
+  }
+
+  function close() {
+    expand(false);
+    toggle.focus();
+  }
+
+  for (const preset of presets) {
+    preset.style.backgroundColor = preset.dataset.color;
+    preset.addEventListener('click', () => {
+      color.value = preset.dataset.color;
+      refresh();
+      close();
+    });
+  }
+  toggle.addEventListener('click', () => expand(palette.hidden));
+  color.addEventListener('input', refresh);
+  color.addEventListener('change', () => {
+    refresh();
+    close();
+  });
+  form.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !palette.hidden) {
+      event.preventDefault();
+      close();
+    }
+  });
+
+  return () => {
+    expand(false);
+    refresh();
+  };
+}
+
 export function initOrganizationEditor(dialog, onSaved, onCancel) {
   const form = dialog.querySelector('form');
-  const cancel = form.querySelector('[type="button"]');
+  const resetColor = initOrganizationColor(form);
+  const cancel = form.querySelector('[data-cancel-organization]');
   const save = form.querySelector('[type="submit"]');
   const error = form.querySelector('[role="alert"]');
   let id;
@@ -52,6 +104,8 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
     for (const field of ['name', 'website', 'address']) {
       form.elements[field].value = organization[field] || '';
     }
+    form.elements.color.value = organization.color || '#0f766e';
+    resetColor();
     dialog.showModal();
     form.elements.name.focus();
   };

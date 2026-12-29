@@ -22,10 +22,19 @@ export default async request => {
       }
       if (id === null) {
         const organizations = await sql`
-          SELECT o.id, o.name, o.website, o.address,
+          SELECT o.id, o.name, o.website, o.address, o.color,
             (SELECT count(*)::int FROM audience_contacts WHERE organization_id = o.id) AS contacts,
             (SELECT count(*)::int FROM projects WHERE organization_id = o.id) AS projects,
             (SELECT count(*)::int FROM maintenance_agreements WHERE organization_id = o.id) AS agreements,
+            (SELECT jsonb_object_agg(status, count) FROM (
+              SELECT CASE
+                WHEN signed_at IS NOT NULL THEN 'active'
+                WHEN delivery_status = 'sent' THEN 'pending'
+                ELSE coalesce(delivery_status, 'none')
+              END AS status, count(*)::int AS count
+              FROM maintenance_agreements WHERE organization_id = o.id
+              GROUP BY 1
+            ) maintenance_statuses) AS "maintenanceSummary",
             coalesce(t.ms, 0) AS milliseconds
           FROM organizations o LEFT JOIN (
             SELECT p.organization_id, sum(extract(epoch FROM e.stopped_at - e.started_at) * 1000)::float8 AS ms
@@ -36,13 +45,13 @@ export default async request => {
       }
       if (!validId(id)) return json({ error: 'Invalid organization.' }, 400);
       const [[organization], contacts, projects, agreements] = await sql.transaction([
-        sql`SELECT id, name, website, address FROM organizations WHERE id = ${id}`,
+        sql`SELECT id, name, website, address, color FROM organizations WHERE id = ${id}`,
         sql`SELECT id, first_name AS "firstName", last_name AS "lastName", email, website
             FROM audience_contacts WHERE organization_id = ${id} ORDER BY last_name, first_name`,
-        sql`SELECT p.id, p.name, p.color, p.contact_id AS "contactId",
+        sql`SELECT p.id, p.name, o.color, p.contact_id AS "contactId",
               coalesce(sum(extract(epoch FROM e.stopped_at - e.started_at) * 1000), 0)::float8 AS milliseconds
-            FROM projects p LEFT JOIN time_entries e ON e.project_id = p.id
-            WHERE p.organization_id = ${id} GROUP BY p.id ORDER BY lower(p.name)`,
+            FROM projects p JOIN organizations o ON o.id = p.organization_id LEFT JOIN time_entries e ON e.project_id = p.id
+            WHERE p.organization_id = ${id} GROUP BY p.id, o.color ORDER BY lower(p.name)`,
         sql`SELECT id, title, client_name AS "clientName", delivery_status AS status, signed_at AS "signedAt"
             FROM maintenance_agreements WHERE organization_id = ${id} ORDER BY created_at DESC`,
       ], { readOnly: true, isolationLevel: 'RepeatableRead' });
@@ -59,15 +68,19 @@ export default async request => {
     const [name, website, address] = ['name', 'website', 'address'].map(key =>
       typeof input?.[key] === 'string' ? input[key].trim() : '');
     if (!name) return json({ error: 'Enter an organization name.' }, 400);
+    const color = input.color ?? null;
+    if (color !== null && (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color))) {
+      return json({ error: 'Choose a valid organization color.' }, 400);
+    }
     if (method === 'POST') {
-      const [organization] = await sql`INSERT INTO organizations (name, website, address)
-        VALUES (${name}, ${website}, ${address}) RETURNING id, name, website, address`;
+      const [organization] = await sql`INSERT INTO organizations (name, website, address, color)
+        VALUES (${name}, ${website}, ${address}, ${color ?? '#0f766e'}) RETURNING id, name, website, address, color`;
       return json({ organization }, 201);
     }
     if (!validId(input.id)) return json({ error: 'Invalid organization.' }, 400);
     const [[organization]] = await sql.transaction([
-      sql`UPDATE organizations SET name = ${name}, website = ${website}, address = ${address}
-          WHERE id = ${input.id} RETURNING id, name, website, address`,
+      sql`UPDATE organizations SET name = ${name}, website = ${website}, address = ${address}, color = coalesce(${color}, color)
+          WHERE id = ${input.id} RETURNING id, name, website, address, color`,
       sql`UPDATE audience_contacts SET organization = ${name}
           WHERE organization_id = ${input.id} AND trim(organization) IS DISTINCT FROM ${name}`,
     ]);

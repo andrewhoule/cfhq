@@ -11,8 +11,10 @@ import { matchesListSearch } from './admin-list-search.js';
 const page = document.querySelector('[data-organizations]');
 const find = key => page.querySelector(`[data-${key}]`);
 const id = new URLSearchParams(location.search).get('id');
+const action = new URLSearchParams(location.search).get('action');
 const search = find('search');
 const open = find('open');
+const statusFilter = find('status-filter');
 
 function link(parent, href, label) {
   const anchor = document.createElement('a');
@@ -73,9 +75,15 @@ function directory(organizations) {
 
   const editOrganization = initOrganizationEditor(find('organization-editor'), refresh);
   open.addEventListener('click', () => editOrganization());
+  if (action === 'create') editOrganization();
   function render() {
     const review = possibleDuplicates(organizations);
-    const visible = organizations.filter(org => matchesListSearch([org.name, org.website], search.value));
+    const visible = organizations.filter(org => {
+      if (!matchesListSearch([org.name, org.website], search.value)) return false;
+      const summary = org.maintenanceSummary || {};
+      if (statusFilter.value === 'none') return !Object.values(summary).some(Number);
+      return !statusFilter.value || Number(summary[statusFilter.value]) > 0;
+    });
     body.replaceChildren();
     for (const org of visible) {
       const row = body.insertRow();
@@ -103,7 +111,19 @@ function directory(organizations) {
       const site = row.insertCell();
       site.className = 'wrap-anywhere';
       renderOrganization(site, org.website, org.website);
-      for (const count of [org.contacts, org.projects, org.agreements]) row.insertCell().textContent = count;
+      for (const count of [org.contacts, org.projects]) row.insertCell().textContent = count;
+      const maintenance = row.insertCell();
+      const summary = org.maintenanceSummary || {};
+      const priority = ['active', 'pending', 'partially-signed', 'expired', 'draft'];
+      const status = priority.find(key => summary[key]);
+      if (status) {
+        const badge = document.createElement('span');
+        badge.className = `audience-maintenance-status audience-maintenance-status--${status}`;
+        badge.textContent = `${status.replace('-', ' ').replace(/^./, c => c.toUpperCase())} (${summary[status]})`;
+        maintenance.append(badge);
+      } else {
+        maintenance.textContent = '—';
+      }
       row.insertCell().textContent = duration(org.milliseconds);
       const { edit, remove } = addRowActions(row, org.name);
       edit.addEventListener('click', () => {
@@ -118,9 +138,10 @@ function directory(organizations) {
     find('count').textContent = visible.length.toLocaleString();
     table.hidden = !visible.length;
     find('empty').hidden = !!visible.length;
-    renderFilterChips(find('active-filters'), [['Search', search]], render);
+    renderFilterChips(find('active-filters'), [['Search', search], ['Agreement Status', statusFilter]], render);
   }
   search.addEventListener('input', render);
+  statusFilter.addEventListener('change', render);
   render();
   find('count').hidden = find('directory').hidden = false;
 }
@@ -172,7 +193,12 @@ function detail(data) {
   list('agreements', data.agreements, (item, agreement) => {
     const route = agreement.status === 'draft' ? 'create' : 'detail';
     link(item, '/maintenance-agreements/' + route + '/?id=' + agreement.id, agreement.title || 'Maintenance Agreement');
-    item.append(agreement.clientName + ' · ' + (agreement.signedAt ? 'Signed' : agreement.status));
+    item.append(agreement.clientName + ' · ');
+    const status = agreement.signedAt ? 'active' : agreement.status === 'sent' ? 'pending' : agreement.status;
+    const badge = document.createElement('span');
+    badge.className = `audience-detail-status audience-detail-status--${status}`;
+    badge.textContent = status.replace('-', ' ').replace(/^./, letter => letter.toUpperCase());
+    item.append(badge);
   });
   const editOrganization = initOrganizationEditor(find('organization-editor'), () => location.reload());
   find('detail-edit').addEventListener('click', () => {

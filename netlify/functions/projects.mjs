@@ -31,7 +31,7 @@ export default async request => {
       FROM time_entries
       WHERE project_id = projects.id AND stopped_at IS NOT NULL
     ) AS "timeSpentMs"`;
-    const projectFields = sql`id, name, color, projects.contact_id AS "contactId", projects.organization_id AS "organizationId",
+    const projectFields = sql`id, name, coalesce((SELECT o.color FROM organizations o WHERE o.id = projects.organization_id), projects.color) AS color, projects.contact_id AS "contactId", projects.organization_id AS "organizationId",
       (SELECT o.name FROM organizations o WHERE o.id = projects.organization_id) AS organization,
       (SELECT o.website FROM organizations o WHERE o.id = projects.organization_id) AS website,
       budgeted_hours::float8 AS "budgetedHours", created_at AS "createdAt", ${timeSpent}`;
@@ -47,16 +47,11 @@ export default async request => {
     const name = typeof input.name === "string" ? input.name.trim() : "";
     const contactId = input.contactId ?? null;
     const organizationId = input.organizationId ?? null;
-    const color = input.color ?? null;
-    if (color !== null && (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color))) {
-      return json({ error: "Choose a valid project color." }, 400);
-    }
     if (!name) return json({ error: "Enter a project title." }, 400);
     if (name.length > 120) return json({ error: "Project titles must be 120 characters or fewer." }, 400);
     const validId = value => typeof value === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value);
     if (editing && !validId(input.id)) return json({ error: "Invalid project ID." }, 400);
-    if (!contactId && !organizationId) return json({ error: "Choose an organization or contact." }, 400);
-    if (organizationId !== null && !validId(organizationId)) return json({ error: "Invalid organization." }, 400);
+    if (!organizationId || !validId(organizationId)) return json({ error: "Choose a valid organization." }, 400);
     if (contactId !== null && !validId(contactId)) {
       return json({ error: "Choose a contact." }, 400);
     }
@@ -78,7 +73,7 @@ export default async request => {
     if (editing) {
       const [project] = await sql`
         UPDATE projects
-        SET name = ${name}, color = coalesce(${color}, color), contact_id = client.contact_id, organization_id = client.organization_id, budgeted_hours = ${budgetedHours}, updated_at = now()
+        SET name = ${name}, contact_id = client.contact_id, organization_id = client.organization_id, budgeted_hours = ${budgetedHours}, updated_at = now()
         FROM (${client}) client WHERE projects.id = ${input.id}
         RETURNING ${projectFields}
       `;
@@ -86,8 +81,8 @@ export default async request => {
       return json({ project });
     }
     const [project] = await sql`
-      INSERT INTO projects (name, color, contact_id, organization_id, budgeted_hours)
-      SELECT ${name}, ${color ?? "#0f766e"}, contact_id, organization_id, ${budgetedHours} FROM (${client}) client
+      INSERT INTO projects (name, contact_id, organization_id, budgeted_hours)
+      SELECT ${name}, contact_id, organization_id, ${budgetedHours} FROM (${client}) client
       RETURNING ${projectFields}
     `;
     if (!project) return json({ error: "Choose a valid organization and matching contact." }, 404);

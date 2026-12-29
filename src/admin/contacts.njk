@@ -46,7 +46,6 @@ meta_description: Admin contacts list.
           <label><input type="checkbox" value="phone" data-column-toggle> Phone</label>
           <label><input type="checkbox" value="address" data-column-toggle> Address</label>
           <label><input type="checkbox" value="organization" checked data-column-toggle> Organization</label>
-          <label><input type="checkbox" value="maintenance" checked data-column-toggle> Maintenance</label>
           <label><input type="checkbox" value="tags" checked data-column-toggle> Tags</label>
           <label><input type="checkbox" value="subscription" checked data-column-toggle> Subscribed</label>
         </div>
@@ -76,9 +75,6 @@ meta_description: Admin contacts list.
           <th data-column="address">Address</th>
           <th data-column="organization" aria-sort="none">
             <button class="audience-table__sort" type="button" data-audience-sort="organization">Organization</button>
-          </th>
-          <th data-column="maintenance" aria-sort="none">
-            <button class="audience-table__sort" type="button" data-audience-sort="maintenanceAgreementStatus">Maintenance</button>
           </th>
           <th data-column="tags">Tags</th>
           <th data-column="subscription">Subscribed</th>
@@ -251,7 +247,6 @@ meta_description: Admin contacts list.
           <td data-column="phone">${escapeHtml(person.phone)}</td>
           <td data-column="address">${escapeHtml([person.address, person.city, person.state, person.zip, person.country].filter(Boolean).join(', '))}</td>
           <td data-column="organization">${organizationLink}</td>
-          <td data-column="maintenance">${maintenanceMarkup}</td>
           <td data-column="tags">${escapeHtml(tags)}</td>
           <td data-column="subscription">
             <span class="inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold ${person.unsubscribed === true ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">${person.unsubscribed === true ? 'No' : 'Yes'}</span>

@@ -29,8 +29,16 @@
 ## Admin tables
 
 - Use `admin-table` on every admin data table with a plain `<thead>` and `<th>` cells. Keep header styling in `src/admin/styles/admin-table.css` so new tables automatically match Contacts and Organizations.
+
+## Admin filters
+
+- Keep filter controls consistent across admin list pages. Use the shared `.audience-filters` wrapper and the shared search and select styles from `src/admin/styles/contacts.css`.
 - Use the shared muted khaki-gray background (`#e5ded7`), `py-2` padding, and no bottom border. Avoid page-specific header overrides.
 
 ## Admin labels
 
 - Keep labels consistent throughout the admin. Match the Tags and Email Subscription labels on Contact details using `text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase` with a small gap before the value.
+
+## Admin agreement statuses
+
+- Render agreement statuses consistently throughout the admin using the shared status badge styles from `src/admin/styles/contact-detail.css`.

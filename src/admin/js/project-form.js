@@ -1,5 +1,6 @@
-import { addOrganizationOptions, loadOrganizations, suggestOrganizations } from './organization-fields.js';
-import { createContactPicker } from './contact-picker.js';
+import { loadOrganizations } from './organization-fields.js';
+import { createContactPicker, createSearchPicker } from './contact-picker.js';
+import { initOrganizationEditor } from './organization-editor.js';
 
 async function request(resource, options) {
   const response = await fetch('/.netlify/functions/' + resource, options);
@@ -11,57 +12,6 @@ async function request(resource, options) {
 export async function loadProjectData() {
   const [{ projects }, people, organizations] = await Promise.all([request('projects'), request('contacts'), loadOrganizations()]);
   return { projects, organizations, contacts: Array.isArray(people) ? people : people.contacts };
-}
-
-function initProjectColor(form) {
-  const toggle = form.querySelector('#project-color-toggle');
-  const palette = form.querySelector('#project-palette');
-  const color = form.elements.namedItem('color');
-  const presets = palette.querySelectorAll('[data-color]');
-
-  function expand(open) {
-    palette.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-  }
-
-  function refresh() {
-    toggle.style.backgroundColor = color.value;
-    toggle.title = color.value;
-    for (const preset of presets) {
-      preset.setAttribute('aria-pressed', String(preset.dataset.color === color.value));
-    }
-  }
-
-  function close() {
-    expand(false);
-    toggle.focus();
-  }
-
-  for (const preset of presets) {
-    preset.style.backgroundColor = preset.dataset.color;
-    preset.addEventListener('click', () => {
-      color.value = preset.dataset.color;
-      refresh();
-      close();
-    });
-  }
-  toggle.addEventListener('click', () => expand(palette.hidden));
-  color.addEventListener('input', refresh);
-  color.addEventListener('change', () => {
-    refresh();
-    close();
-  });
-  form.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !palette.hidden) {
-      event.preventDefault();
-      close();
-    }
-  });
-
-  return () => {
-    expand(false);
-    refresh();
-  };
 }
 
 function initContactDialog(dialog, organization, onCreated) {
@@ -103,7 +53,7 @@ function initContactDialog(dialog, organization, onCreated) {
     open(query) {
       form.reset();
       error.textContent = '';
-      if (organization.value) form.elements.organization.value = organization.selectedOptions[0].textContent;
+      if (organization.value) form.elements.organization.value = organization.value;
       if (query.includes('@')) {
         form.elements.email.value = query;
       } else {
@@ -117,24 +67,36 @@ function initContactDialog(dialog, organization, onCreated) {
 }
 
 export function initProjectForm(form, contacts, organizations, onSaved, contactDialog) {
-  const resetColor = initProjectColor(form);
   const cancel = form.querySelector('[data-cancel-project]');
   const save = form.querySelector('[data-save-project]');
   const error = form.querySelector('[role="alert"]');
   const organization = form.elements.organizationId;
+  const organizationSearch = form.elements.organization;
+  const organizationPicker = createSearchPicker(form.querySelector('[data-organization-picker]'), {
+    labelFor: org => org.name,
+    placeholder: 'Search organizations',
+    invalidMessage: 'Choose an organization or add a new one.',
+    create: { sticky: true, label: name => name ? '+ Add Organization “' + name + '”' : '+ Add Organization', open: name => editOrganization({ name }) },
+  });
+  const editOrganization = initOrganizationEditor(form.closest('section').querySelector('[data-organization-editor]'), org => {
+    organizations.push(org);
+    organizationPicker.setChoices(organizations);
+    organizationPicker.setSelected(org);
+    organization.value = org.id;
+    chooseClient();
+  }, () => organizationSearch.focus());
+  organizationPicker.setChoices(organizations);
   const search = form.elements.contact;
-  addOrganizationOptions(organization, organizations);
-  const quickOrg = contactDialog?.querySelector('[name="organization"]');
-  if (quickOrg) suggestOrganizations(quickOrg, organizations);
-  const create = contactDialog && initContactDialog(contactDialog, organization, contact => {
+  const contactField = form.querySelector('[data-project-contact-field]');
+  const create = contactDialog && initContactDialog(contactDialog, organizationSearch, contact => {
     contacts.push(contact);
     if (contact.organizationId && !organizations.some(org => org.id === contact.organizationId)) {
       const org = { id: contact.organizationId, name: contact.organization };
       organizations.push(org);
-      addOrganizationOptions(organization, [org]);
-      suggestOrganizations(quickOrg, organizations);
+      organizationPicker.setChoices(organizations);
     }
     organization.value = contact.organizationId || '';
+    if (contact.organizationId) organizationPicker.setSelected(organizations.find(org => org.id === contact.organizationId));
     chooseClient(contact.id);
     error.textContent = '';
     search.focus();
@@ -144,27 +106,24 @@ export function initProjectForm(form, contacts, organizations, onSaved, contactD
 
   function chooseClient(contactId) {
     picker.clear();
-    const matches = contacts.filter(person => !organization.value ||
-      person.organizationId === organization.value || person.id === contactId);
+    const matches = contacts.filter(person => person.organizationId === organization.value || person.id === contactId);
     picker.setChoices(matches);
-    search.required = !organization.value;
-    form.querySelector('[data-required-marker]').hidden = !search.required;
+    contactField.hidden = matches.length < 2;
+    search.required = false;
     if (contactId && !picker.setSelected({ id: contactId })) error.textContent = 'Choose a contact for this project.';
-    save.disabled = !organization.value && !create && !contacts.length;
+    else if (!contactId && matches.length === 1) picker.setSelected({ id: matches[0].id });
+    save.disabled = !organization.value;
   }
-  organization.addEventListener('change', () => chooseClient());
-  search.addEventListener('change', () => {
-    const person = picker.value();
-    if (person?.organizationId && !organization.value && organizations.some(org => org.id === person.organizationId)) {
-      organization.value = person.organizationId;
-      chooseClient(person.id);
-    }
+  organizationSearch.addEventListener('change', () => {
+    organization.value = organizationPicker.value()?.id || '';
+    chooseClient();
   });
+  organization.addEventListener('change', () => organizationPicker.setSelected({ id: organization.value }));
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const contact = picker.value();
-    if (save.disabled || (!contact && !organization.value)) return;
+    if (save.disabled || !organization.value) return;
     error.textContent = '';
     save.disabled = cancel.disabled = true;
     save.textContent = 'Saving…';
@@ -176,7 +135,6 @@ export function initProjectForm(form, contacts, organizations, onSaved, contactD
         body: JSON.stringify({
           id: editing?.id,
           name: form.elements.namedItem('name').value.trim(),
-          color: form.elements.namedItem('color').value,
           contactId: contact?.id ?? null,
           organizationId: organization.value || null,
           budgetedHours: budget.value === '' ? null : budget.valueAsNumber,
@@ -196,13 +154,13 @@ export function initProjectForm(form, contacts, organizations, onSaved, contactD
     form.reset();
     error.textContent = '';
     organization.value = editing?.organizationId || '';
+    if (editing?.organizationId) organizationPicker.setSelected(organizations.find(org => org.id === editing.organizationId));
+    else organizationPicker.clear();
     chooseClient(editing?.contactId);
     if (save.disabled && !organizations.length) error.textContent = 'Add a contact or organization before creating a project.';
     if (editing) {
       form.elements.namedItem('name').value = editing.name;
-      form.elements.namedItem('color').value = editing.color;
       form.elements.namedItem('budgetedHours').value = editing.budgetedHours ?? '';
     }
-    resetColor();
   };
 }

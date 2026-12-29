@@ -1,5 +1,6 @@
 {% set adminUrl = page.url or "" %}
 {% set contactsActive = adminUrl.indexOf("/contacts/") == 0 %}
+{% set organizationsActive = adminUrl.indexOf("/contacts/organizations/") == 0 %}
 {% set emailsActive = adminUrl.indexOf("/emails/") == 0 %}
 {% set agreementsActive = adminUrl.indexOf("/maintenance-agreements/") == 0 %}
 {% set timeActive = adminUrl.indexOf("/time/") == 0 %}
@@ -19,15 +20,26 @@
       <span>Dashboard</span>
     </a>
     <div class="relative">
-      <a class="{{ navLink }} mr-10" href="/contacts/"{% if contactsActive and page.url != "/contacts/organizations/" %} aria-current="page"{% endif %}>
+      <a class="{{ navLink }} mr-10" href="/contacts/"{% if contactsActive and not organizationsActive %} aria-current="page"{% endif %}>
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m4 8v-2a4 4 0 0 0-3-3.9"/></svg>
         <span>Contacts</span>
       </a>
-      <details class="admin-sidebar-menu group"{% if contactsActive %} open{% endif %}>
+      <details class="admin-sidebar-menu group"{% if contactsActive and not organizationsActive %} open{% endif %}>
         <summary class="{{ toggle }}" aria-label="Contacts Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-          <li><a class="{{ subLink }}" href="/contacts/organizations/"{% if page.url == "/contacts/organizations/" %} aria-current="page"{% endif %}>Organizations</a></li>
-          <li><a class="{{ subLink }}" href="/contacts/?action=add">Add Contact</a></li>
+          <li><a class="{{ subLink }}" href="/contacts/?action=add">Create Contact</a></li>
+        </ul>
+      </details>
+    </div>
+    <div class="relative">
+      <a class="{{ navLink }} mr-10" href="/contacts/organizations/"{% if organizationsActive %} aria-current="page"{% endif %}>
+        <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M16 9h.01M8 12h.01M16 12h.01"/></svg>
+        <span>Organizations</span>
+      </a>
+      <details class="admin-sidebar-menu group"{% if organizationsActive %} open{% endif %}>
+        <summary class="{{ toggle }}" aria-label="Organizations Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
+        <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
+          <li><a class="{{ subLink }}" href="/contacts/organizations/?action=create">Create Organization</a></li>
         </ul>
       </details>
     </div>
