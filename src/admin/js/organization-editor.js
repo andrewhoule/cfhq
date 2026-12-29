@@ -20,7 +20,7 @@ function initOrganizationColor(form) {
 
   function refresh() {
     if (!color.validity.valid) return;
-    const hex = '#' + color.value.replace(/^#/, '').toLowerCase();
+    const hex = '#' + color.value.toLowerCase();
     toggle.style.backgroundColor = hex;
     toggle.title = hex;
     for (const preset of presets) {
@@ -36,16 +36,23 @@ function initOrganizationColor(form) {
   for (const preset of presets) {
     preset.style.backgroundColor = preset.dataset.color;
     preset.addEventListener('click', () => {
-      color.value = preset.dataset.color;
+      color.value = preset.dataset.color.slice(1);
       refresh();
       if (!colorOnly) close();
     });
   }
   toggle.addEventListener('click', () => expand(palette.hidden));
   color.addEventListener('input', refresh);
+  color.addEventListener('paste', event => {
+    const hex = event.clipboardData.getData('text').trim();
+    if (!/^#?[0-9a-f]{6}$/i.test(hex)) return;
+    event.preventDefault();
+    color.value = hex.slice(-6);
+    refresh();
+  });
   color.addEventListener('invalid', () => expand(true));
   form.addEventListener('formdata', event => {
-    event.formData.set('color', '#' + color.value.replace(/^#/, '').toLowerCase());
+    event.formData.set('color', '#' + color.value.toLowerCase());
   });
   form.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !colorOnly && !palette.hidden) {
@@ -112,7 +119,7 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
     for (const field of ['name', 'website', 'address']) {
       form.elements[field].value = organization[field] || '';
     }
-    form.elements.color.value = organization.color || form.elements.color.defaultValue;
+    form.elements.color.value = organization.color?.slice(1) || form.elements.color.defaultValue;
     resetColor(colorOnly);
     dialog.showModal();
     if (colorOnly) form.elements.color.select();

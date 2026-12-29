@@ -23,9 +23,12 @@
           {% endfor %}
         </div>
         <label class="mt-3 grid gap-1 text-sm">Hex Color
-          <input class="{{ field }} font-mono" id="organization-color" name="color" type="text"
-            value="#a3a3a3" placeholder="#a3a3a3" required pattern="#?[0-9a-fA-F]{6}"
-            title="Enter six hexadecimal digits, for example #a3a3a3" autocomplete="off" spellcheck="false">
+          <span class="relative flex items-center font-mono">
+            <span class="pointer-events-none absolute left-3 select-none text-admin-navy/60" aria-hidden="true">#</span>
+            <input class="{{ field }} pl-7" id="organization-color" name="color" type="text"
+              value="a3a3a3" placeholder="a3a3a3" required maxlength="6" pattern="[0-9a-fA-F]{6}"
+              title="Enter six hexadecimal digits, for example a3a3a3" autocomplete="off" spellcheck="false">
+          </span>
         </label>
       </div>
     </div>
