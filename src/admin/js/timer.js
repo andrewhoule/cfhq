@@ -239,7 +239,7 @@ export function initTimer(page, picker) {
         if (confirmed) sync({ action: 'delete', id: entry.id });
       });
     }
-    status.textContent = rows.length ? '' : 'No completed time entries yet.';
+    status.hidden = rows.length > 0;
   }
 
   async function sync(action) {
