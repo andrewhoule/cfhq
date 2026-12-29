@@ -27,8 +27,8 @@ meta_description: Manage time tracking projects.
   <div class="mt-8">
     <ul class="mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
     <div class="overflow-x-auto">
-      <table class="admin-table min-w-160 [&_th]:py-2 [&_td]:py-2.5 [&_td]:wrap-anywhere" hidden>
-        <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+      <table class="admin-table min-w-160 [&_td]:py-2.5 [&_td]:wrap-anywhere" hidden>
+        <thead>
           <tr>
             {% for key, label in { name: "Project Name", organization: "Organization", budgetedHours: "Time Budgeted", timeSpentMs: "Time Spent" } %}
               <th scope="col" aria-sort="none"><button class="audience-table__sort" type="button" data-sort="{{ key }}">{{ label }}</button></th>

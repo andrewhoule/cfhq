@@ -14,6 +14,10 @@
 - Update shared styles instead of repeating button utilities or adding page-specific overrides.
 - Use Title Case for admin button labels and button accessible names (for example, **Cancel Scheduled Send** and **Send Now**).
 
+## Admin inline links
+
+- Use `admin-inline-link` for inline text links throughout the admin. Keep them turquoise, underlined, and 400 weight, with a 200ms transition to orange on hover and keyboard focus. Let nested labels inherit the link color, including project names beside colored dots.
+
 ## Admin loaders
 
 - Use the shared `adminListLoader` macro from `components/_admin-list-loader.njk` for all admin page and data loaders, including filter reloads. Pass a short loading message and hide the loader when loading finishes or fails.
@@ -24,7 +28,8 @@
 
 ## Admin tables
 
-- Match admin table header styling to the shared admin tables. Use a muted khaki-gray header background and remove the header bottom border.
+- Use `admin-table` on every admin data table with a plain `<thead>` and `<th>` cells. Keep header styling in `src/admin/styles/admin-table.css` so new tables automatically match Contacts and Organizations.
+- Use the shared muted khaki-gray background (`#e5ded7`), `py-2` padding, and no bottom border. Avoid page-specific header overrides.
 
 ## Admin labels
 

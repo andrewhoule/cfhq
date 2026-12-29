@@ -19,12 +19,8 @@ meta_description: Time tracking.
       <input class="{{ control }}" id="time-description" maxlength="500" type="text" aria-label="What are you working on?" placeholder="What are you working on?">
       <div class="relative min-w-0" data-project-picker>
         <input class="{{ control }} pr-10" id="time-project" type="text" aria-label="Project" placeholder="Loading projects…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="time-project-options" data-recipient-search disabled>
-        <button class="absolute top-0 right-0 grid size-11 cursor-pointer place-items-center text-admin-blue" type="button" aria-label="Browse Projects" aria-expanded="false" aria-controls="time-project-options" data-recipient-toggle disabled>
-          <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="absolute inset-x-0 top-full z-20 mt-1 rounded-md border border-admin-border bg-white shadow-lg" hidden data-recipient-menu>
-          <ul class="m-0 max-h-48 list-none overflow-y-auto rounded-md p-0 wrap-anywhere [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2 [&>li:hover]:bg-admin-khaki [&>li[aria-selected=true]]:bg-admin-khaki" id="time-project-options" role="listbox" aria-label="Projects" data-recipient-options></ul>
-        </div>
+        {% from "./components/search-options.inc" import searchOptions %}
+        {{ searchOptions("time-project-options", "Projects") }}
       </div>
     </fieldset>
     <div class="min-w-0 flex-1" data-running-summary hidden>
@@ -62,7 +58,8 @@ meta_description: Time tracking.
         <input class="{{ control }}" name="email" type="email" autocomplete="email" required>
       </label>
       <label class="grid min-w-0 gap-1.25 font-semibold">Organization
-        <input class="{{ control }}" name="organization" autocomplete="organization">
+        <input class="{{ control }}" name="organization" list="quick-organizations" autocomplete="off" placeholder="Choose or type a new name">
+        <datalist id="quick-organizations"></datalist>
       </label>
       <label class="grid min-w-0 gap-1.25 font-semibold">Website
         <input class="{{ control }}" name="website" type="text" inputmode="url" autocomplete="url">
@@ -94,7 +91,7 @@ meta_description: Time tracking.
   <section class="mt-8">
     <div class="space-y-8 overflow-x-auto" data-time-days></div>
     <template data-time-day>
-      <table class="admin-table min-w-240 table-fixed whitespace-nowrap [&_thead_th]:py-2 [&_td]:py-2.5" data-time-table>
+      <table class="admin-table min-w-240 table-fixed whitespace-nowrap [&_td]:py-2.5" data-time-table>
         <caption class="pb-4 text-left text-lg font-bold text-admin-blue"></caption>
         <colgroup>
           <col>
@@ -105,7 +102,7 @@ meta_description: Time tracking.
           <col class="w-28">
           <col class="w-24">
         </colgroup>
-        <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+        <thead>
           <tr><th>Work</th><th>Project</th><th>Organization</th><th>Started</th><th>Ended</th><th>Duration</th><th><span class="sr-only">Actions</span></th></tr>
         </thead>
         <tbody></tbody>

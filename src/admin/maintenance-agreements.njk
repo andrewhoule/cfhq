@@ -53,8 +53,8 @@ meta_description: Manage maintenance agreements.
     <span data-agreements-empty-message>No maintenance agreements yet.</span>
   </p>
   <div class="mt-4 overflow-x-auto pt-4 [&[hidden]]:hidden" data-agreements-table hidden>
-    <table class="admin-table min-w-180 [&_th]:py-2 [&_td]:py-2" aria-label="Maintenance agreements">
-      <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+    <table class="admin-table min-w-180 [&_td]:py-2" aria-label="Maintenance agreements">
+      <thead>
         <tr>
           {% for column in agreementColumns %}
             <th scope="col" data-column="{{ column.key }}"{% if column.sortable %} aria-sort="none"{% endif %}>

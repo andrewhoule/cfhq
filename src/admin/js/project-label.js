@@ -6,7 +6,7 @@ export function renderProjectLabel(element, name, color) {
   dot.style.backgroundColor = color;
   dot.setAttribute('aria-hidden', 'true');
   const title = document.createElement('span');
-  title.className = 'font-semibold text-admin-navy';
+  title.className = element.matches('a') ? 'font-normal' : 'font-semibold text-admin-navy';
   title.textContent = name;
   element.replaceChildren(dot, title);
 }
@@ -32,7 +32,7 @@ export function renderOrganization(cell, name, website) {
   site.href = url;
   site.target = '_blank';
   site.rel = 'noopener noreferrer';
-  site.className = 'text-admin-turquoise underline hover:text-admin-tangerine';
+  site.className = 'admin-inline-link';
   site.textContent = name;
   cell.append(site);
 }

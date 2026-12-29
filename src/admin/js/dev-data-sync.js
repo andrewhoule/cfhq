@@ -15,7 +15,7 @@ export function attachDevelopmentSync() {
 
   button.addEventListener('click', async () => {
     const confirmed = await confirmAdminAction(
-      'Replace all local contacts, email campaigns, sender settings, agreements, agreement templates, projects, and time entries (including running timers) with production data? This page will reload and unsaved changes will be lost.',
+      'Replace all local contacts, organizations (when available on production), email campaigns, sender settings, agreements, agreement templates, projects, and time entries (including running timers) with production data? This page will reload and unsaved changes will be lost.',
       { title: 'Sync From Production', confirmLabel: 'Sync' },
     );
     if (!confirmed) return;

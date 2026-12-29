@@ -187,6 +187,28 @@ and time entries, including running timers, in the same transaction as contacts.
 Timers belong to the admin who started them. A copied timer retains its source
 user ID and never updates the production timer.
 
+## Organizations
+
+After migrations 001–016, run `db/migrations/017_organizations.sql` once in a
+transaction on each target database before deploying this version. Take a
+backup branch before a production migration. Switching Git branches leaves
+the database unchanged. For a production sync source, also apply
+`db/organization-sync-reader.sql` after the migration. Until the source is
+migrated, sync keeps development organizations and links imported records by
+name. After migration, sync replaces organizations with the source records.
+
+Open **Contacts → Organizations** to add or edit an organization and see
+its members, projects, completed time, and agreements. Contact forms suggest
+existing names and create new ones on save. Names match exactly after trimming
+outer spaces. Review possible duplicates in the directory. Individual contacts
+can leave the organization blank.
+
+Projects can have an organization, a contact, or both. Changing a contact's
+membership leaves existing project ownership intact. Edit the project to
+change its primary contact. Agreements use the company recorded at issuance.
+Renaming an organization updates the contact directory and leaves agreement
+text, signatures, and signing links intact.
+
 ## Agreement templates
 
 Apply `db/migrations/010_agreement_templates.sql` and then

@@ -1,30 +1,16 @@
-:where([data-admin-view="/contacts/detail/"]) {
-  .audience-detail-back {
-    @apply inline-block mb-3;
-  }
+.audience-detail-actions {
+  @apply flex gap-2;
+}
 
-  .audience-detail-back {
-    @apply text-admin-turquoise underline;
-  }
+.audience-detail-action svg {
+  @apply w-4.25 h-4.25;
+}
 
-  .audience-detail-actions {
-    @apply flex gap-2;
-  }
-
-  .audience-detail-action svg {
-    @apply w-4.25 h-4.25;
-  }
-
-  .audience-detail-list {
-    @apply grid grid-cols-2 [gap:22px_32px] m-[0];
-  }
+.audience-detail-list {
+  @apply grid grid-cols-1 gap-x-8 gap-y-5.5 min-[600px]:grid-cols-2 lg:grid-cols-3;
 
   .audience-detail-item {
     @apply min-w-[0];
-  }
-
-  .audience-detail-item--full {
-    @apply col-span-full;
   }
 
   .audience-detail-item dt {
@@ -33,6 +19,16 @@
 
   .audience-detail-item dd {
     @apply m-[0] wrap-anywhere;
+  }
+}
+
+:where([data-admin-view="/contacts/detail/"]) {
+  .audience-detail-back {
+    @apply inline-block mb-3;
+  }
+
+  .audience-detail-back {
+    @apply text-admin-turquoise underline;
   }
 
   .audience-detail-item a {
@@ -84,15 +80,5 @@
 
   .audience-detail-note p {
     @apply m-[0] whitespace-pre-wrap;
-  }
-
-  @media (max-width: 599px) {
-    .audience-detail-list {
-      @apply grid-cols-1;
-    }
-
-    .audience-detail-item--full {
-      @apply col-auto;
-    }
   }
 }

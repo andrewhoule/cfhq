@@ -1,0 +1,71 @@
+---
+permalink: /contacts/organizations/
+title: Organizations
+layout: layouts/admin.njk
+meta_description: Organizations and their contacts, projects, and agreements.
+---
+{% from "chrome/_header.njk" import pageHeader, pageTitle %}
+{% from "components/_admin-list-loader.njk" import adminListLoader %}
+<section data-organizations>
+  {{ adminListLoader("Loading organizations…") }}
+  <a class="mb-3 inline-block admin-inline-link" href="/contacts/organizations/" data-back hidden>← Back to Organizations</a>
+  {% call pageHeader("", { toolbar: true }) %}
+    <div class="flex min-w-0 items-center gap-3">
+      {{ pageTitle(title, { hook: "organization-heading", classes: "wrap-anywhere" }) }}
+      <span class="admin-header-count" data-count hidden></span>
+    </div>
+    <div class="flex min-w-0 flex-wrap items-center gap-2" data-directory-actions>
+      <input class="audience-search" type="search" placeholder="Search organizations" aria-label="Search Organizations" data-search>
+      <button type="button" class="admin-button admin-button--green admin-button--toolbar" data-open disabled>Add Organization</button>
+    </div>
+    {% include "../components/detail-actions.inc" %}
+  {% endcall %}
+  <p class="mt-5 text-admin-alert empty:hidden" role="alert" data-error></p>
+  <div class="mt-8" data-directory hidden>
+    <ul class="mb-4 flex flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
+    <div class="overflow-x-auto">
+      <table class="admin-table min-w-220 [&_td]:py-2">
+        <thead>
+          <tr>
+            <th scope="col">Organization</th>
+            <th scope="col">Website</th>
+            <th scope="col">Contacts</th>
+            <th scope="col">Projects</th>
+            <th scope="col">Agreements</th>
+            <th scope="col">Time Tracked</th>
+            <th class="admin-table__actions" scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="admin-info-note" data-empty hidden>
+      <svg class="size-5 shrink-0 text-admin-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      No organizations found.
+    </p>
+  </div>
+  <div class="mt-7 grid gap-8" data-detail hidden>
+    <dl class="audience-detail-list">
+      {% for key, title in { website: 'Website', address: 'Address', total: 'Total Time Tracked' } %}
+        <div class="audience-detail-item">
+          <dt>{{ title }}</dt>
+          <dd class="whitespace-pre-wrap" data-{{ key }}></dd>
+        </div>
+      {% endfor %}
+    </dl>
+    {% for key, action in { Contacts: 'Add Contact', Projects: 'Create Project', Agreements: 'Create Agreement' } %}
+      <section>
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-2xl">{{ key }}</h2>
+          <a class="admin-button admin-button--green admin-button--icon" data-add-{{ key | lower }} aria-label="{{ action }}" title="{{ action }}">
+            <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+          </a>
+        </div>
+        <ul class="divide-y divide-admin-border border-y border-admin-border" data-{{ key | lower }}></ul>
+      </section>
+    {% endfor %}
+  </div>
+  {% include "../components/directory-controls.inc" %}
+  {% include "../components/organization-editor.inc" %}
+</section>
+<script type="module" src="/admin/js/organizations.js"></script>

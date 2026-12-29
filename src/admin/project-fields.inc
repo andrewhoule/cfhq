@@ -3,8 +3,13 @@
   <span>Project Name <span class="text-admin-alert" aria-hidden="true">*</span></span>
   <input class="{{ detailControl }}" id="project-title" name="name" autocomplete="off" required maxlength="120" pattern=".*\S.*">
 </label>
+<label class="grid min-w-0 gap-1.25 font-semibold">Organization
+  <select class="{{ detailControl }}" name="organizationId">
+    <option value="">Choose a Contact Directly</option>
+  </select>
+</label>
 <div class="grid min-w-0 gap-1.25 font-semibold">
-  <label for="project-contact">Contact <span class="text-admin-alert" aria-hidden="true" data-required-marker>*</span></label>
+  <label for="project-contact">Primary Contact <span class="text-admin-alert" aria-hidden="true" data-required-marker>*</span></label>
   <div class="relative min-w-0" data-recipient-picker>
     <input class="{{ detailControl }} pr-10" id="project-contact" name="contact" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="project-contact-options" placeholder="Search by name or organization" required disabled data-recipient-search>
     <button class="absolute top-0 right-0 grid h-11 w-10 cursor-pointer place-items-center rounded-md text-admin-blue disabled:cursor-default" type="button" aria-label="Browse Contacts" aria-expanded="false" aria-controls="project-contact-options" disabled data-recipient-toggle>

@@ -32,6 +32,7 @@ const queryAudience = async (query, values = []) => {
     const rows = await sql.query(query, values);
     return rows.map(({ contact, agreement }) => ({
       id: contact.id,
+      organizationId: contact.organization_id ?? null,
       ...Object.fromEntries(Object.entries(fields).map(([field, column]) => [field, contact[column]])),
       maintenanceAgreementSentOn: contact.maintenance_agreement_sent_on || agreement?.sentOn || null,
       maintenanceAgreementEndsOn: contact.maintenance_agreement_ends_on || agreement?.endsOn || null,

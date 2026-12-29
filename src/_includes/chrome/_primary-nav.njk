@@ -19,13 +19,14 @@
       <span>Dashboard</span>
     </a>
     <div class="relative">
-      <a class="{{ navLink }} mr-10" href="/contacts/"{% if contactsActive %} aria-current="page"{% endif %}>
+      <a class="{{ navLink }} mr-10" href="/contacts/"{% if contactsActive and page.url != "/contacts/organizations/" %} aria-current="page"{% endif %}>
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m4 8v-2a4 4 0 0 0-3-3.9"/></svg>
         <span>Contacts</span>
       </a>
-      <details class="admin-sidebar-menu group"{% if audienceActive %} open{% endif %}>
+      <details class="admin-sidebar-menu group"{% if contactsActive %} open{% endif %}>
         <summary class="{{ toggle }}" aria-label="Contacts Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
+          <li><a class="{{ subLink }}" href="/contacts/organizations/"{% if page.url == "/contacts/organizations/" %} aria-current="page"{% endif %}>Organizations</a></li>
           <li><a class="{{ subLink }}" href="/contacts/?action=add">Add Contact</a></li>
         </ul>
       </details>

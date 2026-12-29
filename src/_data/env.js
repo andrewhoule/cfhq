@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 export default {
+  localFavicon: process.env.ELEVENTY_ENV !== "production"
+    ? readFileSync(new URL('../assets/favicon.svg', import.meta.url), 'base64')
+    : null,
   localEmail: process.env.NETLIFY_DEV === "true",
   neonSignup: process.env.ELEVENTY_ENV !== "production"
     && process.env.NEON_BRANCH === "development"

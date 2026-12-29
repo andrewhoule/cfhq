@@ -23,6 +23,10 @@
   @apply bg-red-700 text-white hover:bg-red-800 focus-visible:bg-red-800;
 }
 
+.admin-button--icon {
+  @apply size-9 p-0;
+}
+
 .admin-button--toolbar {
   @apply min-h-11 px-3.5 py-2.25 text-base leading-6;
 }

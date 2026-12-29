@@ -42,9 +42,10 @@ export default async request => {
           FROM clipped
           GROUP BY project_id
         )
-        SELECT p.id, p.name, p.color, coalesce(t.entries, 0)::int AS entries,
+        SELECT p.id, p.name, p.color, p.organization_id AS "organizationId", o.name AS organization, coalesce(t.entries, 0)::int AS entries,
                coalesce(t.ms, 0)::bigint AS milliseconds, coalesce(t.details, '[]'::json) AS details
         FROM projects p FULL JOIN totals t ON p.id = t.project_id
+        LEFT JOIN organizations o ON o.id = p.organization_id
         ORDER BY lower(p.name), p.id`;
       return json({ projects: rows.map(row => ({ ...row, milliseconds: Number(row.milliseconds) })) });
     }
@@ -90,14 +91,16 @@ export default async request => {
     const results = await sql.transaction([
       ...operations,
       sql`SELECT t.id, t.project_id AS "projectId", t.description, t.started_at AS "startedAt",
-                 p.name AS "projectName", p.color AS "projectColor", c.organization, c.website
+                 p.name AS "projectName", p.color AS "projectColor", o.name AS organization, coalesce(nullif(o.website, ''), c.website) AS website
           FROM time_entries t LEFT JOIN projects p ON p.id = t.project_id
-          LEFT JOIN audience_contacts c ON c.id = p.contact_id
+          LEFT JOIN organizations o ON o.id = p.organization_id
+          LEFT JOIN audience_contacts c ON c.id = p.contact_id AND c.organization_id IS NOT DISTINCT FROM p.organization_id
           WHERE t.user_id = ${user.id} AND t.stopped_at IS NULL`,
       sql`SELECT t.id, t.description, t.started_at AS "startedAt", t.stopped_at AS "stoppedAt",
-                 p.name AS "projectName", p.color AS "projectColor", c.organization, c.website
+                 p.name AS "projectName", p.color AS "projectColor", o.name AS organization, coalesce(nullif(o.website, ''), c.website) AS website
           FROM time_entries t LEFT JOIN projects p ON p.id = t.project_id
-          LEFT JOIN audience_contacts c ON c.id = p.contact_id
+          LEFT JOIN organizations o ON o.id = p.organization_id
+          LEFT JOIN audience_contacts c ON c.id = p.contact_id AND c.organization_id IS NOT DISTINCT FROM p.organization_id
           WHERE t.stopped_at IS NOT NULL ORDER BY t.started_at DESC LIMIT 25`,
       sql`SELECT clock_timestamp() AS "serverTime"`,
     ]);

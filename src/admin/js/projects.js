@@ -30,8 +30,8 @@ function projectRow(project, person) {
     spentLabel: (project.timeSpentMs / 3_600_000).toFixed(2) + 'h',
     dateLabel: date.format(new Date(project.createdAt)),
     contact: name || person?.email || person?.organization || 'Unknown contact',
-    organization: person?.organization || '',
-    website: person?.website,
+    organization: project.organization || '',
+    website: project.website || (person?.organizationId === project.organizationId ? person?.website : ''),
     email: person?.email || '',
   };
 }
@@ -117,9 +117,9 @@ async function load() {
     window.location.replace('/');
     return;
   }
-  const { projects: records, contacts } = await loadProjectData();
+  const { projects: records, contacts, organizations } = await loadProjectData();
   const byId = new Map(contacts.map(person => [person.id, person]));
-  resetProject = initProjectForm(form, contacts, projectSaved);
+  resetProject = initProjectForm(form, contacts, organizations, projectSaved);
   for (const project of records) projects.push(projectRow(project, byId.get(project.contactId)));
   render();
   find('[data-project-count]').hidden = false;
@@ -133,9 +133,18 @@ async function load() {
   }
   create.disabled = false;
   create.addEventListener('click', () => openProject());
-  if (new URLSearchParams(location.search).get('action') === 'create') {
+  const params = new URLSearchParams(location.search);
+  const selected = projects.find(p => p.id === params.get('edit'));
+  if (selected) {
+    history.replaceState(null, '', location.pathname);
+    openProject(selected);
+  } else if (params.get('action') === 'create') {
     history.replaceState(null, '', location.pathname);
     openProject();
+    if (params.has('organization')) {
+      form.elements.organizationId.value = params.get('organization');
+      form.elements.organizationId.dispatchEvent(new Event('change'));
+    }
   }
 }
 

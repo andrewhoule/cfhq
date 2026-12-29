@@ -15,12 +15,16 @@ async function syncAll(source, target) {
   const [colorColumn] = await source`
     SELECT 1 FROM information_schema.columns
     WHERE table_schema = 'public' AND table_name = 'projects' AND column_name = 'color'`;
+  // Older production branches have only the contact and agreement name snapshots.
+  const [{ migrated }] = await source`SELECT to_regclass('public.organizations') IS NOT NULL AS migrated`;
+  const agreementOrg = migrated ? source`organization_id` : source`NULL::uuid AS organization_id`;
+  const projectOrg = migrated ? source`organization_id` : source`NULL::uuid AS organization_id`;
   // Read one consistent snapshot before changing any development records.
-  const [contacts, [campaign], agreements, templates, projects, entries] = await source.transaction([
+  const [contacts, [campaign], agreements, templates, projects, entries, organizations] = await source.transaction([
     source`SELECT to_jsonb(contact) AS contact FROM public.audience_contacts AS contact`,
     source`SELECT state FROM public.email_campaign_state WHERE singleton`,
     source`SELECT to_jsonb(agreement) AS agreement FROM (
-      SELECT id, title, contact_id, client_name, client_email, organization, website,
+      SELECT id, title, contact_id, ${agreementOrg}, client_name, client_email, organization, website,
         start_date, end_date, terms_version, terms_content, created_at, delivery_status,
         sent_at, signed_at, signature, client_signed_at, provider_signature, provider_signed_at
       FROM public.maintenance_agreements
@@ -29,9 +33,10 @@ async function syncAll(source, target) {
       FROM public.maintenance_agreement_templates
       ORDER BY (id = 'hourly-maintenance') DESC, name, id`,
     colorColumn
-      ? source`SELECT id, name, color, contact_id, budgeted_hours, created_at, updated_at FROM public.projects`
+      ? source`SELECT id, name, color, contact_id, ${projectOrg}, budgeted_hours, created_at, updated_at FROM public.projects`
       : source`SELECT id, name, '#0f766e' AS color, contact_id, budgeted_hours, created_at, updated_at FROM public.projects`,
     source`SELECT id, user_id, project_id, description, started_at, stopped_at FROM public.time_entries`,
+    migrated ? source`SELECT id, name, website, address, notes FROM public.organizations` : source`SELECT NULL WHERE false`,
   ], { readOnly: true, isolationLevel: "RepeatableRead" });
 
   const state = campaign?.state;
@@ -56,17 +61,24 @@ async function syncAll(source, target) {
   await target.transaction([
     target`LOCK TABLE public.audience_contacts, public.email_campaign_state,
       public.maintenance_agreements, public.maintenance_agreement_templates,
-      public.projects, public.time_entries IN SHARE ROW EXCLUSIVE MODE`,
+      public.projects, public.time_entries, public.organizations IN SHARE ROW EXCLUSIVE MODE`,
     target`DELETE FROM public.time_entries`,
     target`DELETE FROM public.projects`,
     target`DELETE FROM public.maintenance_agreements`,
     target`DELETE FROM public.maintenance_agreement_templates`,
     target`DELETE FROM public.audience_contacts`,
+    ...(migrated ? [
+      target`DELETE FROM public.organizations`,
+      target`INSERT INTO public.organizations
+        SELECT * FROM jsonb_populate_recordset(NULL::public.organizations, ${JSON.stringify(organizations)}::jsonb)`,
+    ] : []),
     target`INSERT INTO public.audience_contacts
       SELECT * FROM jsonb_populate_recordset(NULL::public.audience_contacts, ${contactData}::jsonb)`,
-    target`INSERT INTO public.projects (id, name, color, contact_id, budgeted_hours, created_at, updated_at)
-      SELECT id, name, color, contact_id, budgeted_hours, created_at, updated_at
-      FROM jsonb_populate_recordset(NULL::public.projects, ${JSON.stringify(projects)}::jsonb)`,
+    target`INSERT INTO public.projects (id, name, color, contact_id, budgeted_hours, created_at, updated_at, organization_id)
+      SELECT p.id, p.name, p.color, p.contact_id, p.budgeted_hours, p.created_at, p.updated_at,
+        CASE WHEN ${migrated} THEN p.organization_id ELSE c.organization_id END
+      FROM jsonb_populate_recordset(NULL::public.projects, ${JSON.stringify(projects)}::jsonb) p
+      LEFT JOIN public.audience_contacts c ON c.id = p.contact_id`,
     target`INSERT INTO public.time_entries (id, user_id, project_id, description, started_at, stopped_at)
       SELECT id, user_id, project_id, description, started_at, stopped_at
       FROM jsonb_populate_recordset(NULL::public.time_entries, ${JSON.stringify(entries)}::jsonb)`,
@@ -80,6 +92,13 @@ async function syncAll(source, target) {
       AS templates(id text, name text, terms_content jsonb, updated_at timestamptz, is_default boolean)`,
     target`INSERT INTO public.maintenance_agreements
       SELECT * FROM jsonb_populate_recordset(NULL::public.maintenance_agreements, ${agreementData}::jsonb)`,
+    ...(migrated ? [] : [
+      target`INSERT INTO public.organizations (name)
+        SELECT DISTINCT trim(organization) FROM public.maintenance_agreements
+        WHERE nullif(trim(organization), '') IS NOT NULL ON CONFLICT DO NOTHING`,
+      target`UPDATE public.maintenance_agreements a SET organization_id = o.id
+        FROM public.organizations o WHERE trim(a.organization) = o.name`,
+    ]),
   ]);
 
   return {

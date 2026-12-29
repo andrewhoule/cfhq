@@ -39,8 +39,13 @@ meta_description: Create a maintenance agreement.
     <form class="mt-4 grid max-w-212 gap-4 pt-4" id="maintenance-agreement-form" data-maintenance-agreement-form>
       <fieldset class="m-0 grid gap-4">
         <legend>Details</legend>
+        <label class="grid min-w-0 gap-1.25 font-semibold">Organization
+          <select class="{{ detailControl }}" data-organization>
+            <option value="">All Organizations</option>
+          </select>
+        </label>
         <div class="grid min-w-0 gap-1.25 font-semibold">
-          <label for="maintenance-agreement-recipient">Contact <span class="text-admin-alert" aria-hidden="true">*</span></label>
+          <label for="maintenance-agreement-recipient">Signing Contact <span class="text-admin-alert" aria-hidden="true">*</span></label>
           <div class="relative min-w-0" data-recipient-picker>
             <input class="{{ detailControl }} pr-10" id="maintenance-agreement-recipient" name="recipient" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="maintenance-agreement-options" placeholder="Search by name or organization" required disabled data-recipient-search>
             <button class="absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded-md text-admin-blue disabled:cursor-default" type="button" aria-label="Browse Contacts" aria-expanded="false" aria-controls="maintenance-agreement-options" disabled data-recipient-toggle>
@@ -119,6 +124,7 @@ meta_description: Create a maintenance agreement.
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
+  import { addOrganizationOptions, loadOrganizations } from '/admin/js/organization-fields.js';
   import { contactLabel, createContactPicker } from '/admin/js/contact-picker.js';
   import { createMaintenanceAgreementEditor, defaultAgreementTerms } from '/admin/js/maintenance-agreement-editor.bundle.js';
 
@@ -273,15 +279,34 @@ meta_description: Create a maintenance agreement.
         window.location.href = '/';
         return;
       }
-      const [audienceMembers, templateData] = await Promise.all([loadAudience(), draftId ? null : loadTemplates()]);
-      recipientPicker.setChoices(audienceMembers);
-      if (!audienceMembers.length) setStatus('No contacts with email addresses were found.', true);
+      const [audienceMembers, templateData, organizations] = await Promise.all([
+        loadAudience(), draftId ? null : loadTemplates(), loadOrganizations(),
+      ]);
+      const org = page.querySelector('[data-organization]');
+      addOrganizationOptions(org, organizations);
+      const filterContacts = () => {
+        recipientPicker.clear();
+        const members = audienceMembers.filter(person => !org.value || person.organizationId === org.value);
+        recipientPicker.setChoices(members);
+        if (members.length) setStatus('');
+        else setStatus('Add a contact with an email address before choosing a signer.', true);
+        updateAgreement();
+      };
+      org.addEventListener('change', filterContacts);
+      const requested = new URLSearchParams(location.search).get('organization');
+      if (!draftId && requested) {
+        org.value = requested;
+        if (!org.value) throw new Error('Organization not found.');
+      }
+      filterContacts();
       if (draftId) {
         const response = await fetch(`/.netlify/functions/maintenance-agreements?id=${encodeURIComponent(draftId)}`);
         const draft = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(draft.error || 'Unable to load the agreement draft.');
         if (draft.deliveryStatus !== 'draft') throw new Error('Only unsent drafts can be edited.');
         const person = audienceMembers.find(({ id }) => id === draft.contactId);
+        org.value = person?.organizationId || '';
+        filterContacts();
         if (!person || !recipientPicker.setSelected(person)) throw new Error('The draft contact is no longer available.');
         startDateInput.value = draft.startDate;
         endDateInput.value = draft.endDate;

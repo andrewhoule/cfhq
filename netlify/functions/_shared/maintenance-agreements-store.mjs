@@ -73,9 +73,9 @@ export const deleteAgreement = async (id) => {
 export const saveAgreementDraft = async ({ id, title, contactId, startDate, endDate, termsContent }) => {
   const sql = database();
   const [agreement] = await sql`
-    INSERT INTO maintenance_agreements (id, title, contact_id, client_name, client_email, organization,
+    INSERT INTO maintenance_agreements (id, title, contact_id, organization_id, client_name, client_email, organization,
       website, start_date, end_date, delivery_status, token_hash, terms_content)
-    SELECT ${id}, ${title}, id,
+    SELECT ${id}, ${title}, id, organization_id,
       COALESCE(NULLIF(trim(concat_ws(' ', first_name, last_name)), ''), NULLIF(organization, ''), trim(email)),
       trim(email), COALESCE(organization, ''), COALESCE(website, ''),
       ${startDate}, ${endDate}, 'draft', NULL, ${JSON.stringify(termsContent)}::jsonb
@@ -83,6 +83,7 @@ export const saveAgreementDraft = async ({ id, title, contactId, startDate, endD
     ON CONFLICT (id) DO UPDATE SET
       title = EXCLUDED.title,
       contact_id = EXCLUDED.contact_id,
+      organization_id = EXCLUDED.organization_id,
       client_name = EXCLUDED.client_name,
       client_email = EXCLUDED.client_email,
       organization = EXCLUDED.organization,
@@ -108,9 +109,9 @@ const invitationFields = (sql) => sql`
 export const createAgreement = async ({ id, title, contactId, startDate, endDate, termsContent }, clientToken, providerToken) => {
   const sql = database();
   const [agreement] = await sql`
-    INSERT INTO maintenance_agreements (id, title, contact_id, client_name, client_email, organization,
+    INSERT INTO maintenance_agreements (id, title, contact_id, organization_id, client_name, client_email, organization,
       website, start_date, end_date, delivery_status, token_hash, client_token_encrypted, provider_token_hash, terms_content)
-    SELECT ${id}, ${title}, id,
+    SELECT ${id}, ${title}, id, organization_id,
       COALESCE(NULLIF(trim(concat_ws(' ', first_name, last_name)), ''), NULLIF(organization, ''), trim(email)),
       trim(email), COALESCE(organization, ''),
       COALESCE(website, ''), ${startDate}, ${endDate}, 'unconfirmed', ${hashToken(clientToken)}, ${encryptClientToken(id, clientToken)}, ${hashToken(providerToken)}, ${JSON.stringify(termsContent)}::jsonb
@@ -118,6 +119,7 @@ export const createAgreement = async ({ id, title, contactId, startDate, endDate
     ON CONFLICT (id) DO UPDATE SET
       title = EXCLUDED.title,
       contact_id = EXCLUDED.contact_id,
+      organization_id = EXCLUDED.organization_id,
       client_name = EXCLUDED.client_name,
       client_email = EXCLUDED.client_email,
       organization = EXCLUDED.organization,

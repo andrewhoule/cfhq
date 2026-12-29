@@ -18,7 +18,7 @@ async function load() {
     window.location.replace('/');
     return;
   }
-  const { projects, contacts } = await loadProjectData();
+  const { projects, contacts, organizations } = await loadProjectData();
   const byId = new Map(contacts.map(person => [person.id, person]));
   let previousProject;
   page.querySelector('[data-timer-form]').addEventListener('reset', () => {
@@ -28,7 +28,9 @@ async function load() {
 
   function labelFor(project) {
     const contact = byId.get(project.contactId);
-    return contact ? `${project.name} — ${contactLabel(contact)}` : project.name;
+    const client = contact && contact.organizationId === project.organizationId
+      ? contactLabel(contact) : project.organization;
+    return client ? `${project.name} — ${client}` : project.name;
   }
 
   const picker = createSearchPicker(container, {
@@ -63,8 +65,8 @@ async function load() {
     field.focus();
   }
 
-  const resetProject = initProjectForm(form, contacts, (project, contact) => {
-    byId.set(contact.id, contact);
+  const resetProject = initProjectForm(form, contacts, organizations, (project, contact) => {
+    if (contact) byId.set(contact.id, contact);
     projects.push(project);
     refreshProjects();
     closeForm(project);

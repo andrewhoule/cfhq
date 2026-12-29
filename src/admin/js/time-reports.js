@@ -1,3 +1,4 @@
+import { addOrganizationOptions, loadOrganizations } from './organization-fields.js';
 import { renderFilterChips } from './filter-chips.js';
 import { renderTimeChart } from './time-chart.js';
 import { renderProjectLabel } from './project-label.js';
@@ -10,6 +11,8 @@ const period = find('period');
 const from = find('from');
 const through = find('through');
 const project = find('project');
+const organization = find('organization');
+let organizationsLoaded = false;
 const results = find('results');
 const status = find('report-status');
 const loader = find('list-loader');
@@ -32,7 +35,7 @@ function renderFilters() {
       : undefined;
     filters.push(['Time Period', period, range]);
   }
-  filters.push(['Project', project]);
+  filters.push(['Organization', organization], ['Project', project]);
   renderFilterChips(find('active-filters'), filters, () => {
     if (!period.value) {
       period.value = 'month';
@@ -106,8 +109,17 @@ function renderEntryCount(cell, row) {
 }
 
 function render() {
+  const projects = rows.filter(row => !organization.value || row.organizationId === organization.value);
+  const previous = project.value;
+  project.options.length = 2;
+  project.options[1].hidden = project.options[1].disabled = !!organization.value;
+  for (const row of projects) {
+    if (row.id) project.add(new Option(row.name, row.id));
+  }
+  project.value = previous;
+  if (project.selectedIndex < 0 || (organization.value && previous === 'none')) project.value = '';
   renderFilters();
-  const selected = rows.filter(row => row.entries && (!project.value || (row.id ?? 'none') === project.value));
+  const selected = projects.filter(row => row.entries && (!project.value || (row.id ?? 'none') === project.value));
   let total = 0;
   const body = table.tBodies[0];
   body.replaceChildren();
@@ -144,18 +156,20 @@ async function loadReport() {
   loader.hidden = false;
   try {
     const params = new URLSearchParams({ view: 'report', from: start.toISOString(), until: until.toISOString() });
-    const response = await fetch('/.netlify/functions/time-entries?' + params, { signal });
+    const [response, choices] = await Promise.all([
+      fetch('/.netlify/functions/time-entries?' + params, { signal }),
+      organizationsLoaded ? null : loadOrganizations(),
+    ]);
     if (!response.ok) throw new Error();
     const data = await response.json();
     if (signal.aborted) return;
     rows = data.projects;
-    const previous = project.value;
-    project.options.length = 2;
-    for (const row of rows) {
-      if (row.id) project.add(new Option(row.name, row.id));
+    if (choices) {
+      addOrganizationOptions(organization, choices);
+      organization.value = new URLSearchParams(location.search).get('organization') || '';
+      if (organization.selectedIndex < 0) organization.value = '';
+      organizationsLoaded = true;
     }
-    project.value = previous;
-    if (project.selectedIndex < 0) project.value = '';
     render();
     results.hidden = false;
   } catch {
@@ -175,6 +189,7 @@ if (!(await getUser().catch(() => null))?.roles?.includes('admin')) {
       loadReport();
     });
   }
+  organization.addEventListener('change', render);
   project.addEventListener('change', render);
   applyPeriod();
 }
