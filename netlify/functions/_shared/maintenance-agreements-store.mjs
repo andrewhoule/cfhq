@@ -49,7 +49,9 @@ const summary = (sql) => sql`
 
 export const listAgreements = () => {
   const sql = database();
-  return sql`SELECT ${summary(sql)}, signed_on::text AS "signedOn", import_status AS "importStatus" FROM agreement_directory ORDER BY created_at DESC`;
+  return sql`SELECT ${summary(sql)}, signed_on::text AS "signedOn", import_status AS "importStatus",
+    (SELECT o.color FROM organizations o WHERE o.id = a.organization_id) AS "organizationColor"
+    FROM agreement_directory a ORDER BY created_at DESC`;
 };
 
 export const readAgreement = async (id) => {

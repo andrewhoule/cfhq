@@ -170,7 +170,8 @@ and Agreement Templates, grant the sync role only the columns listed in
 `db/maintenance-sync-reader.sql`. Production signing tokens and hashes are
 excluded. Restart Netlify Dev, sign in as a development admin, and choose
 **Sync From Production** above **Log Out** in the sidebar. After confirmation,
-contacts, campaigns, sender settings, agreements, agreement templates, projects, and time entries are
+contacts, organizations, campaigns, sender settings, agreements (including imported
+PDFs), agreement templates, projects, and time entries are
 replaced together in one development transaction. The page reloads on success.
 This requires `EMAIL_CAMPAIGN_STORAGE=neon`.
 Use **Send Test** to deliver a message from a development admin configured for
@@ -279,6 +280,7 @@ admin document endpoint serves the files. The directory view contains
 metadata only. Imported agreements expire after their end date in New York
 and stay active indefinitely when the end date is blank.
 
-Development sync excludes imported documents. A development import linked
-to a local-only organization will prevent a sync that would remove that
-organization. The transaction rolls back to preserve the document.
+After migration 022, reapply `db/maintenance-sync-reader.sql` on production.
+**Sync From Production** replaces local imports and their original PDFs.
+Save any local-only files you want to keep before syncing. If a file is
+missing or changes during transfer, the development transaction rolls back.

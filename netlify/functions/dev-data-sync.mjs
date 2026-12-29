@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { neon } from "@neondatabase/serverless";
+import { neon, Client, SqlTemplate } from "@neondatabase/serverless";
 import { requireAdmin } from "./_shared/admin-auth.js";
 import { nextCampaignSend, useNeonCampaigns } from "./_shared/campaign-storage.mjs";
 
@@ -10,7 +10,7 @@ const json = (body, status = 200) => Response.json(body, {
 
 const endpoint = (url) => new URL(url).hostname.replace(/-pooler\./, ".");
 
-async function syncAll(source, target) {
+async function syncAll(source, targetUrl) {
   // Support production sources on either side of migration 018.
   const columns = await source`
     SELECT table_name FROM information_schema.columns
@@ -22,11 +22,13 @@ async function syncAll(source, target) {
         ORDER BY p.updated_at DESC, p.created_at DESC, p.id DESC LIMIT 1
       ), '#a3a3a3')` : source`'#a3a3a3'`;
   // Older production branches have only the contact and agreement name snapshots.
-  const [{ migrated }] = await source`SELECT to_regclass('public.organizations') IS NOT NULL AS migrated`;
+  const [{ migrated, imports }] = await source`
+    SELECT to_regclass('public.organizations') IS NOT NULL AS migrated,
+      to_regclass('public.agreement_documents') IS NOT NULL AS imports`;
   const agreementOrg = migrated ? source`organization_id` : source`NULL::uuid AS organization_id`;
   const projectOrg = migrated ? source`organization_id` : source`NULL::uuid AS organization_id`;
   // Read one consistent snapshot before changing any development records.
-  const [contacts, [campaign], agreements, templates, projects, entries, organizations] = await source.transaction([
+  const [contacts, [campaign], agreements, templates, projects, entries, organizations, documents] = await source.transaction([
     source`SELECT to_jsonb(contact) AS contact FROM public.audience_contacts AS contact`,
     source`SELECT state FROM public.email_campaign_state WHERE singleton`,
     source`SELECT to_jsonb(agreement) AS agreement FROM (
@@ -41,6 +43,9 @@ async function syncAll(source, target) {
     source`SELECT id, name, contact_id, ${projectOrg}, budgeted_hours, created_at, updated_at FROM public.projects`,
     source`SELECT id, user_id, project_id, description, started_at, stopped_at FROM public.time_entries`,
     migrated ? source`SELECT id, name, website, address, notes, ${orgColor} AS color FROM public.organizations o` : source`SELECT NULL WHERE false`,
+    imports ? source`SELECT id, organization_id, contact_id, client_name, title, signed_on::text,
+        start_date::text, end_date::text, notes, created_at::text, encode(sha256(pdf), 'hex') AS digest
+      FROM public.agreement_documents` : source`SELECT NULL WHERE false`,
   ], { readOnly: true, isolationLevel: "RepeatableRead" });
 
   const state = campaign?.state;
@@ -62,13 +67,16 @@ async function syncAll(source, target) {
     return agreement;
   }));
 
-  await target.transaction([
+  const target = (strings, ...values) => new SqlTemplate(strings, values).toParameterizedQuery();
+  const statements = [
     target`LOCK TABLE public.audience_contacts, public.email_campaign_state,
       public.maintenance_agreements, public.maintenance_agreement_templates,
       public.projects, public.time_entries, public.organizations IN SHARE ROW EXCLUSIVE MODE`,
+    ...(imports ? [target`LOCK TABLE public.agreement_documents IN SHARE ROW EXCLUSIVE MODE`] : []),
     target`DELETE FROM public.time_entries`,
     target`DELETE FROM public.projects`,
     target`DELETE FROM public.maintenance_agreements`,
+    ...(imports ? [target`DELETE FROM public.agreement_documents`] : []),
     target`DELETE FROM public.maintenance_agreement_templates`,
     target`DELETE FROM public.audience_contacts`,
     ...(migrated ? [
@@ -103,11 +111,37 @@ async function syncAll(source, target) {
       target`UPDATE public.maintenance_agreements a SET organization_id = o.id
         FROM public.organizations o WHERE trim(a.organization) = o.name`,
     ]),
-  ]);
+  ];
+
+  // Keep one development transaction while transferring PDFs one at a time.
+  // A single HTTP batch can exceed the request limit with just a few files.
+  const client = new Client({ connectionString: targetUrl });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    for (const { query, params } of statements) await client.query(query, params);
+    for (const { digest, ...metadata } of documents) {
+      const [file] = await source`SELECT pdf FROM public.agreement_documents
+        WHERE id = ${metadata.id} AND sha256(pdf) = decode(${digest}, 'hex')`;
+      if (!file) throw new Error("Imported agreement changed during sync.");
+      await client.query(`
+        INSERT INTO public.agreement_documents
+          (id, organization_id, contact_id, client_name, title, signed_on, start_date, end_date, notes, created_at, pdf)
+        SELECT id, organization_id, contact_id, client_name, title, signed_on, start_date, end_date, notes, created_at, $2
+        FROM jsonb_populate_record(NULL::public.agreement_documents, $1::jsonb)`,
+        [JSON.stringify(metadata), file.pdf]);
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    await client.end();
+  }
 
   return {
     contacts: contacts.length, emails: state.emails.length,
-    agreements: agreements.length, templates: templates.length,
+    agreements: agreements.length + documents.length, importedAgreements: documents.length, templates: templates.length,
     projects: projects.length, timeEntries: entries.length,
   };
 }
@@ -135,8 +169,7 @@ export default async (request) => {
       return json({ error: "Enable Neon campaign storage in development before syncing emails." }, 503);
     }
     const source = neon(PRODUCTION_SYNC_DATABASE_URL);
-    const target = neon(DATABASE_URL);
-    const counts = await syncAll(source, target);
+    const counts = await syncAll(source, DATABASE_URL);
     return json({ counts });
   } catch (error) {
     console.error("Development sync failed.", scope, error.code || error.name);

@@ -1,8 +1,12 @@
 const searchable = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-export function contactLabel(person) {
+export function contactOptionLabel(person) {
   const name = `${person.firstName || ''} ${person.lastName || ''}`.trim();
-  const identity = name || person.organization || person.email || 'Unnamed contact';
+  return name || person.organization || person.email || 'Unnamed contact';
+}
+
+export function contactLabel(person) {
+  const identity = contactOptionLabel(person);
   return person.organization && person.organization !== identity
     ? `${identity} (${person.organization})` : identity;
 }
@@ -10,8 +14,8 @@ export function contactLabel(person) {
 export function createContactPicker(picker, create) {
   return createSearchPicker(picker, {
     create,
-    labelFor: contactLabel,
-    extraSearch: person => person.email,
+    labelFor: contactOptionLabel,
+    extraSearch: person => [person.organization, person.email].join(' '),
     placeholder: 'Search by name, organization, or email',
     emptyPlaceholder: 'No contacts available',
     invalidMessage: 'Choose a contact from the list.',

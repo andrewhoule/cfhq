@@ -7,3 +7,9 @@ GRANT SELECT (
 
 GRANT SELECT (id, name, terms_content, updated_at, is_default)
 ON public.maintenance_agreement_templates TO cf_development_sync_reader;
+
+-- Apply after migration 022 to include original signed PDFs in development sync.
+GRANT SELECT (
+  id, organization_id, contact_id, client_name, title, signed_on, start_date,
+  end_date, notes, created_at, pdf
+) ON public.agreement_documents TO cf_development_sync_reader;

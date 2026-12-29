@@ -1,4 +1,4 @@
--- Keep original signed files outside signing workflows and development sync.
+-- Keep original signed files outside signing workflows.
 CREATE TABLE public.agreement_documents (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) DEFERRABLE INITIALLY DEFERRED,

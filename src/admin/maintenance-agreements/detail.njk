@@ -86,7 +86,7 @@ meta_description: View a maintenance agreement.
         <iframe data-import-preview hidden title="Original signed agreement" class="h-[75vh] w-full min-w-0 rounded-lg border border-admin-border"></iframe>
         <aside class="w-full lg:w-84 lg:shrink-0 print:hidden [&[hidden]]:hidden" aria-label="Agreement Summary" data-agreement-sidebar hidden>
           <span class="agreement-detail-status inline-block rounded-full px-2 py-0.75 text-[0.78rem] leading-tight font-bold" data-signed-status></span>
-          <span class="ml-2 text-sm font-semibold" data-import-label hidden>Imported</span>
+          <span class="ml-2 inline-block rounded-full bg-admin-border/50 px-2 py-1 text-xs font-bold [&[hidden]]:hidden" data-import-label hidden>Imported</span>
           <p class="mt-3 font-semibold wrap-anywhere" data-import-company hidden></p>
           <h2 class="mt-5 text-base text-admin-navy">Actions</h2>
           <ul class="m-0 mt-2 list-none space-y-1 p-0" data-signed-actions hidden>
@@ -161,6 +161,10 @@ meta_description: View a maintenance agreement.
       page.querySelector('[data-agreement-title]').hidden = true;
       form.hidden = false;
       setName(agreement.title);
+      if (new URLSearchParams(location.search).get('edit') === 'title') {
+        input.focus();
+        input.select();
+      }
       const updateSave = () => {
         save.disabled = input.readOnly || !input.value.trim() || input.value.trim() === agreement.title;
       };

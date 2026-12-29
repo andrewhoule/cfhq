@@ -1,6 +1,6 @@
 import { loadOrganizations } from './organization-fields.js';
 import { initOrganizationPicker } from './organization-picker.js';
-import { contactLabel } from './contact-picker.js';
+import { contactOptionLabel } from './contact-picker.js';
 
 export function initAgreementImport(page) {
   const dialog = page.querySelector('[data-import-dialog]');
@@ -20,7 +20,7 @@ export function initAgreementImport(page) {
     contactId.replaceChildren(new Option('No contact', ''));
     for (const person of contacts) {
       if (organizationId && person.organizationId === organizationId) {
-        contactId.add(new Option(contactLabel(person), person.id));
+        contactId.add(new Option(contactOptionLabel(person), person.id));
       }
     }
     contactId.disabled = contactId.length === 1;
