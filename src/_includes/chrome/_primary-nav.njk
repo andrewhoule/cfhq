@@ -2,6 +2,7 @@
 {% set contactsActive = adminUrl.indexOf("/contacts/") == 0 %}
 {% set emailsActive = adminUrl.indexOf("/emails/") == 0 %}
 {% set agreementsActive = adminUrl.indexOf("/maintenance-agreements/") == 0 %}
+{% set timeActive = adminUrl.indexOf("/time/") == 0 %}
 {% set navLink = "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-base font-semibold text-white no-underline hover:bg-white/10 aria-[current=page]:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" %}
 {% set subLink = "block rounded-md px-3 py-2.5 text-sm text-white no-underline hover:bg-white/10 aria-[current=page]:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" %}
 {% set toggle = "absolute top-0 right-0 grid h-12 w-10 cursor-pointer list-none place-items-center hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden" %}
@@ -52,14 +53,23 @@
         <summary class="{{ toggle }}" aria-label="Agreements Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
           <li><a class="{{ subLink }}" href="/maintenance-agreements/create/"{% if page.url == "/maintenance-agreements/create/" %} aria-current="page"{% endif %}>Create Agreement</a></li>
-          <li><a class="{{ subLink }}" href="/maintenance-agreements/templates/"{% if page.url == "/maintenance-agreements/templates/" %} aria-current="page"{% endif %}>Templates</a></li>
+          <li><a class="{{ subLink }}" href="/maintenance-agreements/templates/"{% if adminUrl.indexOf("/maintenance-agreements/templates/") == 0 %} aria-current="page"{% endif %}>Templates</a></li>
         </ul>
       </details>
     </div>
-    <a class="{{ navLink }}" href="/time/"{% if page.url == "/time/" %} aria-current="page"{% endif %}>
-      <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      <span>Time</span>
-    </a>
+    <div class="relative">
+      <a class="{{ navLink }} mr-10" href="/time/"{% if page.url == "/time/" %} aria-current="page"{% endif %}>
+        <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Time Tracking</span>
+      </a>
+      <details class="admin-sidebar-menu group"{% if timeActive %} open{% endif %}>
+        <summary class="{{ toggle }}" aria-label="Time Tracking Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
+        <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
+          <li><a class="{{ subLink }}" href="/time/projects/"{% if page.url == "/time/projects/" %} aria-current="page"{% endif %}>Projects</a></li>
+          <li><a class="{{ subLink }}" href="/time/reports/"{% if page.url == "/time/reports/" %} aria-current="page"{% endif %}>Reports</a></li>
+        </ul>
+      </details>
+    </div>
   </nav>
   <div class="mt-auto">
     <a class="{{ sessionControl }}" href="/#admin-email" data-button data-admin-layout-login>Log In</a>

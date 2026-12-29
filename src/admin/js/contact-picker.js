@@ -1,11 +1,30 @@
 const searchable = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-export function createContactPicker(picker, labelFor) {
+export function contactLabel(person) {
+  const name = `${person.firstName || ''} ${person.lastName || ''}`.trim();
+  const identity = name || person.organization || person.email || 'Unnamed contact';
+  return person.organization && person.organization !== identity
+    ? `${identity} (${person.organization})` : identity;
+}
+
+export function createContactPicker(picker, create) {
+  return createSearchPicker(picker, {
+    create,
+    labelFor: contactLabel,
+    extraSearch: person => person.email,
+    placeholder: 'Search by name, organization, or email',
+    emptyPlaceholder: 'No contacts available',
+    invalidMessage: 'Choose a contact from the list.',
+  });
+}
+
+export function createSearchPicker(picker, { labelFor, renderOption, extraSearch, placeholder, emptyPlaceholder, invalidMessage, create }) {
   const input = picker.querySelector('[data-recipient-search]');
   const toggle = picker.querySelector('[data-recipient-toggle]');
   const menu = picker.querySelector('[data-recipient-menu]');
   const list = picker.querySelector('[data-recipient-options]');
   const empty = picker.querySelector('[data-recipient-no-results]');
+  if (create?.sticky) list.classList.add('scroll-pb-12');
   let choices = [];
   let matches = [];
   let selected;
@@ -21,19 +40,28 @@ export function createContactPicker(picker, labelFor) {
   function open(query = '') {
     const words = searchable(query).trim().split(/\s+/);
     matches = choices.filter(({ search }) => words.every((word) => search.includes(word)));
-    const options = matches.map(({ label }, index) => {
+    if (create) {
+      const name = query.trim();
+      matches.push({ label: create.label(name), createName: name });
+    }
+    const options = matches.map(({ item, label, createName }, index) => {
       const option = document.createElement('li');
       option.id = `${list.id}-${index}`;
       option.dataset.optionIndex = index;
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
-      option.textContent = label;
+      if (createName !== undefined) {
+        option.className = 'font-semibold text-admin-turquoise';
+        if (create.sticky) option.classList.add('sticky', 'bottom-0', 'bg-white', 'border-t', 'border-admin-border', 'wrap-anywhere');
+      }
+      if (item && renderOption) renderOption(option, label, item);
+      else option.textContent = label;
       return option;
     });
     list.replaceChildren(...options);
     menu.hidden = false;
     list.scrollTop = 0;
-    empty.hidden = matches.length > 0;
+    if (empty) empty.hidden = matches.length > 0;
     activeIndex = -1;
     input.setAttribute('aria-expanded', 'true');
     toggle.setAttribute('aria-expanded', 'true');
@@ -43,7 +71,12 @@ export function createContactPicker(picker, labelFor) {
   function choose(index) {
     const choice = matches[index];
     if (!choice) return;
-    selected = choice.person;
+    if (choice.createName !== undefined) {
+      close();
+      create.open(choice.createName);
+      return;
+    }
+    selected = choice.item;
     input.value = choice.label;
     input.setCustomValidity('');
     input.focus();
@@ -53,7 +86,7 @@ export function createContactPicker(picker, labelFor) {
 
   input.addEventListener('input', () => {
     selected = undefined;
-    input.setCustomValidity(input.value ? 'Choose a contact from the list.' : '');
+    input.setCustomValidity(input.value ? invalidMessage : '');
     open(input.value);
   });
   input.addEventListener('click', () => {
@@ -103,22 +136,28 @@ export function createContactPicker(picker, labelFor) {
 
   return {
     value: () => selected,
-    setSelected(person) {
-      const choice = choices.find(({ person: candidate }) => candidate.id === person?.id);
+    clear() {
+      selected = undefined;
+      input.value = '';
+      input.setCustomValidity('');
+      close();
+    },
+    setSelected(item) {
+      const choice = choices.find(({ item: candidate }) => candidate.id === item?.id);
       if (!choice) return false;
-      selected = choice.person;
+      selected = choice.item;
       input.value = choice.label;
       input.setCustomValidity('');
       input.dispatchEvent(new Event('change', { bubbles: true }));
       return true;
     },
-    setChoices(people) {
-      choices = people.map((person) => {
-        const label = labelFor(person);
-        return { person, label, search: searchable(label) };
+    setChoices(items) {
+      choices = items.map((item) => {
+        const label = labelFor(item);
+        return { item, label, search: searchable([label, extraSearch?.(item)].join(" ")) };
       });
-      input.disabled = toggle.disabled = choices.length === 0;
-    input.placeholder = choices.length ? 'Search by name, organization, or email' : 'No contacts available';
+      input.disabled = toggle.disabled = !create && choices.length === 0;
+      input.placeholder = input.disabled ? emptyPlaceholder : placeholder;
     },
   };
 }

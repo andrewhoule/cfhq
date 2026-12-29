@@ -1,8 +1,8 @@
 export function renderFilterChips(activeFiltersEl, filters, applyFilters) {
   activeFiltersEl.replaceChildren();
 
-  for (const [label, input] of filters) {
-    const value = input.selectedOptions?.[0]?.textContent ?? input.value.trim();
+  for (const [label, input, displayValue] of filters) {
+    const value = displayValue ?? input.selectedOptions?.[0]?.textContent ?? input.value.trim();
     if (!input.value || !value) continue;
     const item = document.createElement('li');
     item.className = 'max-w-full';

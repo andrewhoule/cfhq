@@ -73,8 +73,10 @@ async function initSignup(page) {
     nameField.hidden = !creating;
     form.elements.name.disabled = !creating;
     form.elements.password.autocomplete = creating ? "new-password" : "current-password";
-    submit.textContent = creating ? "Create account" : "Sign in";
-    toggle.textContent = creating ? "Sign in instead" : "Create an account instead";
+    submit.toggleAttribute("data-create", creating);
+    toggle.toggleAttribute("data-create", !creating);
+    submit.textContent = creating ? "Create Account" : "Sign In";
+    toggle.textContent = creating ? "Sign In Instead" : "Create an Account Instead";
     showUser(null);
   }
 

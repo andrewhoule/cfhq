@@ -6,14 +6,143 @@ meta_description: Time tracking.
 ---
 
 {% from "chrome/_header.njk" import pageHeader %}
+{% from "components/_admin-list-loader.njk" import adminListLoader %}
 
-<section>
+<section data-time-tracking>
+  {{ adminListLoader("Loading time entries…") }}
   {{ pageHeader(title) }}
+  {% set control = "h-11 w-full min-w-0 rounded-lg border border-solid border-[#c9c9c9] bg-white px-3 font-admin-body text-base font-normal text-admin-navy" %}
+  <p class="mt-3 text-admin-alert empty:hidden" role="alert" data-load-error></p>
+  {% include "components/_admin-flash.njk" %}
+  <form class="mt-6 flex flex-col gap-3 md:flex-row md:items-center" aria-label="Time Tracker" data-timer-form>
+    <fieldset class="grid min-w-0 flex-1 gap-3 md:grid-cols-2" data-timer-fields>
+      <input class="{{ control }}" id="time-description" maxlength="500" type="text" aria-label="What are you working on?" placeholder="What are you working on?">
+      <div class="relative min-w-0" data-project-picker>
+        <input class="{{ control }} pr-10" id="time-project" type="text" aria-label="Project" placeholder="Loading projects…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="time-project-options" data-recipient-search disabled>
+        <button class="absolute top-0 right-0 grid size-11 cursor-pointer place-items-center text-admin-blue" type="button" aria-label="Browse Projects" aria-expanded="false" aria-controls="time-project-options" data-recipient-toggle disabled>
+          <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="absolute inset-x-0 top-full z-20 mt-1 rounded-md border border-admin-border bg-white shadow-lg" hidden data-recipient-menu>
+          <ul class="m-0 max-h-48 list-none overflow-y-auto rounded-md p-0 wrap-anywhere [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2 [&>li:hover]:bg-admin-khaki [&>li[aria-selected=true]]:bg-admin-khaki" id="time-project-options" role="listbox" aria-label="Projects" data-recipient-options></ul>
+        </div>
+      </div>
+    </fieldset>
+    <div class="min-w-0 flex-1" data-running-summary hidden>
+      <div class="truncate" data-running-project></div>
+      <div class="truncate" data-running-work></div>
+    </div>
+    <div class="flex shrink-0 items-center justify-between gap-4" data-timer-actions>
+      <span class="text-xl font-semibold tabular-nums" role="timer" aria-label="Elapsed time" data-elapsed hidden>00:00:00</span>
+      <button class="admin-button admin-button--green admin-button--toolbar grow" type="submit" data-timer disabled>
+        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>
+        <span data-timer-label>Start Timer</span>
+      </button>
+    </div>
+  </form>
+  {% set timerModal = "fixed inset-0 m-auto max-h-[calc(100dvh_-_32px)] w-[min(36rem,calc(100%_-_32px))] rounded-[14px] border-0 bg-white p-6 text-admin-blue shadow-xl backdrop:bg-admin-navy/88" %}
+  <dialog class="{{ timerModal }}" aria-labelledby="project-heading" data-project-dialog>
+    <form class="grid gap-4" id="new-project">
+      <h2 class="text-3xl" id="project-heading">Create Project</h2>
+      {% include "./project-fields.inc" %}
+    </form>
+  </dialog>
+  <dialog class="{{ timerModal }}" aria-labelledby="project-contact-heading" data-contact-dialog>
+    <form class="grid gap-4">
+      <h2 class="text-3xl" id="project-contact-heading">Create Contact</h2>
+      <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+        <label class="grid min-w-0 gap-1.25 font-semibold">First Name
+          <input class="{{ control }}" name="firstName" autocomplete="given-name">
+        </label>
+        <label class="grid min-w-0 gap-1.25 font-semibold">Last Name
+          <input class="{{ control }}" name="lastName" autocomplete="family-name">
+        </label>
+      </div>
+      <label class="grid min-w-0 gap-1.25 font-semibold">
+        <span>Email <span class="text-admin-alert" aria-hidden="true">*</span></span>
+        <input class="{{ control }}" name="email" type="email" autocomplete="email" required>
+      </label>
+      <label class="grid min-w-0 gap-1.25 font-semibold">Organization
+        <input class="{{ control }}" name="organization" autocomplete="organization">
+      </label>
+      <label class="grid min-w-0 gap-1.25 font-semibold">Website
+        <input class="{{ control }}" name="website" type="text" inputmode="url" autocomplete="url">
+      </label>
+      <p class="text-admin-alert empty:hidden" role="alert"></p>
+      <div class="flex flex-wrap justify-end gap-2.5">
+        <button class="admin-button admin-button--ghost" type="button" data-cancel-contact>Cancel</button>
+        <button class="admin-button admin-button--green" type="submit">Create Contact</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="{{ timerModal }}" aria-labelledby="edit-entry-heading" data-edit-entry-dialog>
+    <form class="grid gap-4">
+      <h2 class="text-3xl" id="edit-entry-heading">Edit Time Entry</h2>
+      <p class="wrap-anywhere empty:hidden" data-entry-summary></p>
+      {% for key, label in { startedAt: "Started", stoppedAt: "Ended" } %}
+        <label class="grid min-w-0 gap-1.25">
+          <span class="text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase">{{ label }}</span>
+          <input class="{{ control }}" type="datetime-local" name="{{ key }}" step="1" required>
+        </label>
+      {% endfor %}
+      <p class="text-admin-alert empty:hidden" role="alert"></p>
+      <div class="flex justify-end gap-2.5">
+        <button class="admin-button admin-button--ghost" type="button" data-cancel-edit>Cancel</button>
+        <button class="admin-button admin-button--green" type="submit">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+  <section class="mt-8">
+    <div class="space-y-8 overflow-x-auto" data-time-days></div>
+    <template data-time-day>
+      <table class="admin-table min-w-240 table-fixed whitespace-nowrap [&_thead_th]:py-2 [&_td]:py-2.5" data-time-table>
+        <caption class="pb-4 text-left text-lg font-bold text-admin-blue"></caption>
+        <colgroup>
+          <col>
+          <col class="w-1/5">
+          <col class="w-1/5">
+          <col class="w-34">
+          <col class="w-34">
+          <col class="w-28">
+          <col class="w-24">
+        </colgroup>
+        <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+          <tr><th>Work</th><th>Project</th><th>Organization</th><th>Started</th><th>Ended</th><th>Duration</th><th><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </template>
+    <template data-inline-time>
+      <button type="button" class="cursor-pointer rounded py-1 tabular-nums hover:text-admin-turquoise hover:underline"></button>
+      <input type="time" required hidden class="box-border h-9 w-full min-w-0 rounded-md border border-admin-border bg-white px-1 text-sm text-admin-navy">
+    </template>
+    <template data-stop-action>
+        <button class="admin-table__action admin-table__action--icon border-admin-alert bg-admin-alert text-white hover:bg-red-800 focus-visible:bg-red-800" type="button" title="Stop Timer" data-stop-entry>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 4h16v16H4z"/></svg>
+        </button>
+    </template>
+    <template data-entry-actions>
+      <div class="admin-table__action-list">
+        <button class="admin-table__action admin-table__action--icon border-green-700 bg-green-700 text-white enabled:hover:bg-green-800 focus-visible:bg-green-800 disabled:border-gray-500 disabled:bg-gray-500" type="button" title="Resume Timer" data-resume>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3v18l16-9z"/></svg>
+        </button>
+        <button class="admin-table__action admin-table__action--icon" type="button" title="More Actions" data-entry-more>
+          <svg class="size-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
+        </button>
+        <div popover class="fixed inset-auto m-0 w-40 rounded-lg border border-admin-border bg-white p-1 text-base text-admin-blue shadow-lg" data-entry-menu>
+          <button class="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 hover:bg-admin-khaki disabled:cursor-default disabled:opacity-40" type="button" aria-haspopup="dialog" data-edit-entry>
+            <svg class="size-4" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Edit
+          </button>
+          <button class="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-admin-alert hover:bg-admin-khaki disabled:cursor-default disabled:opacity-40" type="button" aria-haspopup="dialog" data-delete-entry>
+            <svg class="size-4" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>
+            Delete
+          </button>
+          <p class="px-3 py-2 text-left text-sm whitespace-normal" data-stop-note hidden>Stop the timer to edit or delete this entry.</p>
+        </div>
+      </div>
+    </template>
+    <p role="status" data-time-status></p>
+  </section>
 </section>
 
-<script type="module">
-  import { getUser } from '/admin/js/neon-signup.bundle.js';
-
-  const user = await getUser().catch(() => null);
-  if (!user?.roles?.includes('admin')) window.location.replace('/');
-</script>
+<script type="module" src="/admin/js/time-tracking.js"></script>

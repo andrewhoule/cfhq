@@ -11,10 +11,10 @@ meta_description: Admin contacts list.
 {% from "components/_admin-list-loader.njk" import adminListLoader %}
 
 <section data-admin-audience>
-  {% call pageHeader("", { extraClass: "audience-header", toolbar: true }) %}
-    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+  {% call pageHeader("", { toolbar: true }) %}
+    <div class="flex items-center gap-3 [&>h1]:[text-box:trim-both_cap_alphabetic]">
       {{ pageTitle("Contacts") }}
-      <div class="audience-header__count" hidden><strong data-audience-count>0</strong> people</div>
+      <span class="admin-header-count" role="status" aria-label="Contacts" data-audience-count hidden></span>
     </div>
     <div class="audience-filters flex min-w-0 flex-wrap items-center gap-2">
       <input class="audience-search" type="search" placeholder="Search contacts" aria-label="Search by name, email, or organization" data-audience-search>
@@ -28,6 +28,11 @@ meta_description: Admin contacts list.
         <option value="partially-signed">Partially Signed</option>
         <option value="expired">Expired</option>
         <option value="none">None</option>
+      </select>
+      <select class="w-46" aria-label="Filter by email subscription" data-subscription-filter>
+        <option value="">All subscriptions</option>
+        <option value="subscribed">Subscribed</option>
+        <option value="unsubscribed">Unsubscribed</option>
       </select>
       <details class="audience-columns">
         <summary>
@@ -46,7 +51,7 @@ meta_description: Admin contacts list.
           <label><input type="checkbox" value="subscription" checked data-column-toggle> Subscribed</label>
         </div>
       </details>
-      <button class="admin-list-add" type="button" data-add-record>
+      <button class="admin-button admin-button--green admin-button--toolbar" type="button" data-add-record>
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m4-12v6m-3-3h6"/></svg>
         <span>Add</span>
       </button>
@@ -54,11 +59,12 @@ meta_description: Admin contacts list.
   {% endcall %}
   <div class="audience-error empty:hidden" data-audience-error></div>
   {{ adminListLoader("Loading contacts…") }}
-  <div class="mt-4 pt-4" data-audience-list hidden>
+  <div class="mt-4 overflow-x-auto pt-4" data-audience-list hidden>
     <ul class="mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
-    <table class="admin-table audience-table [&_th]:py-2 [&_td]:py-2">
+    <table class="admin-table audience-table min-w-240 [&_th]:py-2 [&_td]:py-2">
       <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
         <tr>
+          <th class="w-11" scope="col"><span class="sr-only">Notes</span></th>
           <th data-column="firstName" aria-sort="none">
             <button class="audience-table__sort" type="button" data-audience-sort="firstName">First Name</button>
           </th>
@@ -82,9 +88,34 @@ meta_description: Admin contacts list.
       <tbody data-audience-body></tbody>
     </table>
   </div>
+  <template data-note-button>
+    <button type="button" title="View Notes" aria-haspopup="dialog" aria-controls="contact-notes"
+      class="grid size-7 cursor-pointer place-items-center rounded-md bg-transparent text-admin-blue hover:bg-admin-blue/10">
+      <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9zM14 21v-5a2 2 0 0 1 2-2h5M7 8h10M7 12h4"/>
+      </svg>
+    </button>
+  </template>
+  <dialog id="contact-notes" aria-labelledby="contact-notes-title contact-notes-name" closedby="any"
+    class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md translate-x-full overflow-hidden border-0 bg-white p-0 text-admin-navy shadow-xl transition-[translate,display,overlay] transition-discrete duration-300 ease-out open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-admin-navy/40">
+    <div class="flex h-full flex-col">
+      <header class="flex items-start justify-between gap-4 border-b border-admin-border bg-admin-khaki p-6">
+        <div class="min-w-0">
+          <p class="mb-1 text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase" id="contact-notes-title">Notes</p>
+          <h2 class="text-2xl wrap-anywhere" id="contact-notes-name"></h2>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close Notes" autofocus class="grid size-9 cursor-pointer place-items-center rounded-md hover:bg-white">
+            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+          </button>
+        </form>
+      </header>
+      <p class="overflow-y-auto overscroll-contain p-6 leading-relaxed whitespace-pre-wrap wrap-anywhere" data-note-text></p>
+    </div>
+  </dialog>
   <dialog class="audience-edit-modal" aria-labelledby="audience-edit-title" data-edit-modal>
     <form class="audience-edit-form" data-edit-form>
-      <h2 id="audience-edit-title" data-edit-title>Edit contact</h2>
+      <h2 class="text-3xl" id="audience-edit-title" data-edit-title>Edit contact</h2>
       <div class="audience-edit-form__fields">
         <div class="audience-edit-form__field"><label for="edit-first-name">First name</label><input id="edit-first-name" name="firstName" autocomplete="given-name"></div>
         <div class="audience-edit-form__field"><label for="edit-last-name">Last name</label><input id="edit-last-name" name="lastName" autocomplete="family-name"></div>
@@ -109,8 +140,8 @@ meta_description: Admin contacts list.
       </div>
       <div class="audience-edit-form__error" data-edit-error aria-live="polite"></div>
       <div class="audience-edit-form__actions">
-        <button type="button" data-edit-cancel>Cancel</button>
-        <button class="inline-flex cursor-pointer items-center gap-2 border-0 bg-admin-blue px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-admin-navy disabled:cursor-default disabled:opacity-75" type="submit" data-edit-save>Save</button>
+        <button class="admin-button admin-button--ghost" type="button" data-edit-cancel>Cancel</button>
+        <button class="admin-button admin-button--green" type="submit" data-edit-save>Save</button>
       </div>
     </form>
   </dialog>
@@ -121,6 +152,8 @@ meta_description: Admin contacts list.
 
 
 <script type="module">
+  import { initContactNotes } from '/admin/js/contact-notes.js';
+  import { setSidebarAction } from '/admin/js/admin-navigation.js';
   import { renderFilterChips } from '/admin/js/filter-chips.js';
   import { getMaintenanceStatus, maintenanceStatusLabel } from '/admin/js/maintenance-status.js';
   import { matchesListSearch } from '/admin/js/admin-list-search.js';
@@ -136,10 +169,12 @@ meta_description: Admin contacts list.
     const listLoader = gate.querySelector('[data-list-loader]');
     const audienceList = gate.querySelector('[data-audience-list]');
     const bodyEl = gate.querySelector('[data-audience-body]');
+    const addNoteButton = initContactNotes(gate);
     const countEl = gate.querySelector('[data-audience-count]');
     const searchInput = gate.querySelector('[data-audience-search]');
     const tagFilterEl = gate.querySelector('[data-audience-tag-filter]');
     const maintenanceFilterEl = gate.querySelector('[data-maintenance-filter]');
+    const subscriptionFilterEl = gate.querySelector('[data-subscription-filter]');
     const activeFiltersEl = gate.querySelector('[data-active-filters]');
     const sortButtons = [...gate.querySelectorAll('[data-audience-sort]')];
     const columnToggles = [...gate.querySelectorAll('[data-column-toggle]')];
@@ -194,7 +229,7 @@ meta_description: Admin contacts list.
 
     const renderAudience = (people) => {
       bodyEl.innerHTML = '';
-      countEl.textContent = people.length.toString();
+      countEl.textContent = people.length.toLocaleString();
 
       people.forEach((person) => {
         const personIndex = audience.indexOf(person);
@@ -221,6 +256,7 @@ meta_description: Admin contacts list.
         row.tabIndex = 0;
         row.setAttribute('aria-label', `View details for ${personName || person.organization || person.email || 'contact'}`);
         row.innerHTML = `
+          <td></td>
           <td data-column="firstName">${escapeHtml(person.firstName)}</td>
           <td data-column="lastName">${escapeHtml(person.lastName)}</td>
           <td data-column="email">${emailLink}</td>
@@ -247,6 +283,7 @@ meta_description: Admin contacts list.
           const fullValue = cell.textContent.trim();
           if (fullValue) cell.title = fullValue;
         });
+        addNoteButton(row.cells[0], person, personName);
         bodyEl.appendChild(row);
       });
 
@@ -343,10 +380,12 @@ meta_description: Admin contacts list.
       populateEditTags();
       editErrorEl.textContent = '';
       editModal.showModal();
+      setSidebarAction('add');
     };
 
     const closeEditModal = () => {
       editModal.close();
+      if (isCreating) setSidebarAction();
       editingIndex = null;
       isCreating = false;
       editErrorEl.textContent = '';
@@ -409,6 +448,10 @@ meta_description: Admin contacts list.
         ? audience.filter((person) => Array.isArray(person.tags) && person.tags.includes(selectedTag))
         : audience;
       filteredAudience = filteredAudience.filter((person) => matchesListSearch([person.firstName, person.lastName, person.email, person.organization], searchQuery));
+      if (subscriptionFilterEl.value) {
+        const unsubscribed = subscriptionFilterEl.value === 'unsubscribed';
+        filteredAudience = filteredAudience.filter(person => (person.unsubscribed === true) === unsubscribed);
+      }
       if (selectedMaintenanceStatus) {
         filteredAudience = filteredAudience.filter((person) => {
           const status = getMaintenanceStatus(person);
@@ -433,6 +476,7 @@ meta_description: Admin contacts list.
         ['Search', searchInput],
         ['Tag', tagFilterEl],
         ['Maintenance', maintenanceFilterEl],
+        ['Subscription', subscriptionFilterEl],
       ], applyFilters);
     };
 
@@ -453,7 +497,7 @@ meta_description: Admin contacts list.
         populateTagFilter(audience);
         applyFilters();
         audienceList.hidden = false;
-        countEl.parentElement.hidden = false;
+        countEl.hidden = false;
       } finally {
         listLoader.hidden = true;
       }
@@ -487,6 +531,7 @@ meta_description: Admin contacts list.
 
     tagFilterEl.addEventListener('change', applyFilters);
     maintenanceFilterEl.addEventListener('change', applyFilters);
+    subscriptionFilterEl.addEventListener('change', applyFilters);
     searchInput.addEventListener('input', applyFilters);
 
     addRecordButton.addEventListener('click', openAddModal);
@@ -525,7 +570,7 @@ meta_description: Admin contacts list.
         return;
       }
 
-      if (event.target.closest('a')) return;
+      if (event.target.closest('a, button')) return;
       const row = event.target.closest('tr[data-record-index]');
       if (row) window.location.href = row.dataset.detailUrl;
     });

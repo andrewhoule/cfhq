@@ -23,11 +23,11 @@ meta_description: Create a maintenance agreement.
         </button>
       </h1>
       <div class="flex min-w-0 flex-wrap items-baseline gap-2">
-        <button class="inline-flex cursor-pointer items-center justify-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10 disabled:cursor-default disabled:opacity-55" type="button" disabled data-save-pdf>
+        <button class="admin-button admin-button--ghost" type="button" disabled data-save-pdf>
           <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h6M8 14h2a1.5 1.5 0 0 1 0 3H8v-3Zm6 0h1a2 2 0 0 1 0 4h-1v-4Zm5 0h-2v4m0-2h2"/></svg>
           Save As PDF
         </button>
-        <button class="inline-flex cursor-pointer items-center justify-center gap-2 border border-solid border-transparent bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="button" disabled data-save-draft>
+        <button class="admin-button" type="button" disabled data-save-draft>
           <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h10V3M7 21v-7h10v7"/></svg>
           Save Draft
         </button>
@@ -35,16 +35,14 @@ meta_description: Create a maintenance agreement.
     {% endcall %}
     {% include "components/_admin-flash.njk" %}
 
-    {% set fieldsetClass = "min-w-0 rounded-lg border border-solid border-admin-blue/45 px-5 pt-3 pb-5" %}
-    {% set legendClass = "-mx-2 px-2 text-[0.82rem] font-bold uppercase tracking-[0.06em] text-admin-blue" %}
     {% set detailControl = "box-border min-w-0 w-full rounded-md border border-solid border-[#a5a5a5] bg-white px-2.75 py-2.25 font-admin-body text-base font-normal text-admin-navy" %}
     <form class="mt-4 grid max-w-212 gap-4 pt-4" id="maintenance-agreement-form" data-maintenance-agreement-form>
-      <fieldset class="m-0 grid gap-4 {{ fieldsetClass }}">
-        <legend class="{{ legendClass }}">Details</legend>
+      <fieldset class="m-0 grid gap-4">
+        <legend>Details</legend>
         <div class="grid min-w-0 gap-1.25 font-semibold">
           <label for="maintenance-agreement-recipient">Contact <span class="text-admin-alert" aria-hidden="true">*</span></label>
           <div class="relative min-w-0" data-recipient-picker>
-            <input class="{{ detailControl }} pr-10" id="maintenance-agreement-recipient" name="recipient" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="maintenance-agreement-options" placeholder="Loading contacts…" required disabled data-recipient-search>
+            <input class="{{ detailControl }} pr-10" id="maintenance-agreement-recipient" name="recipient" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="maintenance-agreement-options" placeholder="Search by name or organization" required disabled data-recipient-search>
             <button class="absolute inset-y-0 right-0 grid w-10 cursor-pointer place-items-center rounded-md text-admin-blue disabled:cursor-default" type="button" aria-label="Browse Contacts" aria-expanded="false" aria-controls="maintenance-agreement-options" disabled data-recipient-toggle>
               <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -53,7 +51,6 @@ meta_description: Create a maintenance agreement.
               <p class="m-0 px-3 py-2" role="status" hidden data-recipient-no-results>No matching contacts.</p>
             </div>
           </div>
-          <small class="font-normal">Select the contact who will receive this agreement.</small>
         </div>
 
         <div class="grid min-w-0 gap-1.25 font-semibold [&[hidden]]:hidden" data-template-field hidden>
@@ -74,8 +71,8 @@ meta_description: Create a maintenance agreement.
       </fieldset>
     </form>
 
-    <fieldset class="mt-6 max-w-212 {{ fieldsetClass }}">
-      <legend class="{{ legendClass }}">Agreement</legend>
+    <fieldset class="mt-6 max-w-212">
+      <legend>Agreement</legend>
       <article class="box-border min-w-0 wrap-anywhere bg-white p-6 text-base leading-relaxed text-admin-navy shadow-sm sm:p-10" data-agreement-preview>
         <img class="mb-9 block w-45" src="/admin/img/admin-logo.svg" alt="Craft and Function">
         <h2 class="m-0 mb-7 text-2xl">Ongoing Maintenance Agreement</h2>
@@ -110,7 +107,7 @@ meta_description: Create a maintenance agreement.
     </fieldset>
 
     <div class="mt-6 flex max-w-212 flex-wrap items-center gap-3">
-      <button class="inline-flex cursor-pointer items-center gap-2 rounded-(--button-radius) border-0 bg-[#15803d] px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-[#166534] disabled:cursor-default disabled:opacity-55" type="button" disabled data-send-agreement>
+      <button class="admin-button admin-button--green" type="button" disabled data-send-agreement>
         Send Agreement
       </button>
     </div>
@@ -122,7 +119,7 @@ meta_description: Create a maintenance agreement.
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
-  import { createContactPicker } from '/admin/js/contact-picker.js';
+  import { contactLabel, createContactPicker } from '/admin/js/contact-picker.js';
   import { createMaintenanceAgreementEditor, defaultAgreementTerms } from '/admin/js/maintenance-agreement-editor.bundle.js';
 
   window.addEventListener('load', () => {
@@ -157,16 +154,7 @@ meta_description: Create a maintenance agreement.
       status.dataset.error = isError ? 'true' : 'false';
     };
 
-    const getRecipientLabel = (person) => {
-      const name = `${person.firstName || ''} ${person.lastName || ''}`.trim();
-      const identity = name || person.organization || person.email;
-      const details = [];
-      if (person.organization && person.organization !== identity) details.push(person.organization);
-      if (person.email && person.email !== identity) details.push(person.email);
-      return details.length ? `${identity} — ${details.join(' — ')}` : identity;
-    };
-
-    const recipientPicker = createContactPicker(page.querySelector('[data-recipient-picker]'), getRecipientLabel);
+    const recipientPicker = createContactPicker(page.querySelector('[data-recipient-picker]'));
     const loadTemplates = async () => {
       const response = await fetch('/.netlify/functions/maintenance-agreement-templates');
       if (!response.ok) throw new Error('Unable to load agreement templates.');
@@ -210,9 +198,9 @@ meta_description: Create a maintenance agreement.
       if (!response.ok) throw new Error('Unable to load contacts.');
 
       const audience = await response.json();
-      return (Array.isArray(audience) ? audience : [])
+      return (Array.isArray(audience) ? audience : audience.contacts || [])
         .filter((person) => String(person.email || '').trim())
-        .sort((a, b) => getRecipientLabel(a).localeCompare(getRecipientLabel(b)));
+        .sort((a, b) => contactLabel(a).localeCompare(contactLabel(b)));
     };
 
     const formatDate = (date) => new Intl.DateTimeFormat('en-US', {

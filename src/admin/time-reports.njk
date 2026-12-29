@@ -1,0 +1,82 @@
+---
+permalink: /time/reports/
+title: Reports
+layout: layouts/admin.njk
+meta_description: Review tracked time by project and date.
+---
+
+{% from "chrome/_header.njk" import pageHeader %}
+{% from "components/_admin-list-loader.njk" import adminListLoader %}
+{% set label = "grid min-w-0 gap-1.5 text-[0.78rem] font-bold tracking-[0.05em] text-[#5a5a5a] uppercase" %}
+{% set control = "h-11 w-full min-w-0 rounded-lg border border-solid border-[#c9c9c9] bg-white px-3 font-admin-body text-base font-normal tracking-normal text-admin-navy normal-case" %}
+
+<section data-time-reports>
+  {% call pageHeader(title, { toolbar: true }) %}
+    <div class="grid w-full min-w-0 grid-cols-2 max-[360px]:[&_input]:px-1 max-[360px]:[&_input]:text-sm gap-2 lg:max-w-178 min-[1120px]:w-auto min-[1120px]:flex-1 lg:grid-cols-[9rem_10rem_10rem_minmax(0,1fr)]">
+      <label class="{{ label }}">Time Period
+        <select class="{{ control }}" data-period>
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="last-week">Last Week</option>
+          <option value="month" selected>This Month</option>
+          <option value="last-month">Last Month</option>
+          <option value="year">This Year</option>
+          <option value="custom">Custom Range</option>
+        </select>
+      </label>
+      <label class="{{ label }}">From
+        <input class="{{ control }}" type="date" required data-from>
+      </label>
+      <label class="{{ label }}">Through
+        <input class="{{ control }}" type="date" required data-through>
+      </label>
+      <label class="{{ label }}">Project
+        <select class="{{ control }}" data-project>
+          <option value="">All Projects</option>
+          <option value="none">No Project</option>
+        </select>
+      </label>
+    </div>
+  {% endcall %}
+  {{ adminListLoader("Loading tracked time…") }}
+  <div class="mt-8 grid gap-6">
+    <ul class="flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
+    <p class="empty:hidden" role="status" data-report-status></p>
+    <div class="grid gap-6" data-results hidden>
+      <figure class="@container relative mx-auto aspect-square w-full max-w-72" data-chart>
+        <svg class="size-full" viewBox="0 0 240 240" role="group" aria-label="Time by Project">
+          <circle cx="120" cy="120" r="98" fill="none" stroke-width="30" class="stroke-admin-border"/>
+          <g fill="none" stroke-width="30" data-segments></g>
+        </svg>
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+          <h2 class="sr-only">Total Time Tracked</h2>
+          <p class="text-[clamp(1rem,10cqw,1.8rem)] font-bold text-admin-blue tabular-nums" data-total aria-live="polite"></p>
+        </div>
+        <div class="pointer-events-none absolute inset-x-0 z-10 mx-auto w-fit max-w-full rounded-lg border border-admin-border bg-white px-4 py-2 text-sm shadow-lg" role="tooltip" data-slice-info hidden>
+          <p class="wrap-anywhere" data-slice-name></p>
+          <p class="pl-5 tabular-nums" data-slice-time></p>
+        </div>
+      </figure>
+      <table class="admin-table [&_th]:py-2 [&_td]:py-2.5" hidden>
+        <thead class="[&_th]:border-b-0 [&_th]:bg-[#e5ded7]">
+          <tr><th scope="col">Project</th><th scope="col">Entries</th><th scope="col">Time Tracked</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <template data-entry-toggle>
+        <button type="button" aria-expanded="false" class="group inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-md text-admin-turquoise hover:underline">
+          <span></span>
+          <svg class="size-4 group-aria-expanded:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </template>
+      <template data-entry-detail>
+        <li class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_1fr_auto]">
+          <span class="col-span-full wrap-anywhere sm:col-auto" data-description></span>
+          <span class="text-sm text-admin-navy/75" data-range></span>
+          <span class="font-semibold tabular-nums" data-duration></span>
+        </li>
+      </template>
+    </div>
+  </div>
+</section>
+<script type="module" src="/admin/js/time-reports.js"></script>

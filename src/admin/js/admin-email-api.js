@@ -1,6 +1,7 @@
-export async function requestEmailAdmin(body, { settingsOnly = false, statsId, signal } = {}) {
+export async function requestEmailAdmin(body, { settingsOnly = false, latestStats = false, statsId, signal } = {}) {
   const url = new URL('/.netlify/functions/admin-emails', window.location.origin);
   if (settingsOnly) url.searchParams.set('view', 'settings');
+  else if (latestStats) url.searchParams.set('view', 'latest-stats');
   else if (statsId) {
     url.searchParams.set('view', 'stats');
     url.searchParams.set('id', statsId);

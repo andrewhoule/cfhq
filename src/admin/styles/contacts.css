@@ -1,4 +1,4 @@
-:where([data-admin-view="/contacts/"], [data-admin-maintenance-agreements]) {
+:where([data-admin-view="/contacts/"], [data-projects], [data-admin-maintenance-agreements]) {
   .audience-search {
     @apply box-border h-11 w-48 max-w-full py-2 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
   }
@@ -32,15 +32,7 @@
   }
 }
 
-:where([data-admin-view="/contacts/"]) {
-  .audience-header__count {
-    @apply text-[#4a4a4a] text-lg font-normal leading-[1.4];
-  }
-
-  .audience-header__count strong {
-    @apply font-[inherit];
-  }
-
+:where([data-admin-view="/contacts/"], [data-projects]) {
   .audience-error {
     @apply text-[#b00020] font-semibold mb-3;
   }
@@ -184,14 +176,6 @@
 
   .audience-edit-form__actions {
     @apply flex justify-end gap-2.5;
-  }
-
-  .audience-edit-form__actions button {
-    @apply py-2.75 px-5 border border-solid border-admin-blue bg-white text-admin-blue [font:inherit] font-semibold cursor-pointer;
-  }
-
-  .audience-edit-form__actions button[type="submit"] {
-    @apply bg-admin-blue text-white;
   }
 
   .audience-edit-form__error {

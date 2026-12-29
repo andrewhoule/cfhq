@@ -170,11 +170,22 @@ and Agreement Templates, grant the sync role only the columns listed in
 `db/maintenance-sync-reader.sql`. Production signing tokens and hashes are
 excluded. Restart Netlify Dev, sign in as a development admin, and choose
 **Sync From Production** above **Log Out** in the sidebar. After confirmation,
-contacts, campaigns, sender settings, agreements, and agreement templates are
+contacts, campaigns, sender settings, agreements, agreement templates, projects, and time entries are
 replaced together in one development transaction. The page reloads on success.
 This requires `EMAIL_CAMPAIGN_STORAGE=neon`.
 Use **Send Test** to deliver a message from a development admin configured for
 sync. The campaign scheduler skips Netlify Dev.
+
+## Projects and time tracking
+
+After the contacts table exists, apply `db/migrations/013_create_projects.sql`,
+`db/migrations/014_project_budget.sql`, `db/migrations/015_time_entries.sql`, and
+`db/migrations/016_project_color.sql`
+in order in each environment. Run `db/time-sync-reader.sql` on production to
+grant the sync reader access to these columns. Sync replaces local projects
+and time entries, including running timers, in the same transaction as contacts.
+Timers belong to the admin who started them. A copied timer retains its source
+user ID and never updates the production timer.
 
 ## Agreement templates
 

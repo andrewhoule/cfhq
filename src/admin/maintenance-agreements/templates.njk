@@ -13,7 +13,7 @@ meta_description: Create and manage maintenance agreement templates.
   </nav>
   {% call pageHeader("Agreement Templates", { actions: true }) %}
     <div class="flex min-w-0 flex-wrap items-center gap-2">
-      <button class="admin-list-add rounded-(--button-radius)" type="button" data-create-template>
+      <button class="admin-button admin-button--green admin-button--toolbar" type="button" data-create-template>
       <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
       Create Template
       </button>
@@ -42,8 +42,8 @@ meta_description: Create and manage maintenance agreement templates.
       <div class="min-h-64 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_li]:mb-0 [&_li_p]:mb-0 [&_li_p]:mt-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-template-editor></div>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button class="inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55" type="submit" data-save-template>Save Template</button>
-      <button class="inline-flex rounded-(--button-radius) cursor-pointer items-center gap-2 border border-solid border-admin-blue bg-transparent px-4 py-2 text-sm font-semibold text-admin-blue hover:bg-admin-blue/10" type="button" data-cancel-template>Cancel</button>
+      <button class="admin-button" type="submit" data-save-template>Save Template</button>
+      <button class="admin-button admin-button--ghost" type="button" data-cancel-template>Cancel</button>
     </div>
   </form>
 </section>

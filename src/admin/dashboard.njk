@@ -14,8 +14,7 @@ meta_description: Admin dashboard.
 ] %}
 
 <section data-admin-dashboard>
-  {{ pageHeader("Dashboard", { heading: { font: "m-0 font-admin-heading font-black", classes: "leading-tight text-admin-blue" } }) }}
-  <div class="mb-4 text-sm font-semibold text-red-800 empty:hidden" data-admin-message></div>
+  {{ pageHeader("Dashboard") }}
   <div class="mt-8 grid max-w-7xl grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-5">
     {% for card in cards %}
       <a class="block rounded-2xl border border-admin-border bg-white p-6 text-admin-navy no-underline shadow-sm transition-colors duration-200 hover:shadow-[0_0_0_2px_var(--color-admin-tangerine)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-blue motion-safe:transition motion-safe:hover:-translate-y-0.5 sm:p-7" href="{{ card.href }}">
@@ -31,33 +30,20 @@ meta_description: Admin dashboard.
       </a>
     {% endfor %}
   </div>
+  <section class="mt-5 max-w-7xl rounded-2xl border border-admin-border bg-white p-6 shadow-sm sm:p-7" aria-labelledby="latest-email-title" data-latest-email>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-2xl leading-snug" id="latest-email-title">Latest Email Sent</h2>
+      <a class="text-admin-turquoise underline hover:text-admin-tangerine" href="/emails/manage/">View Emails</a>
+    </div>
+    <div class="mt-3 grid gap-1 wrap-anywhere" data-email-details hidden>
+      <p class="text-lg font-semibold" data-email-name></p>
+      <p class="text-sm text-admin-navy/70" data-email-date></p>
+    </div>
+    <div data-metrics hidden>
+      {% include "./emails/stats.inc" %}
+    </div>
+    <p class="mt-4 text-sm text-admin-navy/75" role="status" data-stats-status>Loading email stats…</p>
+  </section>
 </section>
 
-<script type="module">
-  import { getUser } from '/admin/js/neon-signup.bundle.js';
-
-  window.addEventListener('load', () => {
-    const gate = document.querySelector('[data-admin-dashboard]');
-    if (!gate) return;
-
-    const messageEl = gate.querySelector('[data-admin-message]');
-
-    const setMessage = (text) => {
-      messageEl.textContent = text || '';
-    };
-
-    const loadSession = async () => {
-      const user = await getUser();
-      if (!user?.roles?.includes('admin')) {
-        window.location.href = '/';
-        return;
-      }
-
-    };
-
-    loadSession().catch(() => {
-      setMessage('Session expired. Please sign in again.');
-      window.location.href = '/';
-    });
-  });
-</script>
+<script type="module" src="/admin/js/dashboard.js"></script>

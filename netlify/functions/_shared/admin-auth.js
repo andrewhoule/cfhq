@@ -38,14 +38,19 @@ export const getAdminIdentity = async (request) => {
   return { id: user.id, email: user.email, sessionId: session.id };
 };
 
-export const requireAdmin = async (request, { checkOrigin = false } = {}) => {
+export const requireAdminIdentity = async (request, { checkOrigin = false } = {}) => {
   if (checkOrigin && !sameOrigin(request)) {
     return new Response("Forbidden", { status: 403 });
   }
 
   const identity = await getAdminIdentity(request);
   if (identity instanceof Response) return identity;
-  return await adminAccessGranted(request, identity) ? null : new Response("Two-factor authentication required.", { status: 401 });
+  return await adminAccessGranted(request, identity) ? identity : new Response("Two-factor authentication required.", { status: 401 });
+};
+
+export const requireAdmin = async (request, options) => {
+  const result = await requireAdminIdentity(request, options);
+  return result instanceof Response ? result : null;
 };
 
 export const toLegacyEvent = async (request) => ({

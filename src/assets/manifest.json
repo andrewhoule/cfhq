@@ -2,7 +2,7 @@
     "name": "Craft and Function",
     "short_name": "Craft and Function",
     "icons": [{
-        "src": "google-touch-icon.png",
+        "src": "/assets/google-touch-icon.png",
         "sizes": "512x512"
     }],
     "background_color": "#21303c",

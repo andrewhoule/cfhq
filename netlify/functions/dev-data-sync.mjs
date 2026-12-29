@@ -11,8 +11,12 @@ const json = (body, status = 200) => Response.json(body, {
 const endpoint = (url) => new URL(url).hostname.replace(/-pooler\./, ".");
 
 async function syncAll(source, target) {
+  // Production may still be awaiting the color migration and reader grant.
+  const [colorColumn] = await source`
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'projects' AND column_name = 'color'`;
   // Read one consistent snapshot before changing any development records.
-  const [contacts, [campaign], agreements, templates] = await source.transaction([
+  const [contacts, [campaign], agreements, templates, projects, entries] = await source.transaction([
     source`SELECT to_jsonb(contact) AS contact FROM public.audience_contacts AS contact`,
     source`SELECT state FROM public.email_campaign_state WHERE singleton`,
     source`SELECT to_jsonb(agreement) AS agreement FROM (
@@ -24,6 +28,10 @@ async function syncAll(source, target) {
     source`SELECT id, name, terms_content, updated_at, is_default
       FROM public.maintenance_agreement_templates
       ORDER BY (id = 'hourly-maintenance') DESC, name, id`,
+    colorColumn
+      ? source`SELECT id, name, color, contact_id, budgeted_hours, created_at, updated_at FROM public.projects`
+      : source`SELECT id, name, '#0f766e' AS color, contact_id, budgeted_hours, created_at, updated_at FROM public.projects`,
+    source`SELECT id, user_id, project_id, description, started_at, stopped_at FROM public.time_entries`,
   ], { readOnly: true, isolationLevel: "RepeatableRead" });
 
   const state = campaign?.state;
@@ -47,12 +55,21 @@ async function syncAll(source, target) {
 
   await target.transaction([
     target`LOCK TABLE public.audience_contacts, public.email_campaign_state,
-      public.maintenance_agreements, public.maintenance_agreement_templates IN SHARE ROW EXCLUSIVE MODE`,
+      public.maintenance_agreements, public.maintenance_agreement_templates,
+      public.projects, public.time_entries IN SHARE ROW EXCLUSIVE MODE`,
+    target`DELETE FROM public.time_entries`,
+    target`DELETE FROM public.projects`,
     target`DELETE FROM public.maintenance_agreements`,
     target`DELETE FROM public.maintenance_agreement_templates`,
     target`DELETE FROM public.audience_contacts`,
     target`INSERT INTO public.audience_contacts
       SELECT * FROM jsonb_populate_recordset(NULL::public.audience_contacts, ${contactData}::jsonb)`,
+    target`INSERT INTO public.projects (id, name, color, contact_id, budgeted_hours, created_at, updated_at)
+      SELECT id, name, color, contact_id, budgeted_hours, created_at, updated_at
+      FROM jsonb_populate_recordset(NULL::public.projects, ${JSON.stringify(projects)}::jsonb)`,
+    target`INSERT INTO public.time_entries (id, user_id, project_id, description, started_at, stopped_at)
+      SELECT id, user_id, project_id, description, started_at, stopped_at
+      FROM jsonb_populate_recordset(NULL::public.time_entries, ${JSON.stringify(entries)}::jsonb)`,
     target`INSERT INTO public.email_campaign_state (state, next_send_at)
       VALUES (${JSON.stringify(state)}::jsonb, ${nextCampaignSend(state)})
       ON CONFLICT (singleton) DO UPDATE
@@ -68,6 +85,7 @@ async function syncAll(source, target) {
   return {
     contacts: contacts.length, emails: state.emails.length,
     agreements: agreements.length, templates: templates.length,
+    projects: projects.length, timeEntries: entries.length,
   };
 }
 
@@ -99,6 +117,9 @@ export default async (request) => {
     return json({ counts });
   } catch (error) {
     console.error("Development sync failed.", scope, error.code || error.name);
+    if (error.code === "42P01" || error.code === "42703") {
+      return json({ error: "Sync requires the latest database migrations in both environments. No changes were made." }, 503);
+    }
     if (error.code === "42501") {
       return json({ error: "Sync failed. Check read access in production and write access in development." }, 403);
     }

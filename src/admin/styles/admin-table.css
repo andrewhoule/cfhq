@@ -65,25 +65,3 @@
 .admin-table__action:disabled {
   @apply opacity-55 cursor-default;
 }
-
-.admin-list-add {
-  @apply box-border inline-flex h-11 cursor-pointer items-center gap-1.75 border border-solid border-admin-blue bg-admin-blue px-3.5 py-2.25 text-base font-semibold text-white;
-}
-
-.admin-list-add:hover:where(:not(:disabled)),
-.admin-list-add:focus-visible {
-  @apply bg-admin-navy;
-}
-
-.admin-list-add--ghost {
-  @apply bg-transparent text-admin-blue;
-}
-
-.admin-list-add--ghost:not(:disabled):hover,
-.admin-list-add--ghost:focus-visible {
-  @apply bg-admin-blue/10;
-}
-
-.admin-list-add--ghost:disabled {
-  @apply cursor-default bg-transparent opacity-55;
-}

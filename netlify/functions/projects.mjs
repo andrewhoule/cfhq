@@ -1,0 +1,83 @@
+import { neon } from "@neondatabase/serverless";
+import { requireAdmin } from "./_shared/admin-auth.js";
+
+const json = (data, status = 200) => Response.json(data, {
+  status,
+  headers: { "Cache-Control": "no-store" },
+});
+
+function database() {
+  const { DATABASE_URL, NETLIFY_DEV, NEON_BRANCH } = process.env;
+  if (!DATABASE_URL || (NETLIFY_DEV === "true" && NEON_BRANCH !== "development")) {
+    throw new Error("Configure the Neon database for this environment.");
+  }
+  return neon(DATABASE_URL);
+}
+
+export default async request => {
+  const listing = request.method === "GET";
+  const editing = request.method === "PUT";
+  if (!listing && !editing && request.method !== "POST") return new Response(null, {
+    status: 405,
+    headers: { Allow: "GET, POST, PUT" },
+  });
+  const authError = await requireAdmin(request, { checkOrigin: !listing });
+  if (authError) return authError;
+
+  try {
+    const sql = database();
+    const timeSpent = sql`(
+      SELECT coalesce(sum(extract(epoch FROM stopped_at - started_at) * 1000), 0)::float8
+      FROM time_entries
+      WHERE project_id = projects.id AND stopped_at IS NOT NULL
+    ) AS "timeSpentMs"`;
+    if (listing) {
+      const projects = await sql`
+        SELECT id, name, color, contact_id AS "contactId", budgeted_hours::float8 AS "budgetedHours", created_at AS "createdAt", ${timeSpent}
+        FROM projects ORDER BY created_at DESC, id
+      `;
+      return json({ projects });
+    }
+
+    const input = await request.json();
+    const name = typeof input.name === "string" ? input.name.trim() : "";
+    const contactId = input.contactId;
+    const color = input.color ?? null;
+    if (color !== null && (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color))) {
+      return json({ error: "Choose a valid project color." }, 400);
+    }
+    if (!name) return json({ error: "Enter a project title." }, 400);
+    if (name.length > 120) return json({ error: "Project titles must be 120 characters or fewer." }, 400);
+    const validId = value => typeof value === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value);
+    if (editing && !validId(input.id)) return json({ error: "Invalid project ID." }, 400);
+    if (!validId(contactId)) {
+      return json({ error: "Choose a contact." }, 400);
+    }
+    const budgetedHours = input.budgetedHours ?? null;
+    if (budgetedHours !== null && (!Number.isFinite(budgetedHours) || budgetedHours < 0)) {
+      return json({ error: "Enter zero or more hours for Time Budgeted." }, 400);
+    }
+    if (editing) {
+      const [project] = await sql`
+        UPDATE projects
+        SET name = ${name}, color = coalesce(${color}, color), contact_id = ${contactId}, budgeted_hours = ${budgetedHours}, updated_at = now()
+        WHERE id = ${input.id}
+        RETURNING id, name, color, contact_id AS "contactId", budgeted_hours::float8 AS "budgetedHours", created_at AS "createdAt", ${timeSpent}
+      `;
+      if (!project) return json({ error: "That project could not be found." }, 404);
+      return json({ project });
+    }
+    const [project] = await sql`
+      INSERT INTO projects (name, color, contact_id, budgeted_hours)
+      SELECT ${name}, ${color ?? "#0f766e"}, id, ${budgetedHours} FROM audience_contacts WHERE id = ${contactId}
+      RETURNING id, name, color, contact_id AS "contactId", budgeted_hours::float8 AS "budgetedHours", created_at AS "createdAt", ${timeSpent}
+    `;
+    if (!project) return json({ error: "That contact could not be found." }, 404);
+    return json({ project }, 201);
+  } catch (error) {
+    if (error.code === "23503") return json({ error: "That contact could not be found." }, 404);
+    console.error("Projects request failed.", request.method, error.code || error.name);
+    if (listing) return json({ error: "Unable to load projects. Please try again." }, 500);
+    return json({ error: "Unable to save the project. Please try again." }, 500);
+  }
+};

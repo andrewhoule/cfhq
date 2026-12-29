@@ -3,6 +3,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(base);
 @import "../../assets/css/atoms/_button-radius.css";
+@import "./buttons.css";
 @import "./admin-table.css" layer(components);
 @import "./tag-picker.css" layer(components);
 @import "./login.css" layer(components);
@@ -23,7 +24,23 @@
 }
 
 [data-list-loader]:not([hidden]) {
-  @apply fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-white px-6 text-center text-admin-blue;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 3);
+  background: var(--color-admin-khaki);
+  padding-inline: calc(var(--spacing) * 6);
+  text-align: center;
+  color: var(--color-admin-blue);
 }
 
 [data-list-loader] > span:last-child {
@@ -32,14 +49,6 @@
 
 [data-admin-spinner] {
   @apply size-10 shrink-0 text-admin-turquoise motion-safe:animate-spin;
-}
-
-button:disabled {
-  cursor: inherit;
-}
-
-[data-confirm-button][data-delete] {
-  @apply bg-admin-alert enabled:hover:bg-admin-alert-dark;
 }
 
 @font-face {
@@ -107,13 +116,44 @@ button:disabled {
 }
 
 @layer components {
+  fieldset:has(> legend) {
+    @apply m-0 min-w-0 rounded-lg border border-solid border-admin-blue/45 px-5 pt-3 pb-5;
+  }
+
+  fieldset > legend {
+    @apply -mx-2 px-2 text-[0.78rem] font-bold tracking-[0.05em] text-[#5a5a5a] uppercase;
+  }
+
   .admin-page-header {
     padding-bottom: 36px;
     position: relative;
   }
 
-  .admin-page-header > * {
-    @apply self-baseline;
+  @media screen {
+    .admin-page-header {
+      @apply sticky top-0 z-20 -mt-4 bg-admin-khaki pt-4;
+    }
+
+    [data-admin-view] > section > .admin-page-header:first-child {
+      /* Leave 28px above the row, matching the space before the 8px divider. */
+      @apply -mt-9;
+    }
+
+    html:has(.admin-page-header) {
+      @apply scroll-pt-40;
+    }
+  }
+
+  .admin-sidebar-menu a[aria-current="page"] {
+    @apply font-semibold;
+  }
+
+  .admin-header-count:not([hidden]) {
+    @apply inline-grid aspect-square w-max min-w-7 shrink-0 place-items-center rounded-full bg-admin-turquoise px-1.25 text-[13px] leading-none font-semibold text-white tabular-nums;
+  }
+
+  .admin-page-header h1 {
+    @apply leading-none;
   }
 
   .admin-page-header::after {

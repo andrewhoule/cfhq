@@ -1,0 +1,37 @@
+/* The shared confirmation dialog lives outside the admin template directory. */
+.admin-button,
+[data-admin-confirmation] button {
+  @apply box-border inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-(--button-radius) border border-solid border-transparent px-4 py-1.75 text-sm leading-5 font-semibold no-underline;
+}
+
+.admin-button {
+  @apply bg-admin-blue text-white hover:bg-admin-navy focus-visible:bg-admin-navy;
+}
+
+.admin-button--green,
+[data-admin-confirmation] [data-confirm-button] {
+  @apply bg-green-700 text-white hover:bg-green-800 focus-visible:bg-green-800;
+}
+
+.admin-button--ghost,
+[data-admin-confirmation] button[value="cancel"] {
+  @apply border-admin-blue bg-transparent text-admin-blue hover:bg-admin-blue/10 focus-visible:bg-admin-blue/10;
+}
+
+.admin-button--danger,
+[data-admin-confirmation] [data-confirm-button][data-delete] {
+  @apply bg-red-700 text-white hover:bg-red-800 focus-visible:bg-red-800;
+}
+
+.admin-button--toolbar {
+  @apply min-h-11 px-3.5 py-2.25 text-base leading-6;
+}
+
+.admin-button[hidden],
+[data-admin-confirmation] button[hidden] {
+  @apply hidden;
+}
+
+button:disabled {
+  @apply cursor-not-allowed opacity-40;
+}

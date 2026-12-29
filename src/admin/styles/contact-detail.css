@@ -3,10 +3,6 @@
     @apply inline-block mb-3;
   }
 
-  .audience-detail-header h1 {
-    @apply m-[0] text-[clamp(1.8rem,_2.5vw,_2.4rem)];
-  }
-
   .audience-detail-back {
     @apply text-admin-turquoise underline;
   }
@@ -15,26 +11,8 @@
     @apply flex gap-2;
   }
 
-  .audience-detail-action {
-    @apply inline-flex items-center gap-1.75 py-2.25 px-3.5 border border-solid border-admin-blue bg-white text-admin-blue [font:inherit] text-base font-semibold leading-normal no-underline cursor-pointer;
-  }
-
   .audience-detail-action svg {
     @apply w-4.25 h-4.25;
-  }
-
-  .audience-detail-action:hover:where(:not(:disabled)),
-  .audience-detail-action:focus-visible {
-    @apply bg-admin-blue text-white;
-  }
-
-  .audience-detail-action--delete {
-    @apply border-admin-alert text-admin-alert;
-  }
-
-  .audience-detail-action--delete:hover:where(:not(:disabled)),
-  .audience-detail-action--delete:focus-visible {
-    @apply bg-admin-alert text-white;
   }
 
   .audience-detail-list {

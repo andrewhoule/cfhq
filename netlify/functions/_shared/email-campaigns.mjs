@@ -5,7 +5,7 @@ import {
 } from "./email-delivery.mjs";
 import {
   armCampaignSchedule, campaignBlob, campaignStore, emptyCampaignState,
-  readNeonCampaignState, useNeonCampaigns, writeNeonCampaignState,
+  matchesProductionSend, readNeonCampaignState, useNeonCampaigns, writeNeonCampaignState,
 } from "./campaign-storage.mjs";
 
 const emailPattern = /^[^\s@,<>]+@[^\s@,<>.]+(?:\.[^\s@,<>.]+)+$/;
@@ -192,16 +192,45 @@ export const deleteCampaign = (id, revision) => update((state) => {
   return true;
 });
 
-export async function readCampaignStats(id) {
+export async function readCampaignStats(id, { localAdmin = false } = {}) {
   const { emails } = await readCampaigns();
   const email = emails.find((record) => record.id === id && record.status === "Sent");
   if (!email) throw new CampaignError("Sent email not found.", 404);
 
+  return campaignStats(email, localAdmin);
+}
+
+export async function readLatestCampaignStats({ localAdmin = false } = {}) {
+  const { emails } = await readCampaigns();
+  let latest = null;
+  let latestTime = -Infinity;
+  for (const email of emails) {
+    if (email.status !== "Sent") continue;
+    const time = Date.parse(email.sentAt);
+    if (time > latestTime) {
+      latest = email;
+      latestTime = time;
+    }
+  }
+  if (!latest) return { email: null };
+  const { id, name, sentAt } = latest;
+  return { email: { id, name, sentAt }, stats: await campaignStats(latest, localAdmin) };
+}
+
+async function campaignStats(email, localAdmin) {
+  let productionMatch = false;
+  if (localAdmin && usesLocalMailHog()) {
+    try {
+      productionMatch = await matchesProductionSend(email);
+    } catch {
+      throw new CampaignError("Unable to verify this send against production. Try again later.", 503);
+    }
+  }
   const stats = {
     accepted: email.delivery?.accepted ?? null, sent: null, openRate: null, clickRate: null,
-    unsubscribed: null, provider: deliveryProvider(),
+    unsubscribed: null, provider: productionMatch ? "Mailjet" : deliveryProvider(), productionMatch,
   };
-  if (usesLocalMailHog() || !hasMailjetCredentials()) return stats;
+  if (stats.provider === "MailHog" || !hasMailjetCredentials()) return stats;
 
   const url = new URL("https://api.mailjet.com/v3/REST/message");
   url.searchParams.set("CustomID", email.id);

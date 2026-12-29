@@ -1,3 +1,6 @@
+import { renderEmailStats, showStatsLoaders } from './email-stats.js';
+import { setSidebarAction } from './admin-navigation.js';
+import { bindTestToggle, createPreviewUrl, openEmailPreview, setDisclosure } from './email-preview.js';
 import { requestEmailAdmin as request } from './admin-email-api.js';
 import { createTagPicker } from './tag-picker.js';
 import { confirmAdminAction } from './admin-confirmation.js';
@@ -36,6 +39,7 @@ const messageFields = [...senderFields, 'subject', 'html'];
 const fieldNames = ['name', 'recipientMode', 'addresses', ...messageFields];
 const actionIcons = {
   Edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  'View Stats': '<path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/>',
   View: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
   Delete: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
 };
@@ -101,14 +105,14 @@ function renderEmails() {
   const rows = find('email-rows');
   rows.replaceChildren();
   const count = emails.length;
-  find('email-count').textContent = `${count.toLocaleString()} ${count === 1 ? 'email' : 'emails'}`;
+  find('email-count').textContent = count.toLocaleString();
   find('empty-emails').hidden = count > 0;
   find('email-table').hidden = count === 0;
 
   for (const email of emails) {
     const row = rows.insertRow();
     const sent = email.status === 'Sent';
-    const actionLabel = sent || email.deliveryStarted ? 'View' : 'Edit';
+    const actionLabel = sent ? 'View Stats' : email.deliveryStarted ? 'View' : 'Edit';
     const open = () => {
       if (sent) {
         openStats(email);
@@ -172,11 +176,6 @@ function updateEditorFields() {
   find('recipient-addresses').hidden = fields.recipientMode.value !== 'addresses';
 }
 
-function setDisclosure(button, panel, isOpen) {
-  button.setAttribute('aria-expanded', String(isOpen));
-  panel.hidden = !isOpen;
-}
-
 function updateRecipientCount(delay = 0) {
   clearTimeout(countTimer);
   const current = ++countRequest;
@@ -199,12 +198,11 @@ function updateRecipientCount(delay = 0) {
 }
 
 function setEditorOpen(isOpen) {
+  setSidebarAction(isOpen && !editing ? 'create' : null);
   editor.hidden = !isOpen;
   list.hidden = isOpen;
   listHeading.hidden = isOpen;
 }
-
-const percent = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 });
 
 async function openStats(email) {
   statsRequest?.abort();
@@ -222,9 +220,15 @@ async function openStats(email) {
   find('stats-subject').textContent = email.subject;
   find('stats-date').textContent = email.sentAt ? `Sent ${formatDate(email.sentAt)}` : '';
   preview.hidden = !email.html?.trim();
-  preview.onclick = () => previewEmail(email.html);
-  find('stats-sent-label').textContent = 'Sent';
-  for (const metric of ['stats-sent', 'stats-opens', 'stats-clicks', 'stats-unsubscribed']) find(metric).textContent = '—';
+  if (!preview.hidden) {
+    const url = createPreviewUrl(email.html);
+    preview.href = url;
+    controller.signal.addEventListener('abort', () => {
+      preview.removeAttribute('href');
+      URL.revokeObjectURL(url);
+    }, { once: true });
+  }
+  showStatsLoaders(panel);
   status(message, 'Loading delivery stats…');
   panel.hidden = false;
   title.focus();
@@ -232,18 +236,11 @@ async function openStats(email) {
   try {
     const { stats } = await request(null, { statsId: email.id, signal: controller.signal });
     if (controller.signal.aborted) return;
-    const count = stats.sent ?? stats.accepted;
-    find('stats-sent-label').textContent = stats.sent == null && count != null ? `Accepted by ${stats.provider || 'Mailjet'}` : 'Sent';
-    find('stats-sent').textContent = count?.toLocaleString() ?? '—';
-    find('stats-opens').textContent = stats.openRate == null ? '—' : percent.format(stats.openRate);
-    find('stats-clicks').textContent = stats.clickRate == null ? '—' : percent.format(stats.clickRate);
-    find('stats-unsubscribed').textContent = stats.unsubscribed?.toLocaleString() ?? '—';
-    status(message, stats.provider === 'MailHog' ? 'Tracking statistics are unavailable for local email.'
-      : stats.sent == null ? 'Mailjet tracking data is currently unavailable.'
-      : stats.sent === 0 ? 'Mailjet has recorded no sent messages yet.'
-        : 'Rates use unique tracked opens and clicks as a percentage of sent emails.');
+    status(message, renderEmailStats(panel, stats));
   } catch (error) {
-    if (!controller.signal.aborted) status(message, error.message, true);
+    if (controller.signal.aborted) return;
+    for (const metric of panel.querySelectorAll('dl dd')) metric.textContent = '—';
+    status(message, error.message, true);
   }
 }
 
@@ -365,26 +362,8 @@ find('preview-email').addEventListener('click', (event) => {
     status(editorStatus, 'Add HTML content to preview the email.', true);
     return;
   }
-  previewEmail(fields.html.value);
+  openEmailPreview(fields.html.value);
 });
-
-function previewEmail(html) {
-  const frame = document.createElement('iframe');
-  frame.title = 'Email preview';
-  frame.setAttribute('sandbox', '');
-  frame.srcdoc = html;
-  const preview = new Blob([
-    '<!doctype html><html lang="en"><meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<meta name="referrer" content="no-referrer"><title>Email preview</title>',
-    '<style>body{margin:0}iframe{display:block;width:100%;height:100vh;border:0}</style>',
-    frame.outerHTML,
-    '</html>',
-  ], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(preview);
-  window.open(url, '_blank', 'noopener,noreferrer');
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
 
 find('back-to-emails').addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -422,10 +401,7 @@ laterToggle.addEventListener('click', () => {
 scheduleModal.addEventListener('close', () => { fields.scheduledAt.required = false; });
 closeScheduleModal.addEventListener('click', () => scheduleModal.close());
 
-testToggle.addEventListener('click', () => {
-  setDisclosure(testToggle, testForm, testForm.hidden);
-  if (!testForm.hidden) testForm.elements.testAddress.focus();
-});
+bindTestToggle(testToggle, testForm);
 
 testForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -557,9 +533,16 @@ loadEmails().then(() => {
   status(pageStatus, '');
   const url = new URL(window.location.href);
   const action = url.searchParams.get('action');
-  if (action !== 'create') return;
-  openEditor();
-  url.searchParams.delete('action');
+  const statsId = url.searchParams.get('stats');
+  if (action === 'create') {
+    openEditor();
+    url.searchParams.delete('action');
+  } else if (statsId) {
+    const email = state.emails.find(record => record.id === statsId && record.status === 'Sent');
+    if (email) openStats(email);
+    else status(pageStatus, 'Sent email not found.', true);
+    url.searchParams.delete('stats');
+  } else return;
   window.history.replaceState({}, '', url);
 }).catch((error) => {
   status(pageStatus, error.message, true);

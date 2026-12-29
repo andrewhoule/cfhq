@@ -34,6 +34,24 @@ export function nextCampaignSend(state) {
   return Number.isFinite(next) ? new Date(next).toISOString() : null;
 }
 
+export async function matchesProductionSend(email) {
+  const { NETLIFY_DEV, NEON_BRANCH, PRODUCTION_SYNC_DATABASE_URL, DATABASE_URL } = process.env;
+  if (NETLIFY_DEV !== "true" || NEON_BRANCH !== "development" || !useNeonCampaigns()
+    || !PRODUCTION_SYNC_DATABASE_URL || !email.sentAt) return false;
+
+  const endpoint = url => new URL(url).hostname.replace(/-pooler\./, ".");
+  if (endpoint(DATABASE_URL) === endpoint(PRODUCTION_SYNC_DATABASE_URL)) return false;
+
+  const source = neon(PRODUCTION_SYNC_DATABASE_URL);
+  const [row] = await source`
+    SELECT EXISTS (
+      SELECT 1 FROM public.email_campaign_state, jsonb_array_elements(state->'emails') AS campaign
+      WHERE singleton AND campaign->>'status' = 'Sent'
+        AND campaign->>'id' = ${email.id} AND campaign->>'sentAt' = ${email.sentAt}
+    ) AS matched`;
+  return row.matched;
+}
+
 export async function readNeonCampaignState(sql = database()) {
   const [row] = await sql`SELECT state, revision FROM email_campaign_state WHERE singleton`;
   if (!row) throw new Error("Initialize the Neon campaign store before enabling it.");

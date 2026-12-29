@@ -8,10 +8,15 @@
 
 ## Admin buttons
 
-- When Andrew asks for a “pill button,” use the solid navy button shown by **Save Settings** on `/admin/emails/settings/`. It has a navy background, white text and icon, compact padding, and the site's standard rounded corners. Do not use the public site's beige outlined pill treatment for admin buttons.
-- Reuse the Save Settings classes from `src/admin/emails/settings.njk`: `inline-flex cursor-pointer items-center gap-2 bg-admin-blue px-4 py-2 text-sm font-semibold text-white hover:bg-admin-navy disabled:cursor-wait disabled:opacity-55`.
-- If using those classes on a page with page-specific button rules, make sure those rules do not override the shared appearance.
+- When Andrew asks for a “pill button,” use the default solid navy admin button. It has a navy background, white text and icon, compact padding, and the site's standard rounded corners. Do not use the public site's beige outlined pill treatment for admin buttons.
+- Use the shared `admin-button` class from `src/admin/styles/buttons.css` for standard actions. Add `admin-button--green` for Add, Create, Send, Schedule and primary green save actions such as **Save Settings**, `admin-button--ghost` for Cancel and secondary actions, or `admin-button--danger` for destructive actions.
+- Keep paired buttons the same height, padding, font size and radius. Use the default 36px size in forms and dialogs. Reserve `admin-button--toolbar` (44px) for list actions alongside filters. Keep icon-only controls and inline links distinct.
+- Update shared styles instead of repeating button utilities or adding page-specific overrides.
 - Use Title Case for admin button labels and button accessible names (for example, **Cancel Scheduled Send** and **Send Now**).
+
+## Admin loaders
+
+- Use the shared `adminListLoader` macro from `components/_admin-list-loader.njk` for all admin page and data loaders, including filter reloads. Pass a short loading message and hide the loader when loading finishes or fails.
 
 ## Admin info notes
 
@@ -20,3 +25,7 @@
 ## Admin tables
 
 - Match admin table header styling to the shared admin tables. Use a muted khaki-gray header background and remove the header bottom border.
+
+## Admin labels
+
+- Keep labels consistent throughout the admin. Match the Tags and Email Subscription labels on Contact details using `text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase` with a small gap before the value.

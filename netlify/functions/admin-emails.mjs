@@ -2,7 +2,7 @@ import { requireAdmin } from "./_shared/admin-auth.js";
 import { campaignsPaused } from "./_shared/campaign-storage.mjs";
 import {
   audienceTags, CampaignError, countRecipients, deleteCampaign, deliverDueBatch, publicCampaign,
-  readAudience, readCampaigns, readCampaignStats, saveCampaign, saveEmailSettings, sendTestEmail,
+  readAudience, readCampaigns, readCampaignStats, readLatestCampaignStats, saveCampaign, saveEmailSettings, sendTestEmail,
 } from "./_shared/email-campaigns.mjs";
 
 const json = (body, status = 200) => Response.json(body, {
@@ -11,9 +11,10 @@ const json = (body, status = 200) => Response.json(body, {
 });
 
 export default async (request) => {
-  const params = new URL(request.url).searchParams;
+  const { hostname, searchParams: params } = new URL(request.url);
   const view = params.get("view");
-  if (view === "stats" && request.method !== "GET") {
+  const statsView = view === "stats" || view === "latest-stats";
+  if (statsView && request.method !== "GET") {
     return new Response(null, { status: 405, headers: { Allow: "GET" } });
   }
   const authError = await requireAdmin(request, { checkOrigin: request.method !== "GET" });
@@ -21,7 +22,11 @@ export default async (request) => {
 
   try {
     if (request.method === "GET") {
-      if (view === "stats") return json({ stats: await readCampaignStats(params.get("id")) });
+      if (statsView) {
+        const localAdmin = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+        if (view === "latest-stats") return json(await readLatestCampaignStats({ localAdmin }));
+        return json({ stats: await readCampaignStats(params.get("id"), { localAdmin }) });
+      }
       if (view === "settings") {
         const { settings } = await readCampaigns();
         return json({ settings });
