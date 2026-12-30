@@ -14,7 +14,7 @@ const origin = "http://localhost:8890";
 const token = () => randomBytes(32).toString("base64url");
 const hash = value => createHash("sha256").update(value).digest("hex");
 
-test("timer threshold, concurrent checks, owner isolation, read without deletion and stop", { skip }, async t => {
+test("timer threshold, concurrent checks, owner isolation, read, dismissal and stop", { skip }, async t => {
   const sql = neon(process.env.DATABASE_URL);
   const user = randomUUID();
   const other = randomUUID();
@@ -48,14 +48,17 @@ test("timer threshold, concurrent checks, owner isolation, read without deletion
   assert.equal((await list()).timerRunning,false);
   assert.equal((await list()).items.length,0);
   await request({action:"read",id:alert.id});
+  await request({action:"dismiss",id:alert.id});
   id = user;
   assert.equal((await list()).unread,1);
-  assert.equal((await request({action:"dismiss",id:alert.id})).status,400);
   await request({action:"read",id:alert.id});
   assert.equal((await list()).unread,0);
   await request({action:"read-all"});
   await checkTimers(sql,user);
   assert.deepEqual((await list()).items.map(item=>item.id),[alert.id]);
+  assert.equal((await request({action:"dismiss",id:alert.id})).status,200);
+  await checkTimers(sql,user);
+  assert.equal((await list()).items.length,0);
   await sql`UPDATE time_entries SET stopped_at=now() WHERE user_id=${user}`;
   assert.equal((await list()).timerRunning,false);
   const [stored] = await sql`SELECT resolved_at, next_attempt_at FROM admin_notifications WHERE id=${alert.id}`;

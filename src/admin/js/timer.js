@@ -11,7 +11,8 @@ export function initTimer(page, picker, editPicker) {
   const find = selector => page.querySelector(selector);
   const description = find('#time-description');
   const fields = find('[data-timer-fields]');
-  const summary = find('[data-running-summary]');
+  const projectField = find('#time-project');
+  let draft;
   const editor = find('[data-edit-entry-dialog]');
   const editForm = editor.querySelector('form');
   const editError = editor.querySelector('[role="alert"]');
@@ -19,7 +20,6 @@ export function initTimer(page, picker, editPicker) {
   const form = find('[data-timer-form]');
   const projectDialog = find('[data-project-dialog]');
   const button = find('[data-timer]');
-  const elapsed = find('[data-elapsed]');
   const status = find('[data-time-status]');
   const error = find('[data-load-error]');
   const days = find('[data-time-days]');
@@ -36,8 +36,6 @@ export function initTimer(page, picker, editPicker) {
     const running = Boolean(active);
     button.disabled = pending || !ready;
     fields.disabled = running || pending || !ready;
-    fields.hidden = running;
-    summary.hidden = elapsed.hidden = !running;
     for (const field of editForm.elements) field.disabled = pending;
     for (const action of days.querySelectorAll('button')) {
       action.disabled = button.disabled || (running && action.hasAttribute('data-resume')) || action.hasAttribute('data-requires-stop');
@@ -138,12 +136,32 @@ export function initTimer(page, picker, editPicker) {
   }
 
   function render({ active: current, entries, serverTime }) {
+    if (current && current.id !== active?.id) {
+      // Preserve unsaved input when resuming a different entry or starting in another tab.
+      draft ??= { description: description.value, project: picker.value(), search: projectField.value };
+      description.value = current.description;
+      picker.clear();
+      if (current.projectId && !picker.setSelected({ id: current.projectId })) {
+        projectField.value = current.projectName || '';
+      }
+    } else if (!current && active) {
+      form.reset();
+      picker.clear();
+      if (draft) {
+        description.value = draft.description;
+        if (draft.project) picker.setSelected(draft.project);
+        else if (draft.search) {
+          projectField.value = draft.search;
+          projectField.setCustomValidity('Choose a project or create a new one.');
+        }
+      }
+      draft = undefined;
+    }
     active = current;
     clearInterval(interval);
     const rows = active
       ? [active, ...entries].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
       : entries;
-    if (!active) elapsed.textContent = '00:00:00';
 
     days.replaceChildren();
     let day;
@@ -203,11 +221,11 @@ export function initTimer(page, picker, editPicker) {
         }
       }, true);
       if (running) {
-        renderProjectLabel(find('[data-running-project]'), entry.projectName || 'No Project', entry.projectColor);
-        find('[data-running-work]').textContent = entry.description;
+        spent.setAttribute('role', 'timer');
+        spent.setAttribute('aria-label', 'Elapsed time');
         const start = Date.now() - (Date.parse(serverTime) - started);
         const tick = () => {
-          elapsed.textContent = spent.textContent = duration(Date.now() - start);
+          spent.textContent = duration(Date.now() - start);
         };
         tick();
         interval = setInterval(tick, 1000);
@@ -265,10 +283,7 @@ export function initTimer(page, picker, editPicker) {
         document.dispatchEvent(new Event('notifications-changed'));
       }
       if (action?.action === 'edit') editor.close();
-      if (action?.action === 'start') {
-        form.reset();
-        picker.clear();
-      }
+      if (action?.action === 'start') draft = undefined;
     } catch (cause) {
       const target = editor.open ? editError : error;
       target.textContent = cause.message || 'Unable to load the timer.';

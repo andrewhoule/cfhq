@@ -15,7 +15,7 @@ meta_description: Time tracking.
   <p class="mt-3 text-admin-alert empty:hidden" role="alert" data-load-error></p>
   {% include "components/_admin-flash.njk" %}
   <form class="mt-6 flex flex-col gap-3 md:flex-row md:items-center" aria-label="Time Tracker" data-timer-form>
-    <fieldset class="grid min-w-0 flex-1 gap-3 md:grid-cols-2" data-timer-fields>
+    <fieldset class="grid min-w-0 flex-1 gap-3 md:grid-cols-2 [&_button:disabled]:opacity-100! [&_input:disabled]:opacity-100" data-timer-fields>
       <input class="{{ control }}" id="time-description" maxlength="500" type="text" aria-label="What are you working on?" placeholder="What are you working on?">
       <div class="relative min-w-0" data-project-picker>
         <input class="{{ control }} pr-10" id="time-project" type="text" aria-label="Project" placeholder="Loading projects…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="time-project-options" data-recipient-search disabled>
@@ -23,12 +23,7 @@ meta_description: Time tracking.
         {{ searchOptions("time-project-options", "Projects") }}
       </div>
     </fieldset>
-    <div class="min-w-0 flex-1" data-running-summary hidden>
-      <div class="truncate" data-running-project></div>
-      <div class="truncate" data-running-work></div>
-    </div>
-    <div class="flex shrink-0 items-center justify-between gap-4" data-timer-actions>
-      <span class="text-xl font-semibold tabular-nums" role="timer" aria-label="Elapsed time" data-elapsed hidden>00:00:00</span>
+    <div class="flex shrink-0 md:w-36" data-timer-actions>
       <button class="admin-button admin-button--green admin-button--toolbar grow" type="submit" data-timer disabled>
         <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>
         <span data-timer-label>Start Timer</span>

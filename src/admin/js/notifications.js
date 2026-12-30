@@ -79,7 +79,7 @@ export function attachNotifications() {
       if (label !== group) {
         group = label;
         const heading = document.createElement('h3');
-        heading.className = 'mt-5 font-admin-body text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase';
+        heading.className = 'mt-5 font-admin-body text-sky-200 text-[0.78rem] font-bold tracking-[0.05em] uppercase';
         heading.textContent = label === today ? 'Today' : label;
         content.append(heading);
       }
@@ -94,6 +94,7 @@ export function attachNotifications() {
       const markRead = row.querySelector('[data-read]');
       markRead.hidden = !item.unread;
       markRead.setAttribute('aria-label', 'Mark as Read – ' + title + ' – ' + item.subject);
+      row.querySelector('[data-dismiss]').setAttribute('aria-label', 'Dismiss ' + title + ' – ' + item.subject);
       row.querySelector('[data-message]').textContent = item.kind === 'timer'
         ? item.subject + ' has been running for at least four hours.'
         : item.subject + ' · ' + item.clientName;
@@ -106,7 +107,7 @@ export function attachNotifications() {
     }
     if (!items.length) {
       const empty = document.createElement('p');
-      empty.className = 'mt-6 text-center text-sm text-neutral-600';
+      empty.className = 'mt-6 text-center text-sm text-slate-300';
       empty.textContent = filter === 'all' ? 'No notifications yet.' : 'No unread notifications.';
       content.append(empty);
     }
@@ -123,7 +124,8 @@ export function attachNotifications() {
       if (version !== revision) return;
       setFavicon(data);
       for (const badge of badges) {
-        badge.textContent = data.unread;
+        const number = badge.firstElementChild || badge;
+        number.textContent = data.unread;
         badge.hidden = !data.unread;
       }
       button.setAttribute('aria-label', 'Notifications, ' + data.unread + ' Unread');
@@ -179,7 +181,8 @@ export function attachNotifications() {
     const row = event.target.closest('[data-id]');
     if (!row) return;
     const link = event.target.closest('a');
-    if (link || event.target.closest('[data-read]')) update('read', row.dataset.id, link);
+    if (event.target.closest('[data-dismiss]')) update('dismiss', row.dataset.id);
+    else if (link || event.target.closest('[data-read]')) update('read', row.dataset.id, link);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   document.addEventListener('notifications-changed', refresh);

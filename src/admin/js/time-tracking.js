@@ -22,18 +22,27 @@ async function load() {
   const byId = new Map(contacts.map(person => [person.id, person]));
   let finishProject;
 
-  function labelFor(project) {
-    const contact = byId.get(project.contactId);
-    const client = contact && contact.organizationId === project.organizationId
-      ? contactLabel(contact) : project.organization;
-    return client ? `${project.name} — ${client}` : project.name;
-  }
-
   function initProjectPicker(wrapper) {
     const input = wrapper.querySelector('[data-recipient-search]');
+    const dot = document.createElement('span');
+    dot.className = 'pointer-events-none absolute top-1/2 left-3 size-3 -translate-y-1/2 rounded-full ring-1 ring-inset ring-black/15';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.hidden = true;
+    input.after(dot);
+
+    function showColor(color) {
+      dot.hidden = !color;
+      dot.style.backgroundColor = color || '';
+      input.classList.toggle('pl-8', Boolean(color));
+    }
+
     let previousProject;
     const selection = createSearchPicker(wrapper, {
-      labelFor,
+      labelFor: project => project.organization ? `${project.name} (${project.organization})` : project.name,
+      extraSearch(project) {
+        const contact = byId.get(project.contactId);
+        return contact && contact.organizationId === project.organizationId ? contactLabel(contact) : '';
+      },
       renderOption(option, label, project) {
         renderProjectLabel(option, project.name, project.color);
         option.append(label.slice(project.name.length));
@@ -60,16 +69,25 @@ async function load() {
       },
     });
     input.form.addEventListener('reset', () => {
+      showColor();
       previousProject = undefined;
       flash.hide();
     });
+    input.addEventListener('input', () => showColor());
     input.addEventListener('change', () => {
+      showColor(selection.value()?.color);
       if (selection.value() || !input.value) previousProject = selection.value();
     });
     input.addEventListener('click', () => {
       if (selection.value()) input.select();
     });
-    return selection;
+    return {
+      ...selection,
+      clear() {
+        selection.clear();
+        showColor();
+      },
+    };
   }
 
   const picker = initProjectPicker(container);

@@ -18,9 +18,10 @@ export default async request => {
       const { action, id } = await request.json().catch(() => null) ?? {};
       if (action === "read-all") {
         await sql`UPDATE admin_notifications SET read_at = now() WHERE ${visible} AND read_at IS NULL`;
-      } else if (action === "read" && typeof id === "string" && agreementIdPattern.test(id)) {
-        await sql`UPDATE admin_notifications SET read_at = now()
-          WHERE ${visible} AND id = ${id} AND read_at IS NULL`;
+      } else if (["read", "dismiss"].includes(action) && typeof id === "string" && agreementIdPattern.test(id)) {
+        await sql`UPDATE admin_notifications SET read_at = coalesce(read_at, now()),
+          dismissed_at = CASE WHEN ${action === "dismiss"} THEN now() END
+          WHERE ${visible} AND id = ${id}`;
       } else return json({ error: "Invalid notification action." }, 400);
       return json({ ok: true });
     }
