@@ -18,6 +18,9 @@
   external_node_modules = ["@sparticuz/chromium", "puppeteer-core"]
   included_files = ["src/admin/maintenance-agreements/_document.njk", "src/admin/styles/agreement-*.css", "src/admin/img/admin-logo.svg", "src/admin/fonts/*.woff2", "src/assets/fonts/nunito-sans-*.woff2"]
 
+[functions.send-notifications]
+  schedule = "* * * * *"
+
 [functions.send-scheduled-emails]
   schedule = "* * * * *"
 

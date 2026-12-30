@@ -43,39 +43,19 @@ meta_description: Time tracking.
     </form>
   </dialog>
   {% include "./components/organization-editor.inc" %}
-  <dialog class="{{ timerModal }}" aria-labelledby="project-contact-heading" data-contact-dialog>
-    <form class="grid gap-4">
-      <h2 class="text-3xl" id="project-contact-heading">Create Contact</h2>
-      <div class="grid min-w-0 gap-4 sm:grid-cols-2">
-        <label class="grid min-w-0 gap-1.25 font-semibold">First Name
-          <input class="{{ control }}" name="firstName" autocomplete="given-name">
-        </label>
-        <label class="grid min-w-0 gap-1.25 font-semibold">Last Name
-          <input class="{{ control }}" name="lastName" autocomplete="family-name">
-        </label>
-      </div>
-      <label class="grid min-w-0 gap-1.25 font-semibold">
-        <span>Email <span class="text-admin-alert" aria-hidden="true">*</span></span>
-        <input class="{{ control }}" name="email" type="email" autocomplete="email" required>
-      </label>
-      <label class="grid min-w-0 gap-1.25 font-semibold">Organization
-        <input class="{{ control }}" name="organization" list="quick-organizations" autocomplete="off" placeholder="Choose or type a new name">
-        <datalist id="quick-organizations"></datalist>
-      </label>
-      <label class="grid min-w-0 gap-1.25 font-semibold">Website
-        <input class="{{ control }}" name="website" type="text" inputmode="url" autocomplete="url">
-      </label>
-      <p class="text-admin-alert empty:hidden" role="alert"></p>
-      <div class="flex flex-wrap justify-end gap-2.5">
-        <button class="admin-button admin-button--ghost" type="button" data-cancel-contact>Cancel</button>
-        <button class="admin-button admin-button--green" type="submit">Create Contact</button>
-      </div>
-    </form>
-  </dialog>
+  {% include "./components/quick-contact.inc" %}
   <dialog class="{{ timerModal }}" aria-labelledby="edit-entry-heading" data-edit-entry-dialog>
     <form class="grid gap-4">
       <h2 class="text-3xl" id="edit-entry-heading">Edit Time Entry</h2>
       <p class="wrap-anywhere empty:hidden" data-entry-summary></p>
+      <div class="grid min-w-0 gap-1.25">
+        <label class="text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase" for="edit-time-project">Project</label>
+        <div class="relative min-w-0" data-edit-project-picker>
+          <input class="{{ control }} pr-10" id="edit-time-project" type="text" autocomplete="off"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="edit-time-project-options" data-recipient-search>
+          {{ searchOptions("edit-time-project-options", "Projects") }}
+        </div>
+      </div>
       {% for key, label in { startedAt: "Started", stoppedAt: "Ended" } %}
         <label class="grid min-w-0 gap-1.25">
           <span class="text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase">{{ label }}</span>

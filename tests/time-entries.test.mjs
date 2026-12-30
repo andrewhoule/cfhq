@@ -10,13 +10,19 @@ test("timers persist and only their owner can stop them", {
   const sql = neon(process.env.DATABASE_URL);
   const owner = randomUUID();
   const other = randomUUID();
+  const replacement = randomUUID();
+  const organization = randomUUID();
   const original = process.env;
   process.env = { ...original, NETLIFY_DEV: "true", NEON_AUTH_BASE_URL: "https://auth.example.com",
     NEON_ADMIN_USER_IDS: [owner, other].join(",") };
   t.after(async () => {
     process.env = original;
     t.mock.restoreAll();
-    await sql`DELETE FROM time_entries WHERE user_id IN (${owner}, ${other})`;
+    await sql.transaction([
+      sql`DELETE FROM time_entries WHERE user_id IN (${owner}, ${other})`,
+      sql`DELETE FROM projects WHERE id = ${replacement}`,
+      sql`DELETE FROM organizations WHERE id = ${organization}`,
+    ]);
   });
 
   const realFetch = globalThis.fetch;
@@ -57,6 +63,27 @@ test("timers persist and only their owner can stop them", {
   const saved = edited.entries.find(entry => entry.id === active.id);
   assert.equal(saved.startedAt, edit.startedAt);
   assert.equal(saved.stoppedAt, edit.stoppedAt);
+
+  assert.equal(saved.projectId, active.projectId);
+  assert.equal((await request({ ...edit, projectId: "invalid" })).status, 400);
+  assert.equal((await request({ ...edit, projectId: randomUUID() })).status, 409);
+  await sql.transaction([
+    sql`INSERT INTO organizations (id, name) VALUES (${organization}, ${'Test ' + organization})`,
+    sql`INSERT INTO projects (id, name, organization_id) VALUES (${replacement}, 'Reassignment test', ${organization})`,
+  ]);
+  const changeProject = async projectId => {
+    const data = await (await request({ ...edit, projectId })).json();
+    const entry = data.entries.find(item => item.id === active.id);
+    assert.equal(entry.projectId, projectId);
+    assert.equal(entry.description, start.description);
+    assert.equal(entry.startedAt, edit.startedAt);
+    assert.equal(entry.stoppedAt, edit.stoppedAt);
+  };
+  await changeProject(replacement);
+  const afterTimeEdit = await (await request(edit)).json();
+  assert.equal(afterTimeEdit.entries.find(item => item.id === active.id).projectId, replacement);
+  await changeProject(null);
+  await changeProject(active.projectId);
 
   const resume = { action: "resume", id: active.id };
   const resumed = await (await request(resume)).json();

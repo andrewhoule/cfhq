@@ -7,7 +7,7 @@
   </button>
 </template>
 <dialog id="contact-notes" aria-labelledby="contact-notes-title contact-notes-name" closedby="any"
-  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md translate-x-full overflow-hidden border-0 bg-white p-0 text-admin-navy shadow-xl transition-[translate,display,overlay] transition-discrete duration-300 ease-out open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-admin-navy/40">
+  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md translate-x-full overflow-hidden border-0 bg-white p-0 text-admin-navy shadow-xl transition-[translate,display,overlay] transition-discrete duration-300 ease-out open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-admin-navy/90">
   <div class="flex h-full flex-col">
     <header class="flex items-start justify-between gap-4 border-b border-admin-border bg-admin-khaki p-6">
       <div class="min-w-0">

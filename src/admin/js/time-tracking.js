@@ -20,11 +20,7 @@ async function load() {
   }
   const { projects, contacts, organizations } = await loadProjectData();
   const byId = new Map(contacts.map(person => [person.id, person]));
-  let previousProject;
-  page.querySelector('[data-timer-form]').addEventListener('reset', () => {
-    previousProject = undefined;
-    flash.hide();
-  });
+  let finishProject;
 
   function labelFor(project) {
     const contact = byId.get(project.contactId);
@@ -33,59 +29,73 @@ async function load() {
     return client ? `${project.name} — ${client}` : project.name;
   }
 
-  const picker = createSearchPicker(container, {
-    labelFor,
-    renderOption(option, label, project) {
-      renderProjectLabel(option, project.name, project.color);
-      option.append(label.slice(project.name.length));
-    },
-    placeholder: 'Search projects',
-    invalidMessage: 'Choose a project or create a new one.',
-    create: {
-      label: name => name ? `+ Create Project “${name}”` : '+ Create Project',
-      open(name) {
-        flash.hide();
-        resetProject();
-        const title = form.querySelector('#project-title');
-        title.value = name;
-        dialog.showModal();
-        title.focus();
+  function initProjectPicker(wrapper) {
+    const input = wrapper.querySelector('[data-recipient-search]');
+    let previousProject;
+    const selection = createSearchPicker(wrapper, {
+      labelFor,
+      renderOption(option, label, project) {
+        renderProjectLabel(option, project.name, project.color);
+        option.append(label.slice(project.name.length));
       },
-    },
-  });
+      placeholder: 'Search projects',
+      invalidMessage: 'Choose a project or create a new one.',
+      create: {
+        sticky: true,
+        label: name => name ? `+ Create Project “${name}”` : '+ Create Project',
+        open(name) {
+          // Return the result only to the picker that opened the shared dialog.
+          finishProject = (project = previousProject) => {
+            dialog.close();
+            if (!selection.setSelected(project)) selection.clear();
+            input.focus();
+          };
+          flash.hide();
+          resetProject();
+          const title = form.querySelector('#project-title');
+          title.value = name;
+          dialog.showModal();
+          title.focus();
+        },
+      },
+    });
+    input.form.addEventListener('reset', () => {
+      previousProject = undefined;
+      flash.hide();
+    });
+    input.addEventListener('change', () => {
+      if (selection.value() || !input.value) previousProject = selection.value();
+    });
+    input.addEventListener('click', () => {
+      if (selection.value()) input.select();
+    });
+    return selection;
+  }
+
+  const picker = initProjectPicker(container);
+  const editPicker = initProjectPicker(page.querySelector('[data-edit-project-picker]'));
 
   function refreshProjects() {
     projects.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     picker.setChoices(projects);
-  }
-
-  function closeForm(project) {
-    dialog.close();
-    if (!picker.setSelected(project)) picker.clear();
-    field.focus();
+    editPicker.setChoices([...projects, { id: null, name: 'No Project' }]);
   }
 
   const resetProject = initProjectForm(form, contacts, organizations, (project, contact) => {
     if (contact) byId.set(contact.id, contact);
     projects.push(project);
     refreshProjects();
-    closeForm(project);
+    finishProject(project);
     flash.show('Project saved.');
   }, page.querySelector('[data-contact-dialog]'));
 
-  cancel.addEventListener('click', () => closeForm(previousProject));
+  cancel.addEventListener('click', () => finishProject());
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
-    if (!cancel.disabled) closeForm(previousProject);
-  });
-  field.addEventListener('change', () => {
-    if (picker.value() || !field.value) previousProject = picker.value();
-  });
-  field.addEventListener('click', () => {
-    if (picker.value()) field.select();
+    if (!cancel.disabled) finishProject();
   });
   refreshProjects();
-  initTimer(page, picker);
+  initTimer(page, picker, editPicker);
 }
 
 load().catch(() => {

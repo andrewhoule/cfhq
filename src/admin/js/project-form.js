@@ -14,7 +14,7 @@ export async function loadProjectData() {
   return { projects, organizations, contacts: Array.isArray(people) ? people : people.contacts };
 }
 
-function initContactDialog(dialog, organization, onCreated) {
+export function initContactDialog(dialog, organization, onCreated) {
   const form = dialog.querySelector('form');
   const cancel = form.querySelector('[data-cancel-contact]');
   const save = form.querySelector('[type="submit"]');
@@ -76,7 +76,7 @@ export function initProjectForm(form, contacts, organizations, onSaved, contactD
     labelFor: org => org.name,
     placeholder: 'Search organizations',
     invalidMessage: 'Choose an organization or add a new one.',
-    create: { sticky: true, label: name => name ? '+ Add Organization “' + name + '”' : '+ Add Organization', open: name => editOrganization({ name }) },
+    create: { sticky: true, label: name => name ? '+ Create Organization “' + name + '”' : '+ Create Organization', open: name => editOrganization({ name }) },
   });
   const editOrganization = initOrganizationEditor(form.closest('section').querySelector('[data-organization-editor]'), org => {
     organizations.push(org);

@@ -284,3 +284,36 @@ After migration 022, reapply `db/maintenance-sync-reader.sql` on production.
 **Sync From Production** replaces local imports and their original PDFs.
 Save any local-only files you want to keep before syncing. If a file is
 missing or changes during transfer, the development transaction rolls back.
+
+### Admin notifications
+
+Apply `db/migrations/023_notifications.sql` in one transaction on each branch
+before deploying the matching functions. The migration adds view timestamps
+and an empty notification inbox. It does not replay historical signatures.
+The owner defaults to the first ID in `NEON_ADMIN_USER_IDS`. If there are
+multiple admins, set `NOTIFICATION_OWNER_ID` to Andrew's admin ID in each
+environment. The owner receives agreement alerts and reminders for their own
+timers at the existing agreement inbox. No new email credentials are needed.
+
+The production Netlify function `send-notifications` checks once per minute.
+A four-hour reminder is unique to a running time entry. Stopping it resolves
+the reminder and cancels pending retries. Client signing pages report a view
+when the loaded document is visible. This records a link opening, not proof
+of identity or reading. Admin previews, provider links and imported PDFs do
+not create views. First and last view times appear in Eastern time.
+Only the first view, a client signature requiring a countersignature and
+completion create alerts. A client who signs last produces only completion.
+
+Admin emails are claimed from the inbox with a five-minute lease. Confirmed
+sends are marked independently of read state. Failures retry up to six total
+attempts. Check function logs and rows with six attempts and no email_sent_at
+for delivery problems. The client PDF receipt is sent separately. Dismissed
+or resolved alerts are cleaned up after 90 days. Deleting a source record
+deletes its alerts. A dismissed running timer retains its key until it stops.
+
+Netlify Dev checks reminders and retries while the admin app is open and
+uses MailHog. Production sync replaces the local source records and clears
+their alerts. It skips view history and notification state, and suppresses
+reminders for copied timers. Run `node --env-file=.env --test tests/notifications.test.mjs`
+against a migrated development branch to exercise temporary records with
+mocked email delivery.

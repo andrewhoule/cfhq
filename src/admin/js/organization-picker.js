@@ -12,7 +12,7 @@ export function initOrganizationPicker(page) {
     invalidMessage: 'Choose an organization or add a new one.',
     create: {
       sticky: true,
-      label: name => name ? `+ Add Organization “${name}”` : '+ Add Organization',
+      label: name => name ? `+ Create Organization “${name}”` : '+ Create Organization',
       open: name => openEditor({ name }),
     },
   });

@@ -12,9 +12,9 @@ meta_description: Review tracked time by project and date.
 
 <section data-time-reports>
   {% call pageHeader(title, { toolbar: true }) %}
-    <div class="grid w-full min-w-0 grid-cols-2 max-[360px]:[&_input]:px-1 max-[360px]:[&_input]:text-sm gap-2 min-[1300px]:max-w-230 min-[1300px]:flex-1 min-[1152px]:grid-cols-[9rem_10rem_10rem_1fr_1fr]">
+    <div class="grid w-full min-w-0 grid-cols-2 max-[360px]:[&_input]:px-1 max-[360px]:[&_input]:text-sm gap-2 min-[1300px]:max-w-230 min-[1300px]:flex-1 min-[1152px]:grid-cols-[10.5rem_10rem_10rem_1fr_1fr]">
       <label class="{{ label }}">Time Period
-        <select class="{{ control }}" data-period>
+        <select class="w-full min-w-0 font-normal tracking-normal normal-case" data-period>
           <option value="today">Today</option>
           <option value="week">This Week</option>
           <option value="last-week">Last Week</option>
@@ -31,12 +31,12 @@ meta_description: Review tracked time by project and date.
         <input class="{{ control }}" type="date" required data-through>
       </label>
       <label class="{{ label }}">Organization
-        <select class="{{ control }}" data-organization>
+        <select class="w-full min-w-0 font-normal tracking-normal normal-case" data-organization>
           <option value="">All Organizations</option>
         </select>
       </label>
       <label class="{{ label }}">Project
-        <select class="{{ control }}" data-project>
+        <select class="w-full min-w-0 font-normal tracking-normal normal-case" data-project>
           <option value="">All Projects</option>
           <option value="none">No Project</option>
         </select>

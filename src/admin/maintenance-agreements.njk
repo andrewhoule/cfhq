@@ -15,15 +15,15 @@ meta_description: Manage maintenance agreements.
   { key: "startDate", label: "Start Date" },
   { key: "endDate", label: "End Date" },
   { key: "status", label: "Status" },
-  { key: "signedAt", label: "Signed" }
+  { key: "signedAt", label: "Signed", hiddenByDefault: true }
 ] %}
 
 <section data-admin-maintenance-agreements>
   {% call pageHeader("Maintenance Agreements", { actions: true }) %}
     <div class="flex min-w-0 flex-wrap items-center gap-2">
       <div class="flex min-w-0 flex-wrap items-center gap-2 [&[hidden]]:hidden" data-agreements-filters hidden>
-        <input class="audience-search" type="search" placeholder="Search agreements" aria-label="Search agreements by name, client, organization, or website" data-agreements-search>
-        <select class="h-11 max-w-full rounded-lg border border-solid border-[#c9c9c9] bg-white py-2 pr-6 pl-3 text-base leading-tight text-admin-blue" aria-label="Filter by agreement status" data-agreements-status-filter>
+        <input class="audience-search w-56" type="search" placeholder="Search agreements" aria-label="Search agreements by name, client, organization, or website" data-agreements-search>
+        <select aria-label="Filter by agreement status" data-agreements-status-filter>
           <option value="">All Statuses</option>
         </select>
         <details class="audience-columns" data-agreements-columns>
@@ -33,7 +33,7 @@ meta_description: Manage maintenance agreements.
           </summary>
           <div class="audience-columns__menu">
             {% for column in agreementColumns %}
-              <label><input type="checkbox" value="{{ column.key }}" checked data-column-toggle> {{ column.label }}</label>
+              <label><input type="checkbox" value="{{ column.key }}"{% if not column.hiddenByDefault %} checked{% endif %} data-column-toggle> {{ column.label }}</label>
             {% endfor %}
           </div>
         </details>
@@ -100,7 +100,6 @@ meta_description: Manage maintenance agreements.
   const formatSignedAt = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
     dateStyle: 'medium',
-    timeStyle: 'short',
   });
   const formatAgreementDate = new Intl.DateTimeFormat('en-US', {
     timeZone: 'UTC',
@@ -128,16 +127,12 @@ meta_description: Manage maintenance agreements.
   const getAgreementStatus = agreement => agreement.importStatus
     ? (agreement.importStatus === 'active' ? 'Active' : 'Expired')
     : agreement.signedAt || (agreement.signature && agreement.providerSignature) ? 'Signed'
-    : agreement.deliveryStatus === 'draft' ? 'Draft'
-      : agreement.signature ? 'Awaiting My Signature'
-        : agreement.providerSignature ? 'Awaiting Client Signature' : 'Awaiting Both Signatures';
+    : agreement.deliveryStatus === 'draft' ? 'Draft' : 'Pending';
   const statusColors = {
     Active: 'bg-green-100 text-green-800',
     Expired: 'bg-red-100 text-red-800',
     Draft: 'bg-admin-border/50 text-admin-navy',
-    'Awaiting Both Signatures': 'bg-admin-creamsicle/40 text-admin-coffee',
-    'Awaiting Client Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
-    'Awaiting My Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
+    Pending: 'bg-admin-creamsicle/40 text-admin-coffee',
     Signed: 'bg-green-100 text-green-800',
   };
   const statusFilter = filters.querySelector('[data-agreements-status-filter]');

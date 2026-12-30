@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import nodemailer from "nodemailer";
 import { agreementReminder } from "../src/admin/emails/agreement-reminder.mjs";
-import { agreementInbox, sendAgreementMail, sendClientInvitation, sendProviderInvitation, sendProviderUpdate, notifyAgreementSignature } from "../netlify/functions/_shared/maintenance-agreement-mail.mjs";
+import { agreementInbox, sendAgreementMail, sendClientInvitation, sendProviderInvitation, sendProviderUpdate, sendClientReceipt, sendAdminConfirmation } from "../netlify/functions/_shared/maintenance-agreement-mail.mjs";
 
 test("signing invitations use each signer's own link and a plain-text alternative", async t => {
   const original = process.env;
@@ -70,15 +70,15 @@ test("signing invitations use each signer's own link and a plain-text alternativ
   assert.ok(update.html.includes(`href="${url}"`));
   assert.equal(update.text, `A & B has signed the Care <Plus>.\n\nSign The Agreement\n${url}`);
   process.env.AGREEMENT_SIGNING_TOKEN_KEY = "ab".repeat(32);
-  const providerSigned = { ...agreement, deliveryStatus: "sent", providerSignature: "Andrew Houle" };
-  const beforeSignature = messages.length;
-  await notifyAgreementSignature(providerSigned, "https://example.com");
-  assert.equal(messages.length, beforeSignature);
-  await notifyAgreementSignature({
+  const completed = {
     providerSignature: "Andrew Houle", deliveryStatus: "signed",
     ...agreement, title: "Care & Support", id: "00000000-0000-4000-8000-000000000001",
     signedAt: "2026-12-23T12:00:00Z",
-  }, "https://example.com");
+  };
+  const beforeSignature = messages.length;
+  await sendClientReceipt(completed, "https://example.com");
+  assert.equal(messages.length, beforeSignature + 1);
+  await sendAdminConfirmation(completed, "https://example.com");
   const [receipt, admin] = messages.slice(-2);
   assert.equal(receipt.to[0].address, agreement.clientEmail);
   assert.match(receipt.html, /Hi Jeff,/);

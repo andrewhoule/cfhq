@@ -1,7 +1,7 @@
 {% set field = "min-w-0 w-full rounded-md border border-admin-border bg-white px-3 py-2 font-normal" %}
 <dialog data-organization-editor class="audience-edit-modal" aria-labelledby="organization-editor-title">
   <form class="grid gap-4 p-6">
-    <h2 class="text-2xl" id="organization-editor-title">Add Organization</h2>
+    <h2 class="text-2xl" id="organization-editor-title">Create Organization</h2>
     <fieldset class="grid min-w-0 gap-4 border-0 p-0" data-organization-fields>
       <label class="grid gap-1 font-semibold"><span>Organization Name <span class="text-admin-alert" aria-hidden="true">*</span></span>
         <input class="{{ field }}" name="name" required pattern=".*\S.*" autocomplete="off">

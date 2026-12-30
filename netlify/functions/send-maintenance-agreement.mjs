@@ -69,6 +69,10 @@ export default async (request) => {
         record: "The email service accepted the client invitation, but we couldn’t record the sent date. You can sign from the agreement page.",
         provider: "The email service accepted the client invitation. We couldn’t confirm your invitation. You can sign from the agreement page.",
       };
+      if (usesLocalMailHog()) {
+        warnings.client = "Agreement saved locally. Check MailHog for the client invitation. If missing, run npm run mailhog and choose Resend To Client on the saved agreement.";
+        warnings.provider = "MailHog accepted the client invitation. Your own invitation was unconfirmed. You can sign on the agreement page.";
+      }
       return json({ id, sent: false, warning: warnings[stage], ...delivery });
     }
     return json({ id, sent: true, ...delivery });

@@ -39,11 +39,16 @@ meta_description: Create a maintenance agreement.
     <form class="mt-4 grid max-w-212 gap-4 pt-4" id="maintenance-agreement-form" data-maintenance-agreement-form>
       <fieldset class="m-0 grid gap-4">
         <legend>Details</legend>
-        <label class="grid min-w-0 gap-1.25 font-semibold">Organization
-          <select class="{{ detailControl }}" data-organization>
-            <option value="">All Organizations</option>
-          </select>
-        </label>
+        <div class="grid min-w-0 gap-1.25 font-semibold">
+          <label for="agreement-organization">Organization</label>
+          <div class="relative min-w-0" data-organization-picker>
+            <input class="{{ detailControl }} pr-11" id="agreement-organization" type="text" autocomplete="off"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="agreement-organizations"
+              placeholder="Search organizations" disabled data-recipient-search>
+            {% from "../components/search-options.inc" import searchOptions %}
+            {{ searchOptions("agreement-organizations", "Organizations") }}
+          </div>
+        </div>
         <div class="grid min-w-0 gap-1.25 font-semibold">
           <label for="maintenance-agreement-recipient">Signing Contact <span class="text-admin-alert" aria-hidden="true">*</span></label>
           <div class="relative min-w-0" data-recipient-picker>
@@ -117,6 +122,9 @@ meta_description: Create a maintenance agreement.
       </button>
     </div>
     <p class="empty:hidden data-[error=true]:text-admin-alert" aria-live="polite" data-form-status></p>
+    {% include "../components/organization-editor.inc" %}
+    {% set control = detailControl %}
+    {% include "../components/quick-contact.inc" %}
   </section>
 
 <script type="module">
@@ -124,7 +132,9 @@ meta_description: Create a maintenance agreement.
   import { createAdminFlash } from '/admin/js/admin-flash.js';
   import { getUser } from '/admin/js/neon-signup.bundle.js';
   import { confirmAdminAction } from '/admin/js/admin-confirmation.js';
-  import { addOrganizationOptions, loadOrganizations } from '/admin/js/organization-fields.js';
+  import { loadOrganizations } from '/admin/js/organization-fields.js';
+  import { initOrganizationPicker } from '/admin/js/organization-picker.js';
+  import { initContactDialog } from '/admin/js/project-form.js';
   import { contactOptionLabel, createContactPicker } from '/admin/js/contact-picker.js';
   import { createMaintenanceAgreementEditor, defaultAgreementTerms } from '/admin/js/maintenance-agreement-editor.bundle.js';
 
@@ -137,7 +147,9 @@ meta_description: Create a maintenance agreement.
     const { input: titleInput, setName: setTitle } = initEditableHeading(titleHeading);
     const defaultTitle = 'Untitled agreement';
     setTitle(defaultTitle);
-    const recipientSearch = page.querySelector('[data-recipient-search]');
+    const recipientSearch = page.querySelector('#maintenance-agreement-recipient');
+    const orgSearch = page.querySelector('#agreement-organization');
+    const orgPicker = initOrganizationPicker(page);
     const startDateInput = page.querySelector('[data-start-date]');
     const endDateInput = page.querySelector('[data-end-date]');
     const status = page.querySelector('[data-form-status]');
@@ -160,7 +172,33 @@ meta_description: Create a maintenance agreement.
       status.dataset.error = isError ? 'true' : 'false';
     };
 
-    const recipientPicker = createContactPicker(page.querySelector('[data-recipient-picker]'));
+    let audienceMembers = [];
+    let organizations = [];
+    const contactDialog = page.querySelector('[data-contact-dialog]');
+    const createContact = initContactDialog(contactDialog, orgSearch, contact => {
+      audienceMembers.push(contact);
+      if (contact.organizationId) {
+        if (!organizations.some(org => org.id === contact.organizationId)) {
+          organizations.push({ id: contact.organizationId, name: contact.organization });
+          orgPicker.setChoices(organizations);
+        }
+        orgPicker.reset(contact.organizationId);
+      } else filterContacts();
+      recipientPicker.setSelected(contact);
+      recipientSearch.focus();
+    });
+    const recipientPicker = createContactPicker(page.querySelector('[data-recipient-picker]'), createContact);
+    const filterContacts = () => {
+      const org = orgPicker.value();
+      const contacts = audienceMembers.filter(person => !org || person.organizationId === org.id);
+      recipientPicker.clear();
+      recipientPicker.setChoices(contacts);
+      if (org && contacts.length === 1) recipientPicker.setSelected(contacts[0]);
+      contactDialog.querySelector('[name="organization"]').readOnly = Boolean(org);
+      recipientSearch.disabled = !orgSearch.validity.valid;
+      page.querySelector('[data-recipient-picker] [data-recipient-toggle]').disabled = recipientSearch.disabled;
+      updateAgreement();
+    };
     const loadTemplates = async () => {
       const response = await fetch('/.netlify/functions/maintenance-agreement-templates');
       if (!response.ok) throw new Error('Unable to load agreement templates.');
@@ -279,34 +317,25 @@ meta_description: Create a maintenance agreement.
         window.location.href = '/';
         return;
       }
-      const [audienceMembers, templateData, organizations] = await Promise.all([
+      let templateData;
+      [audienceMembers, templateData, organizations] = await Promise.all([
         loadAudience(), draftId ? null : loadTemplates(), loadOrganizations(),
       ]);
-      const org = page.querySelector('[data-organization]');
-      addOrganizationOptions(org, organizations);
-      const filterContacts = () => {
-        recipientPicker.clear();
-        const members = audienceMembers.filter(person => !org.value || person.organizationId === org.value);
-        recipientPicker.setChoices(members);
-        if (members.length) setStatus('');
-        else setStatus('Add a contact with an email address before choosing a signer.', true);
-        updateAgreement();
-      };
-      org.addEventListener('change', filterContacts);
+      orgPicker.setChoices(organizations);
+      orgSearch.addEventListener('input', filterContacts);
+      orgSearch.addEventListener('change', filterContacts);
       const requested = new URLSearchParams(location.search).get('organization');
       if (!draftId && requested) {
-        org.value = requested;
-        if (!org.value) throw new Error('Organization not found.');
-      }
-      filterContacts();
+        orgPicker.reset(requested);
+        if (!orgPicker.value()) throw new Error('Organization not found.');
+      } else filterContacts();
       if (draftId) {
         const response = await fetch(`/.netlify/functions/maintenance-agreements?id=${encodeURIComponent(draftId)}`);
         const draft = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(draft.error || 'Unable to load the agreement draft.');
         if (draft.deliveryStatus !== 'draft') throw new Error('Only unsent drafts can be edited.');
         const person = audienceMembers.find(({ id }) => id === draft.contactId);
-        org.value = person?.organizationId || '';
-        filterContacts();
+        orgPicker.reset(person?.organizationId);
         if (!person || !recipientPicker.setSelected(person)) throw new Error('The draft contact is no longer available.');
         startDateInput.value = draft.startDate;
         endDateInput.value = draft.endDate;
@@ -489,7 +518,9 @@ meta_description: Create a maintenance agreement.
         if (!response.ok) throw new Error(result.error || 'Unable to send the agreement.');
         sent = true;
         if (result.sent) {
-          showToast(`Signing requests sent to ${result.recipients.join(' and ')}.`);
+          showToast(result.provider === 'MailHog'
+            ? 'Both signing requests were captured in MailHog. No external email was sent.'
+            : `Signing requests sent to ${result.recipients.join(' and ')}.`);
         } else if (result.alreadySent) {
           showToast('This agreement has already been sent. Create a new agreement to send another request.', true);
         } else {

@@ -27,6 +27,9 @@
     {% include "components/_dev-sync-feedback.njk" %}
   {% endif %}
   {% include "components/_admin-confirmation.njk" %}
+  {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
+    {% include "../../admin/components/notifications.inc" %}
+  {% endif %}
 {% endblock %}
 
 {% block footer %}{% endblock %}
@@ -47,6 +50,7 @@
         nav.hidden = false;
         loginLink.hidden = true;
         logoutButton.hidden = false;
+        import("/admin/js/notifications.js").then(module => module.attachNotifications());
         {% if env.developmentSync %}
           const { attachDevelopmentSync } = await import('/admin/js/dev-data-sync.js');
           attachDevelopmentSync();

@@ -124,6 +124,12 @@ meta_description: View a maintenance agreement.
               <dt>Effective Dates</dt>
               <dd class="m-0" data-agreement-summary-effective></dd>
             </div>
+            <div class="col-span-2" data-view-history hidden>
+              <dt>First Viewed</dt>
+              <dd class="m-0" data-first-view></dd>
+              <dt class="mt-4">Last Viewed</dt>
+              <dd class="m-0" data-last-view></dd>
+            </div>
           </dl>
         </aside>
       </div>
@@ -226,6 +232,15 @@ meta_description: View a maintenance agreement.
       ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', dateStyle: 'medium' }).format(new Date(agreement.sentAt))
       : agreement.deliveryStatus === 'draft' ? 'Unsent' : 'Unavailable';
     page.querySelector('[data-agreement-summary-effective]').textContent = effectiveDates;
+    const views = page.querySelector('[data-view-history]');
+    views.hidden = agreement.deliveryStatus === 'draft';
+    const viewDate = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short',
+    });
+    views.querySelector('[data-first-view]').textContent = agreement.firstViewedAt
+      ? viewDate.format(new Date(agreement.firstViewedAt)) : 'No recorded views';
+    views.querySelector('[data-last-view]').textContent = agreement.lastViewedAt
+      ? viewDate.format(new Date(agreement.lastViewedAt)) : '—';
     signedActions.hidden = !agreement.signedAt;
     signProviderButton.hidden = agreement.deliveryStatus === 'draft' || Boolean(agreement.providerSignature || agreement.signedAt);
     signProviderButton.disabled = Boolean(agreement.providerSignature || agreement.signedAt);
@@ -234,17 +249,12 @@ meta_description: View a maintenance agreement.
     clientSigningActions.hidden = agreement.deliveryStatus === 'draft' || Boolean(agreement.signature || agreement.signedAt);
     const agreementStatus = agreement.signedAt || (agreement.signature && agreement.providerSignature)
       ? 'Signed'
-      : agreement.providerSignature
-          ? 'Awaiting Client Signature'
-          : agreement.signature
-            ? 'Awaiting Craft and Function Signature'
-            : agreement.deliveryStatus === 'sent' ? 'Awaiting Both Signatures'
-              : agreement.deliveryStatus === 'draft' ? 'Draft' : 'Delivery Unconfirmed';
+      : agreement.providerSignature || agreement.signature || agreement.deliveryStatus === 'sent'
+        ? 'Pending'
+        : agreement.deliveryStatus === 'draft' ? 'Draft' : 'Delivery Unconfirmed';
     const statusColors = {
       Draft: 'bg-admin-border/50 text-admin-navy',
-      'Awaiting Both Signatures': 'bg-admin-creamsicle/40 text-admin-coffee',
-      'Awaiting Client Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
-      'Awaiting Craft and Function Signature': 'bg-admin-creamsicle/40 text-admin-coffee',
+      Pending: 'bg-admin-creamsicle/40 text-admin-coffee',
       Signed: 'bg-green-100 text-green-800',
       'Delivery Unconfirmed': 'bg-red-100 text-red-800',
     };
@@ -289,6 +299,7 @@ meta_description: View a maintenance agreement.
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Unable to sign the agreement.');
       renderAgreement(result.agreement);
+      document.dispatchEvent(new Event("notifications-changed"));
     } catch (error) {
       flash.show(error.message || 'Unable to sign the agreement.', true);
       signProviderButton.disabled = false;
@@ -320,7 +331,9 @@ meta_description: View a maintenance agreement.
           flash.show(`Copy this link manually: ${result.link}`, true, { persistent: true });
         }
       } else {
-        const message = `Signing request resent to ${result.recipient}.`;
+        const message = result.provider === 'MailHog'
+          ? 'Client invitation captured in MailHog. No external email was sent.'
+          : `Signing request resent to ${result.recipient}.`;
         flash.show(result.replaced ? `${message} Previously sent links have expired.` : message);
       }
     } catch (error) {

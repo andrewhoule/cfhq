@@ -148,6 +148,10 @@
     @apply font-semibold;
   }
 
+  .notification-count:not([hidden]) {
+    @apply inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-admin-tangerine px-1 font-admin-body text-xs font-bold text-admin-navy;
+  }
+
   .admin-header-count:not([hidden]) {
     @apply inline-grid aspect-square w-max min-w-7 shrink-0 place-items-center rounded-full bg-admin-turquoise px-1.25 text-[13px] leading-none font-semibold text-white tabular-nums;
   }
@@ -235,6 +239,30 @@
 }
 
 @layer components {
+  .admin-page-header :is(.audience-search, select) {
+    @apply box-border h-11 max-w-full rounded-lg border border-solid border-[#c9c9c9] bg-white bg-no-repeat py-2 font-admin-body text-base leading-tight text-admin-blue;
+  }
+
+  .admin-page-header .audience-search {
+    @apply w-48 pl-10 pr-3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647480' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E");
+    background-position: left 0.75rem center;
+    background-size: 1.125rem;
+  }
+
+  .admin-page-header select {
+    @apply appearance-none pl-3 pr-10 text-ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2321303c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 1.125rem;
+  }
+
+  @media (forced-colors: active) {
+    .admin-page-header select {
+      @apply appearance-auto bg-none pr-3;
+    }
+  }
+
   :is(input, textarea, select):not([type="button"], [type="reset"], [type="submit"], [data-tag-search]):focus {
     @apply border-admin-tangerine outline-2 outline-solid outline-offset-0 outline-admin-tangerine;
   }

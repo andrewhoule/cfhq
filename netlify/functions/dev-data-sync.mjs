@@ -91,8 +91,8 @@ async function syncAll(source, targetUrl) {
         CASE WHEN ${migrated} THEN p.organization_id ELSE c.organization_id END
       FROM jsonb_populate_recordset(NULL::public.projects, ${JSON.stringify(projects)}::jsonb) p
       LEFT JOIN public.audience_contacts c ON c.id = p.contact_id`,
-    target`INSERT INTO public.time_entries (id, user_id, project_id, description, started_at, stopped_at)
-      SELECT id, user_id, project_id, description, started_at, stopped_at
+    target`INSERT INTO public.time_entries (id, user_id, project_id, description, started_at, stopped_at, suppress_reminder)
+      SELECT id, user_id, project_id, description, started_at, stopped_at, true
       FROM jsonb_populate_recordset(NULL::public.time_entries, ${JSON.stringify(entries)}::jsonb)`,
     target`INSERT INTO public.email_campaign_state (state, next_send_at)
       VALUES (${JSON.stringify(state)}::jsonb, ${nextCampaignSend(state)})

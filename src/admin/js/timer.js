@@ -7,7 +7,7 @@ function localTime(value) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
 }
 
-export function initTimer(page, picker) {
+export function initTimer(page, picker, editPicker) {
   const find = selector => page.querySelector(selector);
   const description = find('#time-description');
   const fields = find('[data-timer-fields]');
@@ -225,7 +225,12 @@ export function initTimer(page, picker) {
       edit.addEventListener('click', () => {
         editing = entry;
         editError.textContent = '';
-        find('[data-entry-summary]').textContent = [entry.description, entry.projectName].filter(Boolean).join(' · ');
+        find('[data-entry-summary]').textContent = entry.description || '';
+        editPicker.clear();
+        if (!editPicker.setSelected({ id: entry.projectId })) {
+          editError.textContent = 'Refresh to load the current project, or choose a different one.';
+          find('#edit-time-project').setCustomValidity(editError.textContent);
+        }
         editForm.elements.startedAt.value = localTime(entry.startedAt);
         editForm.elements.stoppedAt.value = localTime(entry.stoppedAt);
         editor.showModal();
@@ -256,6 +261,9 @@ export function initTimer(page, picker) {
         ready = true;
       }
       if (!ok) throw new Error(data.error || 'Could not update the timer.');
+      if (['start', 'resume', 'stop'].includes(action?.action)) {
+        document.dispatchEvent(new Event('notifications-changed'));
+      }
       if (action?.action === 'edit') editor.close();
       if (action?.action === 'start') {
         form.reset();
@@ -277,6 +285,8 @@ export function initTimer(page, picker) {
   editForm.addEventListener('submit', event => {
     event.preventDefault();
     const action = { action: 'edit', id: editing.id };
+    const projectId = editPicker.value()?.id ?? null;
+    if (projectId !== editing.projectId) action.projectId = projectId;
     for (const key of ['startedAt', 'stoppedAt']) {
       const field = editForm.elements[key];
       const value = field.value.length === 16 ? field.value + ':00' : field.value;

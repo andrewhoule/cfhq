@@ -302,6 +302,16 @@ meta_description: Review and sign a Craft and Function maintenance agreement.
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Unable to load the agreement.');
       renderAgreement(result.agreement);
+      // A link preview or background tab alone should not count as a client view.
+      if (result.agreement.signerRole === 'client') {
+        const recordView = () => {
+          if (document.visibilityState !== 'visible') return;
+          document.removeEventListener('visibilitychange', recordView);
+          fetch(endpoint, { method: 'PUT', headers: authorization, keepalive: true }).catch(() => {});
+        };
+        document.addEventListener('visibilitychange', recordView);
+        recordView();
+      }
     };
 
     form.addEventListener('submit', async (event) => {

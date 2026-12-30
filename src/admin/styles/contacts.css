@@ -7,10 +7,6 @@
 }
 
 :where([data-admin-view="/contacts/"], [data-projects], [data-organizations], [data-admin-maintenance-agreements]) {
-  .audience-search {
-    @apply box-border h-11 w-48 max-w-full py-2 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
-  }
-
   .audience-columns {
     @apply relative;
   }
@@ -47,10 +43,6 @@
 
   .audience-filters label {
     @apply font-semibold;
-  }
-
-  .audience-filters select {
-    @apply box-border h-11 max-w-full py-2 pr-6 pl-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-blue [font-family:inherit] text-base leading-tight;
   }
 
   .audience-table {

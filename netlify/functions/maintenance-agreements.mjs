@@ -1,7 +1,8 @@
+import { notifyAgreementSignature } from "./_shared/notifications.mjs";
 import { requireAdmin } from "./_shared/admin-auth.js";
 import { agreementIdPattern, deleteAgreement, getOrIssueClientSigningToken, listAgreements, markAgreementSent, readAgreement, readImportedAgreement, saveAgreementDraft, signAgreementAsProvider } from "./_shared/maintenance-agreements-store.mjs";
 import { normalizeAgreementTerms, normalizeAgreementTitle } from "./_shared/maintenance-agreement-content.mjs";
-import { agreementOrigin, sendClientInvitation, notifyAgreementSignature } from "./_shared/maintenance-agreement-mail.mjs";
+import { agreementOrigin, sendClientInvitation } from "./_shared/maintenance-agreement-mail.mjs";
 import { deliveryProvider, hasMailjetCredentials, usesLocalMailHog } from "./_shared/email-delivery.mjs";
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });

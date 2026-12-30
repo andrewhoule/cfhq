@@ -3,7 +3,7 @@ import { escapeHtml } from "./email-layout.mjs";
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 const formatDate = date => dateFormat.format(new Date(`${date}T00:00:00Z`));
 
-const agreementButton = (signingUrl, action) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+export const agreementButton = (signingUrl, action) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
     <tr><td style="padding-top:16px">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr><td bgcolor="#15803d" style="background-color:#15803d;border-radius:8px;mso-padding-alt:12px 20px">

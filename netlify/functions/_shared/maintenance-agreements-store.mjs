@@ -57,7 +57,8 @@ export const listAgreements = () => {
 export const readAgreement = async (id) => {
   const sql = database();
   const [agreement] = await sql`
-    SELECT ${summary(sql)}, terms_content AS "termsContent", sent_at AS "sentAt"
+    SELECT ${summary(sql)}, terms_content AS "termsContent", sent_at AS "sentAt",
+      first_viewed_at AS "firstViewedAt", last_viewed_at AS "lastViewedAt"
     FROM maintenance_agreements WHERE id = ${id}
   `;
   return agreement;
@@ -208,6 +209,16 @@ export const readSignableAgreement = async (token) => {
   return agreement;
 };
 
+export const recordAgreementView = async token => {
+  const sql = database();
+  const [view] = await sql`
+    UPDATE maintenance_agreements
+      SET first_viewed_at = coalesce(first_viewed_at, now()), last_viewed_at = now()
+      WHERE token_hash = ${hashToken(token)} AND signature IS NULL AND delivery_status <> 'draft'
+      RETURNING id, first_viewed_at = last_viewed_at AS first`;
+  return view;
+};
+
 export const signAgreement = async (token) => {
   const sql = database();
   const [agreement] = await updateAgreementAndContact(sql, sql`
@@ -263,7 +274,8 @@ export const signAgreementAsProvider = async (id) => {
       organization, website,
       terms_content AS "termsContent", signature, client_signed_at AS "clientSignedAt",
       provider_signature AS "providerSignature", provider_signed_at AS "providerSignedAt",
-      signed_at AS "signedAt", sent_at AS "sentAt", delivery_status AS "deliveryStatus"
+      signed_at AS "signedAt", sent_at AS "sentAt", delivery_status AS "deliveryStatus",
+      first_viewed_at AS "firstViewedAt", last_viewed_at AS "lastViewedAt"
   `);
   return agreement;
 };

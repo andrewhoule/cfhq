@@ -1,6 +1,6 @@
 import { agreementPdfToken } from "./maintenance-agreements-store.mjs";
 import { brandedEmail, escapeHtml } from "../../../src/admin/emails/email-layout.mjs";
-import { adminConfirmation, agreementInvitation, agreementUpdate, completedAgreement } from "../../../src/admin/emails/agreement-invitation.mjs";
+import { adminConfirmation, agreementButton, agreementInvitation, agreementUpdate, completedAgreement } from "../../../src/admin/emails/agreement-invitation.mjs";
 import { deliverEmailMessage } from "./email-delivery.mjs";
 
 export const agreementInbox = "andrew@craftandfunction.com";
@@ -15,6 +15,14 @@ const deliver = (recipient, content) => deliverEmailMessage({
 export const sendAgreementMail = (subject, message, recipient = agreementInbox) =>
   deliver(recipient, { Subject: subject, TextPart: message });
 
+export const sendActivityAlert = (subject, message, action, url) => deliver(agreementInbox, {
+  Subject: subject,
+  TextPart: `${message}\n\n${action}\n${url}`,
+  HTMLPart: `<p style="margin:0">${escapeHtml(message)}</p>${agreementButton(url, action)}`,
+  TrackClicks: "disabled",
+  TrackOpens: "disabled",
+});
+
 export const agreementOrigin = requestUrl => {
   const local = process.env.NETLIFY_DEV === "true";
   // SITE_URL belongs to the public website. Agreement routes live on HQ.
@@ -23,29 +31,15 @@ export const agreementOrigin = requestUrl => {
   return origin;
 };
 
-export const notifyAgreementSignature = async (agreement, requestUrl) => {
-  try {
-    if (agreement.deliveryStatus === "signed") {
-      await sendFullySignedNotices(agreement, requestUrl);
-    } else if (agreement.clientSignature) {
-      await sendProviderUpdate(agreement, agreementOrigin(requestUrl));
-    }
-  } catch (error) {
-    console.error("Maintenance agreement signature notification unconfirmed.", error.name);
-  }
-};
-
-export const sendFullySignedNotices = async (agreement, requestUrl) => {
+// The client receipt stays separate from the retryable admin mail queue.
+export const sendClientReceipt = async (agreement, requestUrl) => {
   const origin = agreementOrigin(requestUrl);
   const pdf = new URL("/.netlify/functions/maintenance-agreement-pdf", origin);
   pdf.searchParams.set("token", agreementPdfToken(agreement));
-  await Promise.all([
-    deliver(agreement.clientEmail, completedAgreement(agreement, pdf)),
-    sendAdminConfirmation(agreement, origin),
-  ]);
+  await deliver(agreement.clientEmail, completedAgreement(agreement, pdf));
 };
 
-const sendAdminConfirmation = (agreement, origin) => {
+export const sendAdminConfirmation = (agreement, origin) => {
   const url = new URL("/maintenance-agreements/detail/", origin);
   url.searchParams.set("id", agreement.id);
   return deliver(agreementInbox, adminConfirmation(agreement, url));

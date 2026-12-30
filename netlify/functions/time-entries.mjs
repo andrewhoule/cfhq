@@ -53,8 +53,8 @@ export default async request => {
     if (writing) {
       const input = await request.json().catch(() => null);
       const validId = value => typeof value === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value);
+      if (input?.projectId != null && !validId(input.projectId)) return json({ error: "Choose a project." }, 400);
       if (input?.action === "start") {
-        if (input.projectId != null && !validId(input.projectId)) return json({ error: "Choose a project." }, 400);
         const description = input.description ?? "";
         if (typeof description !== "string" || description.length > 500) {
           return json({ error: "Enter a description of up to 500 characters." }, 400);
@@ -77,7 +77,8 @@ export default async request => {
           return json({ error: "Enter an end time after the start time." }, 400);
         }
         operations.push(sql`
-          UPDATE time_entries SET started_at = ${startedAt}, stopped_at = ${stoppedAt}
+          UPDATE time_entries SET started_at = ${startedAt}, stopped_at = ${stoppedAt},
+            project_id = CASE WHEN ${Object.hasOwn(input, "projectId")} THEN ${input.projectId ?? null}::uuid ELSE project_id END
           WHERE id = ${input.id} AND stopped_at IS NOT NULL RETURNING id`);
       } else if (input?.action === "delete" && validId(input.id)) {
         operations.push(sql`
@@ -96,7 +97,7 @@ export default async request => {
           LEFT JOIN organizations o ON o.id = p.organization_id
           LEFT JOIN audience_contacts c ON c.id = p.contact_id AND c.organization_id IS NOT DISTINCT FROM p.organization_id
           WHERE t.user_id = ${user.id} AND t.stopped_at IS NULL`,
-      sql`SELECT t.id, t.description, t.started_at AS "startedAt", t.stopped_at AS "stoppedAt",
+      sql`SELECT t.id, t.project_id AS "projectId", t.description, t.started_at AS "startedAt", t.stopped_at AS "stoppedAt",
                  p.name AS "projectName", CASE WHEN p.id IS NOT NULL THEN coalesce(o.color, '#a3a3a3') END AS "projectColor", o.name AS organization, coalesce(nullif(o.website, ''), c.website) AS website
           FROM time_entries t LEFT JOIN projects p ON p.id = t.project_id
           LEFT JOIN organizations o ON o.id = p.organization_id
