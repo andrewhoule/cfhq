@@ -43,7 +43,7 @@ export default async request => {
     }
     const form = await request.formData().catch(() => null);
     if (!form) return fail('Choose a PDF to import.');
-    const { organizationId, contactId, signedOn, startDate, endDate, notes = '', pdf } = Object.fromEntries(form);
+    const { organizationId, contactId, signedOn, startDate, endDate, pdf } = Object.fromEntries(form);
     if (!agreementIdPattern.test(organizationId) || (contactId && !agreementIdPattern.test(contactId))) {
       return fail('Select an organization and a matching contact.');
     }
@@ -53,7 +53,6 @@ export default async request => {
     if (!validDate(signedOn) || !validDate(startDate) || (endDate && (!validDate(endDate) || endDate < startDate))) {
       return fail('Enter valid dates with the end on or after the start.');
     }
-    if (typeof notes !== 'string' || notes.length > 5000) return fail('Use at most 5,000 characters for notes.');
     if (!pdf?.size || pdf.size > 4000000) return fail('Choose a PDF up to 4 MB.');
     const bytes = Buffer.from(await pdf.arrayBuffer());
     try {
@@ -62,9 +61,9 @@ export default async request => {
       if (!doc.getPageCount()) throw new Error();
     } catch { return fail('Choose a readable, unencrypted PDF.'); }
     const [saved] = await sql`
-      INSERT INTO agreement_documents (organization_id, contact_id, client_name, title, signed_on, start_date, end_date, notes, pdf)
+      INSERT INTO agreement_documents (organization_id, contact_id, client_name, title, signed_on, start_date, end_date, pdf)
       SELECT o.id, c.id, coalesce(nullif(trim(concat_ws(' ', c.first_name, c.last_name)), ''), c.email, ''),
-             ${title}, ${signedOn}, ${startDate}, ${endDate || null}, ${notes.trim()}, ${bytes}
+             ${title}, ${signedOn}, ${startDate}, ${endDate || null}, ${bytes}
       FROM organizations o LEFT JOIN audience_contacts c ON c.organization_id = o.id AND c.id = ${contactId || null}
       WHERE o.id = ${organizationId} AND (${contactId || null}::uuid IS NULL OR c.id IS NOT NULL)
       RETURNING id`;

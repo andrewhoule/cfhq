@@ -67,8 +67,8 @@ export const readImportedAgreement = async id => {
   const sql = database();
   const [record] = await sql`
     SELECT a.id, a.title, a.organization, a.client_name AS "clientName", a.import_status AS "importStatus",
-           a.signed_on::text AS "signedOn", a.start_date::text AS "startDate", a.end_date::text AS "endDate", d.notes
-    FROM agreement_directory a JOIN agreement_documents d ON d.id = a.id WHERE a.id = ${id}`;
+           a.signed_on::text AS "signedOn", a.start_date::text AS "startDate", a.end_date::text AS "endDate"
+    FROM agreement_directory a WHERE a.id = ${id} AND a.import_status IS NOT NULL`;
   return record;
 };
 

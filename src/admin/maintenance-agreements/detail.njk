@@ -125,7 +125,6 @@ meta_description: View a maintenance agreement.
               <dd class="m-0" data-agreement-summary-effective></dd>
             </div>
           </dl>
-          <p data-import-notes class="mt-5 whitespace-pre-wrap wrap-anywhere" hidden></p>
         </aside>
       </div>
     </div>
@@ -204,9 +203,6 @@ meta_description: View a maintenance agreement.
       const company = page.querySelector('[data-import-company]');
       company.textContent = agreement.organization;
       company.hidden = false;
-      const notes = page.querySelector('[data-import-notes]');
-      notes.textContent = agreement.notes;
-      notes.hidden = !agreement.notes;
       statusEl.classList.add('audience-detail-status', 'audience-detail-status--' + agreement.importStatus);
       statusEl.textContent = agreement.importStatus === 'active' ? 'Active' : 'Expired';
       const format = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'medium' });

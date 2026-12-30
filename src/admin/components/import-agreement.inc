@@ -26,7 +26,6 @@
       <label><span>Start Date <span class="text-admin-alert">*</span></span><input class="{{ control }}" type="date" name="startDate" required></label>
       <label>End Date<input class="{{ control }}" type="date" name="endDate"></label>
     </div>
-    <label>Notes<textarea class="{{ control }}" rows="2" name="notes" maxlength="5000"></textarea></label>
     <p class="empty:hidden text-admin-alert" role="alert"></p>
     <div class="flex flex-wrap justify-end gap-2">
       <button class="admin-button admin-button--ghost" type="button" data-import-cancel>Cancel</button>
