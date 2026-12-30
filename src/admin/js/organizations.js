@@ -88,10 +88,13 @@ function directory(organizations) {
     for (const org of visible) {
       const row = body.insertRow();
       const name = row.insertCell();
-      name.className = 'wrap-anywhere';
+      name.className = 'w-1/3 min-w-52 max-w-0';
+      const nameLine = document.createElement('div');
+      nameLine.className = 'flex items-center';
+      name.append(nameLine);
       const swatch = document.createElement('button');
       swatch.type = 'button';
-      swatch.className = 'mr-1 inline-grid size-6 cursor-pointer place-items-center [--button-radius:50%] rounded-full align-middle hover:bg-admin-blue/10 focus-visible:outline-2';
+      swatch.className = 'mr-1 inline-grid size-6 shrink-0 cursor-pointer place-items-center [--button-radius:50%] rounded-full align-middle hover:bg-admin-blue/10 focus-visible:outline-2';
       swatch.title = 'Change Color for ' + org.name;
       swatch.setAttribute('aria-label', swatch.title);
       swatch.setAttribute('aria-haspopup', 'dialog');
@@ -101,9 +104,10 @@ function directory(organizations) {
       swatch.append(dot);
       swatch.addEventListener('click', () => editOrganization(org, { colorOnly: true }));
       const label = document.createElement('span');
-      label.className = 'font-semibold text-admin-navy';
+      label.className = 'truncate font-semibold text-admin-navy';
+      label.title = org.name;
       label.textContent = org.name;
-      name.append(swatch, label);
+      nameLine.append(swatch, label);
       row.className = 'admin-table__interactive-row';
       row.tabIndex = 0;
       row.setAttribute('aria-label', 'View details for ' + org.name);
@@ -118,27 +122,38 @@ function directory(organizations) {
       });
       if (review.has(org)) {
         const hint = document.createElement('small');
-        hint.className = 'block text-amber-800';
+        hint.className = 'ml-2 max-w-[45%] shrink-0 truncate text-amber-800';
         hint.textContent = 'Possible duplicate';
-        name.append(hint);
+        hint.title = hint.textContent;
+        nameLine.append(hint);
       }
       const site = row.insertCell();
-      site.className = 'wrap-anywhere';
+      site.className = 'w-1/4 min-w-36 max-w-0 truncate';
+      site.title = org.website || '';
       renderOrganization(site, org.website, org.website);
-      for (const count of [org.contacts, org.projects]) row.insertCell().textContent = count;
+      for (const count of [org.contacts, org.projects]) {
+        const cell = row.insertCell();
+        cell.className = 'max-w-28 truncate';
+        cell.textContent = count;
+        cell.title = cell.textContent;
+      }
       const maintenance = row.insertCell();
       const summary = org.maintenanceSummary || {};
       const priority = ['active', 'pending', 'partially-signed', 'expired', 'draft'];
       const status = priority.find(key => summary[key]);
       if (status) {
         const badge = document.createElement('span');
-        badge.className = `audience-maintenance-status audience-maintenance-status--${status}`;
+        badge.className = `audience-maintenance-status audience-maintenance-status--${status} max-w-[clamp(9rem,14vw,16rem)] truncate align-middle`;
         badge.textContent = `${status.replace('-', ' ').replace(/^./, c => c.toUpperCase())} (${summary[status]})`;
+        badge.title = badge.textContent;
         maintenance.append(badge);
       } else {
         maintenance.textContent = '—';
       }
-      row.insertCell().textContent = duration(org.milliseconds);
+      const time = row.insertCell();
+      time.className = 'max-w-36 truncate';
+      time.textContent = duration(org.milliseconds);
+      time.title = time.textContent;
       const { edit, remove } = addRowActions(row, org.name);
       edit.addEventListener('click', () => {
         error.textContent = '';

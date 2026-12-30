@@ -55,7 +55,7 @@ meta_description: Manage maintenance agreements.
     <span data-agreements-empty-message>No maintenance agreements yet.</span>
   </p>
   <div class="mt-4 overflow-x-auto pt-4 [&[hidden]]:hidden" data-agreements-table hidden>
-    <table class="admin-table min-w-180 [&_td]:py-2" aria-label="Maintenance agreements">
+    <table class="admin-table min-w-180 [&_th]:whitespace-nowrap [&_td]:py-2" aria-label="Maintenance agreements">
       <thead>
         <tr>
           <th scope="col" class="w-px"><span class="sr-only">Organization Color</span></th>
@@ -145,6 +145,21 @@ meta_description: Manage maintenance agreements.
     statusFilter.add(new Option(label, label));
   }
 
+  function textCell(row, value, width, href) {
+    const cell = row.insertCell();
+    cell.className = width;
+    const label = document.createElement(href ? 'a' : 'span');
+    label.className = 'block truncate';
+    if (href) {
+      label.href = href;
+      label.className += ' text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
+    }
+    label.textContent = value || '—';
+    label.title = label.textContent;
+    cell.append(label);
+    return label;
+  }
+
   const renderAgreements = () => {
     renderFilterChips(activeFilters, [
       ['Search', search],
@@ -195,30 +210,18 @@ meta_description: Manage maintenance agreements.
         titleLine.append(tag);
       }
 
-      const clientCell = row.insertCell();
-      const client = document.createElement('a');
-      client.className = 'wrap-anywhere text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
-      client.href = `/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}`;
-      client.textContent = agreement.clientName;
-      if (agreement.contactId) clientCell.append(client);
-      else clientCell.textContent = agreement.clientName || '—';
-
-      const organizationCell = row.insertCell();
-      if (agreement.website) {
-        const website = String(agreement.website).trim();
-        const websiteUrl = /^https?:\/\//i.test(website) ? website : `https://${website}`;
-        const organizationLink = document.createElement('a');
-        organizationLink.className = 'text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine';
-        organizationLink.href = websiteUrl;
-        organizationLink.target = '_blank';
-        organizationLink.rel = 'noopener noreferrer';
-        organizationLink.textContent = agreement.organization || website;
-        organizationCell.append(organizationLink);
-      } else {
-        organizationCell.textContent = agreement.organization || '—';
+      textCell(row, agreement.clientName, 'w-[14%] min-w-28 max-w-0', agreement.contactId
+        ? `/contacts/detail/?id=${encodeURIComponent(agreement.contactId)}` : '');
+      const website = agreement.website?.trim();
+      const organization = textCell(row, agreement.organization || website, 'w-[18%] min-w-36 max-w-0',
+        website && (/^https?:\/\//i.test(website) ? website : `https://${website}`));
+      if (website) {
+        organization.target = '_blank';
+        organization.rel = 'noopener noreferrer';
       }
-      row.insertCell().textContent = agreement.startDate ? formatAgreementDate.format(new Date(`${agreement.startDate}T00:00:00Z`)) : '—';
-      row.insertCell().textContent = agreement.endDate ? formatAgreementDate.format(new Date(`${agreement.endDate}T00:00:00Z`)) : '—';
+      for (const date of [agreement.startDate, agreement.endDate]) {
+        textCell(row, date && formatAgreementDate.format(new Date(`${date}T00:00:00Z`)), 'min-w-24 max-w-32');
+      }
       const statusCell = row.insertCell();
       const agreementStatus = getAgreementStatus(agreement);
       const badge = document.createElement('span');
@@ -226,9 +229,11 @@ meta_description: Manage maintenance agreements.
       badge.textContent = agreementStatus;
       badge.title = agreementStatus;
       statusCell.append(badge);
-      row.insertCell().textContent = agreement.signedOn
+      const signed = agreement.signedOn
         ? formatAgreementDate.format(new Date(agreement.signedOn + 'T00:00:00Z'))
         : agreement.signedAt ? formatSignedAt.format(new Date(agreement.signedAt)) : '—';
+
+      textCell(row, signed, 'min-w-28 max-w-52');
 
       const actions = row.insertCell();
       actions.className = 'admin-table__actions';
