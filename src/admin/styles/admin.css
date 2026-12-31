@@ -198,6 +198,7 @@
 @source "../../_includes/chrome/_header.njk";
 @source "../../_includes/components/_tag-picker.njk";
 @source "../../_includes/components/_admin-confirmation.njk";
+@source "../../_includes/components/_admin-flash.njk";
 @source "../js/admin-emails.js";
 @source "../js/tag-picker.js";
 

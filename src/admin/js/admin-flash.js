@@ -1,7 +1,7 @@
 export function createAdminFlash(scope) {
-  const toast = scope.querySelector('[data-admin-flash]');
-  const toastMessage = scope.querySelector('[data-admin-flash-message]');
-  const toastIcon = scope.querySelector('[data-admin-flash-icon]');
+  const toast = scope?.querySelector('[data-admin-flash]') || document.querySelector('[data-admin-flash]');
+  const toastMessage = toast.querySelector('[data-admin-flash-message]');
+  const toastIcon = toast.querySelector('[data-admin-flash-icon]');
 
   let toastTimer;
 

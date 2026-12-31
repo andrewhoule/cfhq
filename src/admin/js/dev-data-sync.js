@@ -5,7 +5,7 @@ export function attachDevelopmentSync() {
   const button = document.querySelector('[data-dev-sync]');
   if (!button || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
   const label = button.querySelector('[data-sync-label]');
-  const flash = createAdminFlash(document.querySelector('[data-dev-sync-feedback]'));
+  const flash = createAdminFlash(document);
   const successKey = 'admin-development-sync-complete';
   button.hidden = false;
   if (sessionStorage.getItem(successKey)) {

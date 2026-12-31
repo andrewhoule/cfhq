@@ -33,9 +33,6 @@
   {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
     {% include "components/_admin-flash.njk" %}
   {% endif %}
-  {% if env.developmentSync and not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
-    <div data-dev-sync-feedback hidden></div>
-  {% endif %}
 {% endblock %}
 
 {% block footer %}{% endblock %}
