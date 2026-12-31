@@ -33,22 +33,24 @@ meta_description: Create, schedule, and send audience emails.
   {{ adminListLoader("Loading emails…") }}
   <p class="empty:hidden" role="status" data-email-status></p>
   <div data-email-content hidden>
-    <section class="max-w-265" data-campaign-stats hidden>
+    <section class="w-full" data-campaign-stats hidden>
       <nav class="mb-3" aria-label="Breadcrumb">
         <a class="text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" href="/emails/manage/" data-back-from-stats>← Back to Emails</a>
       </nav>
       {% call pageHeader("") %}
         {{ pageTitle("", { focusable: true, hook: "stats-title" }) }}
       {% endcall %}
-      <div class="mt-6 grid gap-1">
-        <p class="wrap-anywhere">
-          <span class="text-lg font-semibold" data-stats-subject></span>
-          <a class="ml-2 whitespace-nowrap text-admin-turquoise underline hover:text-admin-tangerine" target="_blank" rel="noopener noreferrer" data-stats-preview hidden>View Email</a>
-        </p>
-        <p class="text-sm text-admin-navy/70" data-stats-date></p>
+      <div class="mt-6 w-full">
+        <div class="flex flex-wrap items-center gap-3 pb-5">
+          <div class="grid min-w-0 flex-1 gap-1 wrap-anywhere">
+            <p class="text-xl leading-snug font-bold" data-stats-subject></p>
+            <p class="text-sm text-admin-navy/70" data-stats-date></p>
+          </div>
+          <a class="ml-auto whitespace-nowrap text-admin-turquoise underline transition-colors duration-200 hover:text-admin-tangerine" target="_blank" rel="noopener noreferrer" data-stats-preview hidden>View Email</a>
+        </div>
+        {% include "./stats.inc" %}
+        <p class="mt-4 text-center text-sm text-admin-navy/75" role="status" data-stats-status></p>
       </div>
-      {% include "./stats.inc" %}
-      <div class="mt-5"><p role="status" data-stats-status></p></div>
     </section>
 
     <section data-email-editor hidden>

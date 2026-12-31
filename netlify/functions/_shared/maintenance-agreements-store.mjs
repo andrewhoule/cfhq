@@ -50,6 +50,7 @@ const summary = (sql) => sql`
 export const listAgreements = () => {
   const sql = database();
   return sql`SELECT ${summary(sql)}, signed_on::text AS "signedOn", import_status AS "importStatus",
+    (SELECT m.sent_at FROM maintenance_agreements m WHERE m.id = a.id AND a.import_status IS NULL) AS "sentAt",
     (SELECT o.color FROM organizations o WHERE o.id = a.organization_id) AS "organizationColor"
     FROM agreement_directory a ORDER BY created_at DESC`;
 };
