@@ -10,8 +10,8 @@
     <button class="absolute top-0 right-0 grid h-11 w-10 cursor-pointer place-items-center rounded-md text-admin-blue" type="button" aria-label="Browse Organizations" aria-expanded="false" aria-controls="project-organizations" data-recipient-toggle>
       <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <div class="relative mt-1 rounded-md border border-admin-border bg-white text-base font-normal shadow-lg" hidden data-recipient-menu>
-      <ul class="m-0 max-h-48 list-none overflow-y-auto rounded-md p-0 [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2 [&>li:hover]:bg-admin-khaki [&>li[aria-selected=true]]:bg-admin-khaki" id="project-organizations" role="listbox" aria-label="Organizations" data-recipient-options></ul>
+    <div class="relative mt-1 rounded-md border admin-popover text-base font-normal shadow-lg" hidden data-recipient-menu>
+      <ul class="m-0 max-h-48 list-none overflow-y-auto rounded-md p-0 [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2" id="project-organizations" role="listbox" aria-label="Organizations" data-recipient-options></ul>
       <p class="m-0 px-3 py-2" role="status" hidden data-recipient-no-results>No matching organizations.</p>
     </div>
   </div>
@@ -23,14 +23,14 @@
     <button class="absolute top-0 right-0 grid h-11 w-10 cursor-pointer place-items-center rounded-md text-admin-blue disabled:cursor-default" type="button" aria-label="Browse Contacts" aria-expanded="false" aria-controls="project-contact-options" disabled data-recipient-toggle>
       <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
-    <div class="relative mt-1 rounded-md border border-admin-border bg-white text-base font-normal shadow-lg" hidden data-recipient-menu>
-      <ul class="m-0 max-h-48 list-none overflow-y-auto rounded-md p-0 [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2 [&>li:hover]:bg-admin-khaki [&>li[aria-selected=true]]:bg-admin-khaki" id="project-contact-options" role="listbox" aria-label="Contacts" data-recipient-options></ul>
+    <div class="relative mt-1 rounded-md border admin-popover text-base font-normal shadow-lg" hidden data-recipient-menu>
+      <ul class="m-0 max-h-48 list-none overflow-y-auto rounded-md p-0 [&>li]:cursor-pointer [&>li]:px-3 [&>li]:py-2" id="project-contact-options" role="listbox" aria-label="Contacts" data-recipient-options></ul>
       <p class="m-0 px-3 py-2" role="status" hidden data-recipient-no-results>No matching contacts.</p>
     </div>
   </div>
 </div>
 <label class="grid gap-1.25 font-semibold" for="project-budget">
-  <span>Time Budgeted <span class="font-normal text-admin-navy/70">(hours)</span></span>
+  <span>Time Budgeted <span class="font-normal text-admin-ink/70">(hours)</span></span>
   <input class="{{ detailControl }}" id="project-budget" name="budgetedHours" type="number" min="0" step="any" inputmode="decimal" placeholder="Total expected hours">
 </label>
 <p class="text-admin-alert empty:hidden" role="alert"></p>

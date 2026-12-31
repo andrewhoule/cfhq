@@ -30,28 +30,27 @@ const normalizeRecord = (record) => {
 };
 
 const handler = async (event) => {
-  if (!["GET", "POST", "PUT", "DELETE"].includes(event.httpMethod)) {
+  if (!["GET", "POST", "PUT", "PATCH", "DELETE"].includes(event.httpMethod)) {
     return {
       statusCode: 405,
       headers: {
-        Allow: "GET, POST, PUT, DELETE",
+        Allow: "GET, POST, PUT, PATCH, DELETE",
       },
       body: "Method Not Allowed",
     };
   }
 
   try {
-    if (["POST", "PUT", "DELETE"].includes(event.httpMethod)) {
+    if (event.httpMethod !== "GET") {
       const { id, record } = JSON.parse(event.body || "{}");
-      const action = event.httpMethod === "POST"
-        ? "create"
-        : event.httpMethod === "DELETE"
-          ? "delete"
-          : "update";
+      const action = { POST: "create", PUT: "update", PATCH: "notes", DELETE: "delete" }[event.httpMethod];
+      if (action === "notes" && typeof record?.notes !== "string") {
+        throw new TypeError("Notes must be text.");
+      }
       const changedRecord = await mutateNeonAudience(
         action,
         id,
-        action === "delete" ? null : normalizeRecord(record),
+        action === "notes" ? { notes: record.notes.trim() } : action === "delete" ? null : normalizeRecord(record),
         record?.unsubscribed == null ? null : record.unsubscribed === true,
       );
 

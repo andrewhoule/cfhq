@@ -27,7 +27,7 @@ export function createTagPicker(picker, { allowCreate = false, onChange = () => 
       option.id = `${tagOptions.id}-${index}`;
       option.setAttribute('role', 'option');
       option.dataset.tag = tag;
-      option.textContent = canCreate && index === matches.length - 1 ? `Create “${tag}”` : tag;
+      option.textContent = canCreate && index === matches.length - 1 ? `Add “${tag}”` : tag;
       tagOptions.append(option);
     });
     if (!matches.length) {

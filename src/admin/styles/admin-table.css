@@ -8,15 +8,7 @@
 }
 
 .admin-table th {
-  @apply py-2 border-b-0 bg-[#e5ded7] uppercase tracking-[0.06em] text-[0.82rem] font-bold text-admin-blue;
-}
-
-.admin-table th:first-child {
-  @apply [border-top-left-radius:8px];
-}
-
-.admin-table th:last-child {
-  @apply [border-top-right-radius:8px];
+  @apply py-2 border-b-0 bg-admin-navy uppercase tracking-[0.06em] text-[0.82rem] font-bold text-admin-ink;
 }
 
 .admin-table__interactive-row {
@@ -25,7 +17,7 @@
 
 .admin-table__interactive-row:hover,
 .admin-table__interactive-row:focus-visible {
-  @apply bg-[color-mix(in_srgb,_var(--color-admin-khaki)_55%,_#fff)];
+  @apply bg-admin-panel;
 }
 
 .admin-table__action-list {
@@ -37,7 +29,7 @@
 }
 
 .admin-table__action {
-  @apply inline-grid place-items-center min-w-8.5 min-h-8.5 py-[0] px-2.5 [font:inherit] border border-solid border-admin-blue bg-white text-admin-blue cursor-pointer;
+  @apply inline-grid place-items-center min-w-8.5 min-h-8.5 py-[0] px-2.5 [font:inherit] border border-solid border-white/40 bg-transparent text-admin-ink cursor-pointer;
 }
 
 .admin-table__action svg {
@@ -50,11 +42,11 @@
 
 .admin-table__action:not(:disabled):hover,
 .admin-table__action:not(:disabled):focus-visible {
-  @apply bg-admin-blue text-white;
+  @apply bg-admin-navy text-white;
 }
 
 .admin-table__action--delete {
-  @apply border-admin-alert text-admin-alert;
+  @apply border-red-300 text-red-300;
 }
 
 .admin-table__action--delete:not(:disabled):hover,

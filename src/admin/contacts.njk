@@ -52,7 +52,7 @@ meta_description: Admin contacts list.
       </details>
       <button class="admin-button admin-button--green admin-button--toolbar" type="button" data-add-record>
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m4-12v6m-3-3h6"/></svg>
-        <span>Add</span>
+        <span>Add Contact</span>
       </button>
     </div>
   {% endcall %}
@@ -111,7 +111,7 @@ meta_description: Admin contacts list.
         <div class="audience-edit-form__field"><label for="edit-maintenance-sent">Maintenance agreement sent</label><input id="edit-maintenance-sent" name="maintenanceAgreementSentOn" type="date"></div>
         <div class="audience-edit-form__field"><label for="edit-maintenance-ends">Maintenance agreement ends</label><input id="edit-maintenance-ends" name="maintenanceAgreementEndsOn" type="date"></div>
         <div class="audience-edit-form__field audience-edit-form__field--full">
-          {{ tagPicker("edit-tag", "Search or create tags") }}
+          {{ tagPicker("edit-tag", "Search or add tags") }}
         </div>
         <label class="audience-edit-form__checkbox audience-edit-form__field--full">
           <input type="checkbox" name="unsubscribed"> Unsubscribed from emails

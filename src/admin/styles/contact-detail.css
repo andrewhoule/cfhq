@@ -14,7 +14,7 @@
   }
 
   .audience-detail-item dt {
-    @apply mb-1 text-[#5a5a5a] text-[0.78rem] font-bold tracking-[0.05em] uppercase;
+    @apply mb-1 text-admin-muted text-[0.78rem] font-bold tracking-[0.05em] uppercase;
   }
 
   .audience-detail-item dd {
@@ -63,7 +63,7 @@
   }
 
   .audience-detail-note {
-    @apply relative mb-7 pt-5 pr-5.5 pb-5 pl-12 border border-solid border-[color-mix(in_srgb,_var(--color-admin-tangerine)_45%,_#fff)] rounded-[10px] bg-[color-mix(in_srgb,_var(--color-admin-creamsicle)_22%,_#fff)] shadow-[0_5px_14px_rgba(33,_48,_60,_0.06)];
+    @apply relative mb-7 pt-5 pr-5.5 pb-5 pl-12 border border-solid border-[color-mix(in_srgb,_var(--color-admin-tangerine)_45%,_#fff)] rounded-[10px] bg-admin-panel shadow-[0_5px_14px_rgba(33,_48,_60,_0.06)];
   }
 
   .audience-detail-note::before {

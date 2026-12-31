@@ -12,7 +12,7 @@
   }
 
   .audience-columns summary {
-    @apply inline-flex items-center gap-2 list-none py-2.25 px-3.5 border border-solid border-[#c9c9c9] bg-white text-admin-blue text-base leading-normal cursor-pointer;
+    @apply inline-flex items-center gap-2 list-none py-2.25 px-3.5 border border-solid border-slate-500 bg-admin-navy text-slate-50 text-base leading-normal cursor-pointer;
   }
 
   .audience-columns summary::-webkit-details-marker {
@@ -24,7 +24,7 @@
   }
 
   .audience-columns__menu {
-    @apply absolute z-2 top-[calc(100%_+_6px)] right-[0] grid gap-2 min-w-47.5 p-3.5 border border-solid border-[#c9c9c9] rounded-lg bg-white shadow-[0_8px_24px_rgba(0,_0,_0,_0.12)];
+    @apply absolute z-2 top-[calc(100%_+_6px)] right-[0] grid gap-2 min-w-47.5 p-3.5 border border-solid rounded-lg shadow-[0_8px_24px_rgba(0,_0,_0,_0.12)];
   }
 
   .audience-columns__menu label {
@@ -38,7 +38,7 @@
 
 :where([data-admin-view="/contacts/"], [data-projects], [data-organizations]) {
   .audience-error {
-    @apply text-[#b00020] font-semibold mb-3;
+    @apply text-red-300 font-semibold mb-3;
   }
 
   .audience-filters label {
@@ -83,7 +83,7 @@
   }
 
   .audience-maintenance-date {
-    @apply ml-1.5 text-[#5a5a5a] text-[0.85rem];
+    @apply ml-1.5 text-admin-muted text-[0.85rem];
   }
 
   .audience-table__sort {
@@ -92,7 +92,7 @@
 
   .audience-table__sort:hover:where(:not(:disabled)),
   .audience-table__sort:focus-visible {
-    @apply text-admin-blue underline;
+    @apply text-admin-ink underline;
   }
 
   .audience-table__sort::after {
@@ -155,7 +155,7 @@
 
   .audience-edit-form__field input,
   .audience-edit-form__field textarea {
-    @apply box-border py-2.75 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-base leading-tight;
+    @apply box-border py-2.75 px-3 border border-solid border-[#c9c9c9] rounded-lg bg-white text-admin-navy text-base leading-tight;
   }
 
   .audience-edit-form__field textarea {

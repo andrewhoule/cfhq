@@ -114,7 +114,7 @@ export function initOrganizationEditor(dialog, onSaved, onCancel) {
     id = organization.id;
     fields.hidden = fields.disabled = colorOnly;
     save.textContent = colorOnly ? 'Save Color' : 'Save Organization';
-    dialog.querySelector('h2').textContent = colorOnly ? organization.name : id ? 'Edit Organization' : 'Create Organization';
+    dialog.querySelector('h2').textContent = colorOnly ? organization.name : id ? 'Edit Organization' : 'Add Organization';
     error.textContent = '';
     for (const field of ['name', 'website', 'address']) {
       form.elements[field].value = organization[field] || '';

@@ -5,7 +5,7 @@
 }
 
 .admin-button {
-  @apply bg-admin-blue text-white hover:bg-admin-navy focus-visible:bg-admin-navy;
+  @apply bg-admin-navy text-white hover:bg-black/60 focus-visible:bg-black/60;
 }
 
 .admin-button--green,
@@ -15,7 +15,7 @@
 
 .admin-button--ghost,
 [data-admin-confirmation] button[value="cancel"] {
-  @apply border-admin-blue bg-transparent text-admin-blue hover:bg-admin-blue/10 focus-visible:bg-admin-blue/10;
+  @apply border-white/60 bg-transparent text-admin-ink hover:bg-white/10 focus-visible:bg-white/10;
 }
 
 .admin-button--danger,

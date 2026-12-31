@@ -2,7 +2,7 @@
 permalink: /maintenance-agreements/templates/
 title: Agreement Templates
 layout: layouts/admin.njk
-meta_description: Create and manage maintenance agreement templates.
+meta_description: Add and manage maintenance agreement templates.
 ---
 
 {% from "chrome/_header.njk" import pageHeader %}
@@ -15,11 +15,10 @@ meta_description: Create and manage maintenance agreement templates.
     <div class="flex min-w-0 flex-wrap items-center gap-2">
       <button class="admin-button admin-button--green admin-button--toolbar" type="button" data-create-template>
       <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-      Create Template
+      Add Template
       </button>
     </div>
   {% endcall %}
-  {% include "components/_admin-flash.njk" %}
   <p class="empty:hidden" role="status" data-template-status></p>
   <div class="mt-4 overflow-x-auto pt-4 [&[hidden]]:hidden" data-template-table hidden>
     <table class="admin-table [&_td]:py-2" aria-label="Agreement templates">
@@ -32,12 +31,12 @@ meta_description: Create and manage maintenance agreement templates.
       {% include "./template-name.inc" %}
     </h2>
     <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine" data-template-editor-region>
-      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 italic hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">H2</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bulleted List" aria-pressed="false" data-agreement-editor-action="bulletList">• List</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Numbered List" aria-pressed="false" data-agreement-editor-action="orderedList">1. List</button>
+      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border admin-popover p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
+        <button class="font-bold" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
+        <button class="italic" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
+        <button type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">H2</button>
+        <button type="button" aria-label="Bulleted List" aria-pressed="false" data-agreement-editor-action="bulletList">• List</button>
+        <button type="button" aria-label="Numbered List" aria-pressed="false" data-agreement-editor-action="orderedList">1. List</button>
       </div>
       <div class="min-h-64 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_li]:mb-0 [&_li_p]:mb-0 [&_li_p]:mt-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-template-editor></div>
     </div>

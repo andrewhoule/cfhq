@@ -42,7 +42,7 @@ meta_description: Manage maintenance agreements.
       <button class="admin-button admin-button--ghost admin-button--toolbar" type="button" data-import-open>Import Signed Agreement</button>
       <a class="admin-button admin-button--green admin-button--toolbar" href="/maintenance-agreements/create/">
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 22q-1.25 0-2.125-.875T3 19v-3h3V2h15v17q0 1.25-.875 2.125T18 22zm12-2q.425 0 .713-.288T19 19V4H8v12h9v3q0 .425.288.713T18 20M9 9V7h9v2zm0 3v-2h9v2zm-3 8h9v-2H5v1q0 .425.288.713T6 20m0 0H5h10z"/></svg>
-        Create An Agreement
+        Add Agreement
       </a>
     </div>
   {% endcall %}
@@ -132,8 +132,8 @@ meta_description: Manage maintenance agreements.
   const statusColors = {
     Active: 'bg-green-100 text-green-800',
     Expired: 'bg-red-100 text-red-800',
-    Draft: 'bg-admin-border/50 text-admin-navy',
-    Pending: 'bg-admin-creamsicle/40 text-admin-coffee',
+    Draft: 'bg-admin-border/50 text-admin-ink',
+    Pending: 'bg-admin-creamsicle text-admin-coffee',
     Signed: 'bg-green-100 text-green-800',
   };
   const statusFilter = filters.querySelector('[data-agreements-status-filter]');
@@ -182,7 +182,7 @@ meta_description: Manage maintenance agreements.
       const colorCell = row.insertCell();
       if (agreement.organizationColor) {
         const dot = document.createElement('span');
-        dot.className = 'block size-3 rounded-full ring-1 ring-inset ring-black/15';
+        dot.className = 'block size-3 rounded-full border border-admin-navy';
         dot.style.backgroundColor = agreement.organizationColor;
         dot.title = agreement.organization || agreement.organizationColor;
         colorCell.append(dot);

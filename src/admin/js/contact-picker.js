@@ -56,7 +56,7 @@ export function createSearchPicker(picker, { labelFor, renderOption, extraSearch
       option.setAttribute('aria-selected', 'false');
       if (createName !== undefined) {
         option.className = 'font-semibold text-admin-turquoise';
-        if (create.sticky) option.classList.add('sticky', 'bottom-0', 'bg-white', 'border-t', 'border-admin-border', 'wrap-anywhere');
+        if (create.sticky) option.classList.add('sticky', 'bottom-0', 'bg-admin-navy', 'border-t', 'border-white/20', 'wrap-anywhere');
       }
       if (item && renderOption) renderOption(option, label, item);
       else option.textContent = label;

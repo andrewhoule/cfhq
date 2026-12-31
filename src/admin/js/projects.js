@@ -88,7 +88,7 @@ function render() {
 
 function openProject(project = null) {
   resetProject(project);
-  find('#project-heading').textContent = project ? 'Edit Project' : 'Create Project';
+  find('#project-heading').textContent = project ? 'Edit Project' : 'Add Project';
   flash.hide();
   dialog.showModal();
   find('#project-title').focus();

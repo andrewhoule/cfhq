@@ -1,6 +1,6 @@
   <dialog class="{{ timerModal or 'audience-edit-modal' }}" aria-labelledby="quick-contact-heading" data-contact-dialog>
     <form class="grid gap-4{% if not timerModal %} p-6{% endif %}">
-      <h2 class="text-3xl" id="quick-contact-heading">Create Contact</h2>
+      <h2 class="text-3xl" id="quick-contact-heading">Add Contact</h2>
       <div class="grid min-w-0 gap-4 sm:grid-cols-2">
         <label class="grid min-w-0 gap-1.25 font-semibold">First Name
           <input class="{{ control }}" name="firstName" autocomplete="given-name">
@@ -23,7 +23,7 @@
       <p class="text-admin-alert empty:hidden" role="alert"></p>
       <div class="flex flex-wrap justify-end gap-2.5">
         <button class="admin-button admin-button--ghost" type="button" data-cancel-contact>Cancel</button>
-        <button class="admin-button admin-button--green" type="submit">Create Contact</button>
+        <button class="admin-button admin-button--green" type="submit">Add Contact</button>
       </div>
     </form>
   </dialog>

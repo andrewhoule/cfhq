@@ -57,7 +57,7 @@ async function initSignup(page) {
     form.hidden = Boolean(user);
     session.hidden = !user;
     sessionEmail.textContent = user?.email ?? "";
-    heading.textContent = user ? "Development account" : creating ? "Create a development account" : "Sign in to your development account";
+    heading.textContent = user ? "Development account" : creating ? "Add a development account" : "Sign in to your development account";
   }
 
   async function refreshSession() {
@@ -75,8 +75,8 @@ async function initSignup(page) {
     form.elements.password.autocomplete = creating ? "new-password" : "current-password";
     submit.toggleAttribute("data-create", creating);
     toggle.toggleAttribute("data-create", !creating);
-    submit.textContent = creating ? "Create Account" : "Sign In";
-    toggle.textContent = creating ? "Sign In Instead" : "Create an Account Instead";
+    submit.textContent = creating ? "Add Account" : "Sign In";
+    toggle.textContent = creating ? "Sign In Instead" : "Add an Account Instead";
     showUser(null);
   }
 

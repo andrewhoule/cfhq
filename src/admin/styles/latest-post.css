@@ -21,6 +21,6 @@
   }
 
   .recipient-count {
-    @apply mt-3 mb-0 font-semibold text-admin-blue;
+    @apply mt-3 mb-0 font-semibold text-admin-ink;
   }
 }

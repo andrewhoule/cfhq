@@ -25,7 +25,7 @@ async function load() {
   function initProjectPicker(wrapper) {
     const input = wrapper.querySelector('[data-recipient-search]');
     const dot = document.createElement('span');
-    dot.className = 'pointer-events-none absolute top-1/2 left-3 size-3 -translate-y-1/2 rounded-full ring-1 ring-inset ring-black/15';
+    dot.className = 'pointer-events-none absolute top-1/2 left-3 size-3 -translate-y-1/2 rounded-full border border-admin-navy';
     dot.setAttribute('aria-hidden', 'true');
     dot.hidden = true;
     input.after(dot);
@@ -48,10 +48,10 @@ async function load() {
         option.append(label.slice(project.name.length));
       },
       placeholder: 'Search projects',
-      invalidMessage: 'Choose a project or create a new one.',
+      invalidMessage: 'Choose a project or add a new one.',
       create: {
         sticky: true,
-        label: name => name ? `+ Create Project “${name}”` : '+ Create Project',
+        label: name => name ? `+ Add Project “${name}”` : '+ Add Project',
         open(name) {
           // Return the result only to the picker that opened the shared dialog.
           finishProject = (project = previousProject) => {

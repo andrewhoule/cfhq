@@ -78,6 +78,6 @@ export default async (request) => {
     return json({ id, sent: true, ...delivery });
   } catch (error) {
     console.error("Unable to create maintenance agreement.", error.code || error.name);
-    return json({ error: "Unable to create the maintenance agreement." }, 500);
+    return json({ error: "Unable to add the maintenance agreement." }, 500);
   }
 };

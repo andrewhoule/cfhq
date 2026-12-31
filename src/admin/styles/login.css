@@ -28,19 +28,19 @@
   }
 
   .audience-form .audience-password__toggle {
-    @apply absolute top-1/2 right-2 inline-grid size-9 -translate-y-1/2 place-items-center bg-transparent p-0 text-admin-blue;
+    @apply absolute top-1/2 right-2 inline-grid size-9 -translate-y-1/2 place-items-center bg-transparent p-0 text-admin-muted;
   }
 
   .audience-form .audience-password__toggle:hover:where(:not(:disabled)) {
-    @apply bg-admin-khaki;
+    @apply bg-white/10;
   }
 
   .audience-form button {
-    @apply py-3 px-4.5 border-0 bg-admin-blue text-white font-semibold cursor-pointer w-fit;
+    @apply py-3 px-4.5 border-0 bg-admin-navy text-white font-semibold cursor-pointer w-fit;
   }
 
   .audience-form button:hover:where(:not(:disabled)) {
-    @apply bg-admin-navy;
+    @apply bg-black/60;
   }
 
   .audience-form .audience-form__submit {
@@ -49,7 +49,7 @@
 
   .audience-form .audience-form__forgot-password,
   .audience-form .audience-form__forgot-password:hover:where(:not(:disabled)) {
-    @apply bg-transparent p-0 font-normal text-admin-blue;
+    @apply bg-transparent p-0 font-normal text-admin-ink;
   }
 
   .audience-form .audience-form__forgot-password:disabled {

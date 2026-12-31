@@ -152,7 +152,7 @@ export function initTimer(page, picker, editPicker) {
         if (draft.project) picker.setSelected(draft.project);
         else if (draft.search) {
           projectField.value = draft.search;
-          projectField.setCustomValidity('Choose a project or create a new one.');
+          projectField.setCustomValidity('Choose a project or add a new one.');
         }
       }
       draft = undefined;

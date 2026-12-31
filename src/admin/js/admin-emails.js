@@ -44,8 +44,8 @@ const actionIcons = {
   Delete: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
 };
 const statusColors = {
-  Draft: 'bg-admin-border/50 text-admin-navy',
-  Scheduled: 'bg-admin-creamsicle/40 text-admin-coffee',
+  Draft: 'bg-admin-border/50 text-admin-ink',
+  Scheduled: 'bg-admin-creamsicle text-admin-coffee',
   Sent: 'bg-green-100 text-green-800',
 };
 let state;
@@ -133,7 +133,7 @@ function renderEmails() {
     name.textContent = email.name;
     if (email.subject) {
       const subject = document.createElement('small');
-      subject.className = 'mt-1 text-admin-navy/70';
+      subject.className = 'mt-1 text-admin-ink/70';
       subject.textContent = email.subject;
       name.append(subject);
     }
@@ -146,7 +146,7 @@ function renderEmails() {
       : email.status === 'Sent' ? formatDate(email.sentAt) : '');
     if (detail) {
       const note = document.createElement('small');
-      note.className = 'mt-1 text-admin-navy/70';
+      note.className = 'mt-1 text-admin-ink/70';
       note.textContent = detail;
       summary.append(note);
     }

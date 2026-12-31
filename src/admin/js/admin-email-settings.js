@@ -3,7 +3,7 @@ import { requestEmailAdmin } from './admin-email-api.js';
 const form = document.querySelector('[data-email-settings]');
 const submit = form.querySelector('button[type="submit"]');
 const status = document.querySelector('[data-settings-status]');
-const loader = document.querySelector('[data-list-loader]');
+const loader = document.querySelector('#emails-panel [data-list-loader]');
 
 function showStatus(message, isError = false) {
   status.textContent = message;

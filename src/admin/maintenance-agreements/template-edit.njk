@@ -16,16 +16,15 @@ meta_description: Edit an agreement template.
       {% include "./template-name.inc" %}
     </h1>
   {% endcall %}
-  {% include "components/_admin-flash.njk" %}
   <p class="empty:hidden" role="status" data-template-status></p>
   <form class="mt-6 grid max-w-265 gap-5 rounded-lg border border-admin-border bg-white p-5 sm:p-7" id="template-editor-form" data-template-editor-form hidden>
     <div class="group relative rounded-md border border-admin-border px-4 pb-3 pt-14 focus-within:border-admin-tangerine focus-within:outline-2 focus-within:outline-admin-tangerine">
-      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-admin-border bg-white p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 font-bold hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 italic hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">H2</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Bulleted List" aria-pressed="false" data-agreement-editor-action="bulletList">• List</button>
-        <button class="cursor-pointer rounded-md border border-admin-border bg-white px-3 py-1.5 hover:bg-admin-khaki aria-pressed:bg-admin-blue aria-pressed:text-white" type="button" aria-label="Numbered List" aria-pressed="false" data-agreement-editor-action="orderedList">1. List</button>
+      <div class="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border admin-popover p-2 opacity-0 shadow-sm transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100" role="toolbar" aria-label="Template text formatting" data-template-toolbar>
+        <button class="font-bold" type="button" aria-label="Bold" aria-pressed="false" data-agreement-editor-action="bold">B</button>
+        <button class="italic" type="button" aria-label="Italic" aria-pressed="false" data-agreement-editor-action="italic">I</button>
+        <button type="button" aria-label="Heading" aria-pressed="false" data-agreement-editor-action="heading">H2</button>
+        <button type="button" aria-label="Bulleted List" aria-pressed="false" data-agreement-editor-action="bulletList">• List</button>
+        <button type="button" aria-label="Numbered List" aria-pressed="false" data-agreement-editor-action="orderedList">1. List</button>
       </div>
       <div class="min-h-64 [&_h2]:mb-3 [&_h2]:mt-7 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_li]:mb-0 [&_li_p]:mb-0 [&_li_p]:mt-0 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-8 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-8" data-template-editor></div>
     </div>

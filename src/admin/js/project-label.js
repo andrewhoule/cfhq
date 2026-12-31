@@ -2,11 +2,11 @@ export function renderProjectLabel(element, name, color) {
   element.textContent = name;
   if (!color) return;
   const dot = document.createElement('span');
-  dot.className = 'mr-2 inline-block size-3 rounded-full ring-1 ring-inset ring-black/15';
+  dot.className = 'mr-2 inline-block size-3 rounded-full border border-admin-navy';
   dot.style.backgroundColor = color;
   dot.setAttribute('aria-hidden', 'true');
   const title = document.createElement('span');
-  title.className = element.matches('a') ? 'font-normal' : 'font-semibold text-admin-navy';
+  title.className = element.matches('a') ? 'font-normal' : 'font-semibold';
   title.textContent = name;
   element.replaceChildren(dot, title);
 }

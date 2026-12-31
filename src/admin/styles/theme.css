@@ -1,0 +1,129 @@
+/* Keep the app chrome separate from printable agreements and email content. */
+body:has([data-admin-view]),
+main:has([data-admin-view]),
+dialog {
+  @apply bg-admin-blue text-admin-ink;
+  --color-admin-turquoise: #70ded8;
+}
+
+[data-admin-view]:has(> [data-app-header]:not([hidden])) {
+  --app-header-height: 4rem;
+}
+
+[data-admin-view] > section:has(.admin-page-header) {
+  @apply pt-10 md:pt-12;
+}
+
+aside:has(> [data-admin-layout-nav]) {
+  @apply bg-admin-navy;
+}
+
+@media (width >= 900px) {
+  [data-app-header]::after {
+    @apply pointer-events-none absolute top-full left-0 size-6;
+    content: "";
+    background: radial-gradient(circle farthest-side at bottom right, transparent calc(100% - 0.5px), var(--color-admin-navy) calc(100% + 0.5px));
+  }
+}
+
+.admin-sidebar-menu > ul,
+hr {
+  @apply border-admin-border;
+}
+
+.admin-info-note svg,
+[data-admin-login] [role="status"].text-admin-blue {
+  @apply text-admin-ink;
+}
+
+[data-admin-login] img[src="/admin/img/admin-logo.svg"] {
+  content: url('/assets/img/logo-stacked.svg');
+}
+
+:is(.text-admin-alert, .audience-detail-error, .audience-edit-form__error, [data-error="true"], [data-factor] [role="alert"]) {
+  @apply text-red-300;
+}
+
+/* Inline page titles retain the page background until focused. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="reset"], [type="submit"], .field-sizing-content:not(:focus)),
+select,
+textarea,
+.tag-picker__control {
+  @apply bg-admin-navy text-slate-50;
+  color-scheme: dark;
+
+  &:not(:focus, :focus-within) {
+    @apply border-slate-500;
+  }
+
+  &::placeholder {
+    @apply text-admin-muted;
+  }
+}
+
+.admin-page-header input.audience-search::placeholder {
+  @apply text-slate-50 opacity-100;
+}
+
+.admin-page-header .audience-search:focus::placeholder {
+  @apply opacity-40;
+}
+
+[data-recipient-toggle] {
+  @apply text-admin-muted;
+}
+
+/* Keep document previews and light tag chips readable. */
+.tag-picker__chip,
+[data-template-editor-form],
+[data-agreement-preview] {
+  @apply text-admin-navy;
+  --color-admin-ink: var(--color-admin-navy);
+  --color-admin-turquoise: #06666c;
+}
+
+[data-template-editor-form] .text-admin-alert {
+  @apply text-admin-alert;
+}
+
+.admin-popover,
+[popover],
+.audience-columns__menu,
+.tag-picker__options {
+  @apply border-white/20 bg-admin-navy text-slate-50;
+  color-scheme: dark;
+}
+
+@supports (appearance: base-select) {
+  @media (forced-colors: none) {
+    select, select::picker(select) {
+      appearance: base-select;
+    }
+
+    select {
+      @apply items-center;
+    }
+
+    .admin-page-header select::picker-icon {
+      display: none;
+    }
+
+    select::picker(select) {
+      @apply my-1 rounded-lg border border-white/20 bg-admin-navy p-1 text-slate-50 shadow-lg;
+    }
+
+    select option {
+      @apply cursor-pointer rounded-md px-3 py-2;
+    }
+  }
+}
+
+select option:enabled:is(:hover, :focus-visible),
+[data-recipient-options] > li:is(:hover, [aria-selected="true"]),
+.tag-picker__options :is([role="option"]:hover, [data-active]) {
+  @apply bg-admin-turquoise text-admin-navy;
+}
+
+[data-agreement-editor-action] {
+  @apply cursor-pointer rounded-md border border-white/20 bg-transparent px-3 py-1.5 hover:bg-admin-panel aria-pressed:bg-slate-600;
+}

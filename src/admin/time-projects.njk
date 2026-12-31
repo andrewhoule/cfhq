@@ -18,11 +18,10 @@ meta_description: Manage time tracking projects.
       <input class="audience-search" type="search" placeholder="Search projects" aria-label="Search projects, contacts, organizations, hours, or dates" data-project-search>
       <button class="admin-button admin-button--green admin-button--toolbar" type="button" data-create-project disabled>
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-        Create Project
+        Add Project
       </button>
     </div>
   {% endcall %}
-  {% include "components/_admin-flash.njk" %}
   {{ adminListLoader("Loading projects…") }}
   <div class="mt-8">
     <ul class="mb-4 flex list-none flex-wrap gap-2 empty:hidden" aria-label="Active filters" data-active-filters></ul>
@@ -50,7 +49,7 @@ meta_description: Manage time tracking projects.
 
   <dialog class="audience-edit-modal" aria-labelledby="project-heading">
     <form class="audience-edit-form">
-      <h2 class="text-3xl" id="project-heading">Create Project</h2>
+      <h2 class="text-3xl" id="project-heading">Add Project</h2>
       {% include "./project-fields.inc" %}
     </form>
   </dialog>

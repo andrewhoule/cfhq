@@ -4,6 +4,7 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "../../assets/css/atoms/_button-radius.css";
 @import "./buttons.css";
+@import "./theme.css" screen;
 @import "./admin-table.css" layer(components);
 @import "./tag-picker.css" layer(components);
 @import "./login.css" layer(components);
@@ -37,10 +38,10 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--spacing) * 3);
-  background: var(--color-admin-khaki);
+  background: var(--color-admin-blue);
   padding-inline: calc(var(--spacing) * 6);
   text-align: center;
-  color: var(--color-admin-blue);
+  color: white;
 }
 
 [data-list-loader] > span:last-child {
@@ -117,11 +118,11 @@
 
 @layer components {
   fieldset:has(> legend) {
-    @apply m-0 min-w-0 rounded-lg border border-solid border-admin-blue/45 px-5 pt-3 pb-5;
+    @apply m-0 min-w-0 rounded-lg border border-solid border-admin-border px-5 pt-3 pb-5;
   }
 
   fieldset > legend {
-    @apply -mx-2 px-2 text-[0.78rem] font-bold tracking-[0.05em] text-[#5a5a5a] uppercase;
+    @apply -mx-2 px-2 text-[0.78rem] font-bold tracking-[0.05em] text-admin-muted uppercase;
   }
 
   .admin-page-header {
@@ -131,12 +132,15 @@
 
   @media screen {
     .admin-page-header {
-      @apply sticky top-0 z-20 -mt-4 bg-admin-khaki pt-4;
+      /* Match the 28px between the row and the 8px divider. */
+      @apply sticky z-20 -mt-3 bg-admin-blue pt-7;
+      top: var(--app-header-height, 0px);
     }
 
-    [data-admin-view] > section > .admin-page-header:first-child {
-      /* Leave 28px above the row, matching the space before the 8px divider. */
-      @apply -mt-9;
+    [data-admin-view] > section > .admin-page-header:first-child,
+    [data-admin-view] > section > :is([hidden], [data-list-loader], .fixed) + .admin-page-header {
+      /* Let the section set the initial inset and keep the sticky padding. */
+      @apply -mt-7;
     }
 
     html:has(.admin-page-header) {
@@ -153,7 +157,7 @@
   }
 
   .admin-header-count:not([hidden]) {
-    @apply inline-grid aspect-square w-max min-w-7 shrink-0 place-items-center rounded-full bg-admin-turquoise px-1.25 text-[13px] leading-none font-semibold text-white tabular-nums;
+    @apply inline-grid aspect-square w-max min-w-7 shrink-0 place-items-center rounded-full bg-admin-turquoise px-1.25 text-[13px] leading-none font-semibold text-admin-navy tabular-nums;
   }
 
   .admin-page-header h1 {
@@ -161,7 +165,7 @@
   }
 
   .admin-page-header::after {
-    background-color: color-mix(in srgb, var(--color-admin-blue) 30%, transparent);
+    background-color: var(--color-admin-border);
     content: '';
     height: 8px;
     inset: auto 0 0;
@@ -179,7 +183,7 @@
   }
 
   .admin-info-note {
-    @apply flex items-center gap-3 rounded-[10px] border border-solid border-admin-blue/20 bg-admin-blue/5 px-4 py-3 text-sm text-admin-blue;
+    @apply flex items-center gap-3 rounded-[10px] border border-solid border-admin-border bg-white/5 px-4 py-3 text-sm text-admin-ink;
   }
 
   .admin-info-note p {
@@ -201,7 +205,10 @@
   --color-admin-khaki: #f1ece6;
   --color-admin-navy: #121a21;
   --color-admin-blue: var(--color--blue);
-  --color-admin-border: #d8cfc5;
+  --color-admin-border: #536878;
+  --color-admin-ink: #f7fafc;
+  --color-admin-muted: #bfccd6;
+  --color-admin-panel: #2b3e4d;
   --color-admin-alert: #c40000;
   --color-admin-alert-dark: #800000;
   --color-admin-tangerine: #e69135;
@@ -222,7 +229,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-admin-heading tracking-[-1px] text-admin-blue;
+    @apply font-admin-heading tracking-[-1px] text-admin-ink;
   }
 
   h1 {
@@ -234,7 +241,7 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-admin-blue;
+    @apply outline-2 outline-offset-2 outline-admin-tangerine;
   }
 }
 
@@ -245,14 +252,14 @@
 
   .admin-page-header .audience-search {
     @apply w-48 pl-10 pr-3;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647480' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfccd6' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E");
     background-position: left 0.75rem center;
     background-size: 1.125rem;
   }
 
   .admin-page-header select {
     @apply appearance-none pl-3 pr-10 text-ellipsis;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2321303c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfccd6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 0.75rem center;
     background-size: 1.125rem;
   }

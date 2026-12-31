@@ -19,7 +19,6 @@
       <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
       <span>Dashboard</span>
     </a>
-    {% include "../../admin/components/notification-button.inc" %}
     <div class="relative">
       <a class="{{ navLink }} mr-10" href="/contacts/"{% if contactsActive and not organizationsActive %} aria-current="page"{% endif %}>
         <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m4 8v-2a4 4 0 0 0-3-3.9"/></svg>
@@ -28,7 +27,7 @@
       <details class="admin-sidebar-menu group"{% if contactsActive and not organizationsActive %} open{% endif %}>
         <summary class="{{ toggle }}" aria-label="Contacts Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-          <li><a class="{{ subLink }}" href="/contacts/?action=add">Create Contact</a></li>
+          <li><a class="{{ subLink }}" href="/contacts/?action=add">Add Contact</a></li>
         </ul>
       </details>
     </div>
@@ -40,7 +39,7 @@
       <details class="admin-sidebar-menu group"{% if organizationsActive %} open{% endif %}>
         <summary class="{{ toggle }}" aria-label="Organizations Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-          <li><a class="{{ subLink }}" href="/contacts/organizations/?action=create">Create Organization</a></li>
+          <li><a class="{{ subLink }}" href="/contacts/organizations/?action=create">Add Organization</a></li>
         </ul>
       </details>
     </div>
@@ -52,9 +51,8 @@
       <details class="admin-sidebar-menu group"{% if emailsActive %} open{% endif %}>
         <summary class="{{ toggle }}" aria-label="Emails Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-          <li><a class="{{ subLink }}" href="/emails/manage/?action=create">Create Email</a></li>
+          <li><a class="{{ subLink }}" href="/emails/manage/?action=create">Add Email</a></li>
           <li><a class="{{ subLink }}" href="/emails/"{% if page.url == "/emails/" %} aria-current="page"{% endif %}>Send Latest Post</a></li>
-          <li><a class="{{ subLink }}" href="/emails/settings/"{% if page.url == "/emails/settings/" %} aria-current="page"{% endif %}>Settings</a></li>
         </ul>
       </details>
     </div>
@@ -66,7 +64,7 @@
       <details class="admin-sidebar-menu group"{% if agreementsActive %} open{% endif %}>
         <summary class="{{ toggle }}" aria-label="Agreements Menu"><span class="{{ chevron }}" aria-hidden="true"></span></summary>
         <ul class="my-1 ml-3 list-none border-0 border-l border-solid border-white/30 pl-2">
-          <li><a class="{{ subLink }}" href="/maintenance-agreements/create/"{% if page.url == "/maintenance-agreements/create/" %} aria-current="page"{% endif %}>Create Agreement</a></li>
+          <li><a class="{{ subLink }}" href="/maintenance-agreements/create/"{% if page.url == "/maintenance-agreements/create/" %} aria-current="page"{% endif %}>Add Agreement</a></li>
           <li><a class="{{ subLink }}" href="/maintenance-agreements/templates/"{% if adminUrl.indexOf("/maintenance-agreements/templates/") == 0 %} aria-current="page"{% endif %}>Templates</a></li>
         </ul>
       </details>
@@ -87,19 +85,5 @@
   </nav>
   <div class="mt-auto">
     <a class="{{ sessionControl }}" href="/#admin-email" data-button data-admin-layout-login>Log In</a>
-    {% if env.developmentSync %}
-      <button class="{{ sessionControl }} mb-2 disabled:cursor-wait disabled:opacity-55" type="button" data-dev-sync hidden>
-        <span class="inline-flex items-center gap-2 align-middle">
-          <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v5h-5M4 20v-5h5M5.5 9a7 7 0 0 1 11.6-4L20 9M4 15l2.9 4a7 7 0 0 0 11.6-4"/></svg>
-          <span data-sync-label>Sync From Production</span>
-        </span>
-      </button>
-    {% endif %}
-    <button class="{{ sessionControl }}" type="button" data-admin-layout-logout hidden>
-      <span class="inline-flex items-center gap-2 align-middle">
-        <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" transform="translate(24 0) scale(-1 1)"/></svg>
-        Log Out
-      </span>
-    </button>
   </div>
 </aside>

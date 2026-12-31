@@ -100,12 +100,12 @@ function directory(organizations) {
       swatch.setAttribute('aria-label', swatch.title);
       swatch.setAttribute('aria-haspopup', 'dialog');
       const dot = document.createElement('span');
-      dot.className = 'size-3 rounded-full ring-1 ring-inset ring-black/15';
+      dot.className = 'size-3 rounded-full border border-admin-navy';
       dot.style.backgroundColor = org.color;
       swatch.append(dot);
       swatch.addEventListener('click', () => editOrganization(org, { colorOnly: true }));
       const label = document.createElement('span');
-      label.className = 'truncate font-semibold text-admin-navy';
+      label.className = 'truncate font-semibold text-admin-ink';
       label.title = org.name;
       label.textContent = org.name;
       nameLine.append(swatch, label);
@@ -123,7 +123,7 @@ function directory(organizations) {
       });
       if (review.has(org)) {
         const hint = document.createElement('small');
-        hint.className = 'ml-2 max-w-[45%] shrink-0 truncate text-amber-800';
+        hint.className = 'ml-2 max-w-[45%] shrink-0 truncate text-amber-300';
         hint.textContent = 'Possible duplicate';
         hint.title = hint.textContent;
         nameLine.append(hint);
@@ -187,7 +187,7 @@ function list(key, records, render) {
   }
   if (!records.length) {
     const empty = document.createElement('li');
-    empty.className = 'py-3 text-admin-navy/70';
+    empty.className = 'py-3 text-admin-ink/70';
     empty.textContent = 'No ' + key + ' yet.';
     ul.append(empty);
   }

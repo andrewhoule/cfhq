@@ -97,6 +97,11 @@ export const mutateNeonAudience = async (action, id, record, unsubscribed) => {
     );
   } else if (action === "delete") {
     rows = await queryAudience(`DELETE FROM audience_contacts WHERE id = $1 ${returning}`, [id]);
+  } else if (action === "notes") {
+    rows = await queryAudience(
+      `UPDATE audience_contacts SET notes = $1 WHERE id = $2 ${returning}`,
+      [record.notes, id],
+    );
   } else {
     const assignments = columns.map((column, index) => `${column} = ${parameters[index]}`);
     rows = await queryAudience(

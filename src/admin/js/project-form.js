@@ -43,13 +43,13 @@ export function initContactDialog(dialog, organization, onCreated) {
       error.textContent = cause.message;
     } finally {
       save.disabled = cancel.disabled = false;
-      save.textContent = 'Create Contact';
+      save.textContent = 'Add Contact';
     }
   });
 
   return {
     sticky: true,
-    label: () => '+ Create Contact',
+    label: () => '+ Add Contact',
     open(query) {
       form.reset();
       error.textContent = '';
@@ -76,7 +76,7 @@ export function initProjectForm(form, contacts, organizations, onSaved, contactD
     labelFor: org => org.name,
     placeholder: 'Search organizations',
     invalidMessage: 'Choose an organization or add a new one.',
-    create: { sticky: true, label: name => name ? '+ Create Organization “' + name + '”' : '+ Create Organization', open: name => editOrganization({ name }) },
+    create: { sticky: true, label: name => name ? '+ Add Organization “' + name + '”' : '+ Add Organization', open: name => editOrganization({ name }) },
   });
   const editOrganization = initOrganizationEditor(form.closest('section').querySelector('[data-organization-editor]'), org => {
     organizations.push(org);
@@ -157,7 +157,7 @@ export function initProjectForm(form, contacts, organizations, onSaved, contactD
     if (editing?.organizationId) organizationPicker.setSelected(organizations.find(org => org.id === editing.organizationId));
     else organizationPicker.clear();
     chooseClient(editing?.contactId);
-    if (save.disabled && !organizations.length) error.textContent = 'Add a contact or organization before creating a project.';
+    if (save.disabled && !organizations.length) error.textContent = 'Add a contact or organization before adding a project.';
     if (editing) {
       form.elements.namedItem('name').value = editing.name;
       form.elements.namedItem('budgetedHours').value = editing.budgetedHours ?? '';

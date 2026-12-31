@@ -20,15 +20,21 @@
       {% include "chrome/_primary-nav.njk" %}
     {% endif %}
     <div class="min-w-0 [&>section]:px-10 [&>section]:pt-12 [&>section]:pb-20 md:[&>section]:px-12{% if page.url == '/' or page.url == '/signup/' %} flex flex-1 flex-col{% endif %}" data-admin-view="{{ page.url }}">
+      {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
+        {% include "../../admin/components/app-header.inc" %}
+      {% endif %}
       {{ content | safe }}
     </div>
   </div>
-  {% if env.developmentSync and not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
-    {% include "components/_dev-sync-feedback.njk" %}
-  {% endif %}
   {% include "components/_admin-confirmation.njk" %}
   {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
     {% include "../../admin/components/notifications.inc" %}
+  {% endif %}
+  {% if not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
+    {% include "components/_admin-flash.njk" %}
+  {% endif %}
+  {% if env.developmentSync and not hideAdminSidebar and page.url != "/" and page.url != "/signup/" %}
+    <div data-dev-sync-feedback hidden></div>
   {% endif %}
 {% endblock %}
 
@@ -40,6 +46,8 @@
   <script type="module">
     import { getUser, logout } from '/admin/js/neon-signup.bundle.js';
 
+    import { attachAppHeader } from '/admin/js/app-header.js';
+
     const nav = document.querySelector('[data-admin-layout-nav]');
     const loginLink = document.querySelector('[data-admin-layout-login]');
     const logoutButton = document.querySelector('[data-admin-layout-logout]');
@@ -49,7 +57,7 @@
       if (user?.roles?.includes('admin')) {
         nav.hidden = false;
         loginLink.hidden = true;
-        logoutButton.hidden = false;
+        attachAppHeader();
         import("/admin/js/notifications.js").then(module => module.attachNotifications());
         {% if env.developmentSync %}
           const { attachDevelopmentSync } = await import('/admin/js/dev-data-sync.js');

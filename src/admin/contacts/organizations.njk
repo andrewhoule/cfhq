@@ -11,7 +11,7 @@ meta_description: Organizations and their contacts, projects, and agreements.
   <a class="mb-3 inline-block admin-inline-link" href="/contacts/organizations/" data-back hidden>← Back to Organizations</a>
   {% call pageHeader("", { toolbar: true }) %}
     <div class="flex min-w-0 items-center gap-3">
-      <span class="size-4 shrink-0 rounded-full ring-1 ring-inset ring-black/15" data-organization-color aria-hidden="true" hidden></span>
+      <span class="size-4 shrink-0 rounded-full border border-admin-navy" data-organization-color aria-hidden="true" hidden></span>
       {{ pageTitle(title, { hook: "organization-heading", classes: "wrap-anywhere" }) }}
       <span class="admin-header-count" data-count hidden></span>
     </div>
@@ -28,7 +28,7 @@ meta_description: Organizations and their contacts, projects, and agreements.
       </select>
       <button type="button" class="admin-button admin-button--green admin-button--toolbar" data-open disabled>
         <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M8 9h.01M16 9h.01M8 12h.01M16 12h.01"/></svg>
-        <span>Create Organization</span>
+        <span>Add Organization</span>
       </button>
     </div>
     {% include "../components/detail-actions.inc" %}
@@ -66,7 +66,7 @@ meta_description: Organizations and their contacts, projects, and agreements.
         </div>
       {% endfor %}
     </dl>
-    {% for key, action in { Contacts: 'Add Contact', Projects: 'Create Project', Agreements: 'Create Agreement' } %}
+    {% for key, action in { Contacts: 'Add Contact', Projects: 'Add Project', Agreements: 'Add Agreement' } %}
       <section>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-2xl">{{ key }}</h2>

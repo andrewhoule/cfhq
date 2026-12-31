@@ -86,7 +86,7 @@ function renderEntryCount(cell, row) {
   button.setAttribute('aria-controls', detail.id);
   const container = detail.insertCell();
   container.colSpan = 3;
-  container.className = 'bg-white/60';
+  container.className = 'bg-admin-navy/40';
   const list = document.createElement('ul');
   list.className = 'divide-y divide-admin-border px-2 sm:px-4';
   container.append(list);

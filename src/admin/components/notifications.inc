@@ -1,7 +1,7 @@
 <dialog id="notifications" aria-labelledby="notifications-heading" closedby="any"
-  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md translate-x-full overflow-hidden border-0 border-l border-white/15 bg-admin-blue p-0 text-white [--color-admin-turquoise:#8bd5ff] [&_:focus-visible]:outline-sky-300 shadow-xl transition-[translate,display,overlay] transition-discrete duration-300 ease-out open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-admin-khaki/90">
+  class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md translate-x-full overflow-hidden border-0 border-l border-admin-border bg-admin-blue p-0 text-white [--color-admin-turquoise:#8bd5ff] [&_:focus-visible]:outline-sky-300 shadow-xl transition-[translate,display,overlay] transition-discrete duration-300 ease-out open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none backdrop:bg-admin-navy/90">
   <div class="flex h-full flex-col">
-    <header class="border-b border-white/15 bg-admin-blue px-5 pt-5">
+    <header class="border-b border-admin-border bg-admin-blue px-5 pt-5">
       <div class="flex items-center justify-between gap-2">
         <h2 class="flex items-center gap-2 text-2xl text-white" id="notifications-heading"><span class="[text-box:trim-both_cap_alphabetic]">Notifications</span> <span class="notification-count leading-none tracking-normal tabular-nums" hidden data-notification-count><span class="[text-box:trim-both_cap_alphabetic]"></span></span></h2>
         <form method="dialog">
@@ -30,7 +30,7 @@
     </div>
   </div>
   <template>
-    <article class="relative flex items-start gap-3 border-b border-white/15 py-4">
+    <article class="relative flex items-start gap-3 border-b border-admin-border py-4">
       <span class="relative mt-0.5 shrink-0 text-sky-300">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>
         <span data-dot class="absolute -top-1 -right-1 size-2 rounded-full bg-admin-tangerine ring-2 ring-admin-blue"></span>
