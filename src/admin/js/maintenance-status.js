@@ -18,7 +18,6 @@ export const getMaintenanceStatus = person => {
 
 export const maintenanceStatusLabel = status => ({
   pending: 'Pending',
-  'partially-signed': 'Partially Signed',
   active: 'Active',
   expired: 'Expired',
 })[status] || 'None';

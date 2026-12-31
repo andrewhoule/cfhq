@@ -30,7 +30,8 @@ const queryAudience = async (query, values = []) => {
   try {
     const sql = neon(process.env.DATABASE_URL);
     const rows = await sql.query(query, values);
-    return rows.map(({ contact, agreement }) => ({
+    return rows.map(({ contact, agreement, hasAgreement }) => ({
+      hasAgreement,
       id: contact.id,
       organizationId: contact.organization_id ?? null,
       ...Object.fromEntries(Object.entries(fields).map(([field, column]) => [field, contact[column]])),
@@ -53,13 +54,13 @@ const agreementFields = `json_build_object(
     'endsOn', CASE WHEN signed_at IS NOT NULL THEN end_date END,
     'status', CASE
       WHEN signed_at IS NOT NULL THEN NULL
-      WHEN signature IS NOT NULL OR provider_signature IS NOT NULL THEN 'partially-signed'
       ELSE 'pending' END
   )`;
 const latestAgreementOrder = "COALESCE(sent_at, created_at) DESC, created_at DESC, id DESC";
 
 export const readAudience = () => queryAudience(
-  `SELECT to_jsonb(c) AS contact, latest.agreement
+  `SELECT to_jsonb(c) AS contact, latest.agreement,
+     EXISTS (SELECT 1 FROM agreement_directory WHERE contact_id = c.id) AS "hasAgreement"
    FROM audience_contacts c
    LEFT JOIN (
      SELECT DISTINCT ON (contact_id) contact_id, ${agreementFields} AS agreement
@@ -78,7 +79,8 @@ const returning = `RETURNING to_jsonb(audience_contacts) AS contact, (
   SELECT ${agreementFields} FROM maintenance_agreements
   WHERE contact_id = audience_contacts.id AND delivery_status IN ('sent', 'signed')
   ORDER BY ${latestAgreementOrder} LIMIT 1
-) AS agreement`;
+) AS agreement,
+  EXISTS (SELECT 1 FROM agreement_directory WHERE contact_id = audience_contacts.id) AS "hasAgreement"`;
 
 export const mutateNeonAudience = async (action, id, record, unsubscribed) => {
   if (action !== "create" && (typeof id !== "string" || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id))) {

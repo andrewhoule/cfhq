@@ -25,9 +25,9 @@ meta_description: Admin contacts list.
         <option value="">All maintenance</option>
         <option value="active">Active</option>
         <option value="pending">Pending</option>
-        <option value="partially-signed">Partially Signed</option>
         <option value="expired">Expired</option>
-        <option value="none">None</option>
+        <option value="has-agreement">Has Agreement</option>
+        <option value="none">No Agreement</option>
       </select>
       <select class="w-46" aria-label="Filter by email subscription" data-subscription-filter>
         <option value="">All subscriptions</option>
@@ -432,7 +432,10 @@ meta_description: Admin contacts list.
       if (selectedMaintenanceStatus) {
         filteredAudience = filteredAudience.filter((person) => {
           const status = getMaintenanceStatus(person);
-          return selectedMaintenanceStatus === 'none' ? status === null : status === selectedMaintenanceStatus;
+          const hasAgreement = person.hasAgreement || status !== null;
+          if (selectedMaintenanceStatus === 'has-agreement') return hasAgreement;
+          if (selectedMaintenanceStatus === 'none') return !hasAgreement;
+          return status === selectedMaintenanceStatus;
         });
       }
 

@@ -81,7 +81,8 @@ function directory(organizations) {
     const visible = organizations.filter(org => {
       if (!matchesListSearch([org.name, org.website], search.value)) return false;
       const summary = org.maintenanceSummary || {};
-      if (statusFilter.value === 'none') return !Object.values(summary).some(Number);
+      if (statusFilter.value === 'has-agreement') return org.agreements > 0;
+      if (statusFilter.value === 'none') return org.agreements === 0;
       return !statusFilter.value || Number(summary[statusFilter.value]) > 0;
     });
     body.replaceChildren();
@@ -139,7 +140,7 @@ function directory(organizations) {
       }
       const maintenance = row.insertCell();
       const summary = org.maintenanceSummary || {};
-      const priority = ['active', 'pending', 'partially-signed', 'expired', 'draft'];
+      const priority = ['active', 'pending', 'expired', 'draft'];
       const status = priority.find(key => summary[key]);
       if (status) {
         const badge = document.createElement('span');
