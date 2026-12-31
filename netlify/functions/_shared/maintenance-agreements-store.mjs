@@ -1,3 +1,4 @@
+import { effectiveStatus } from './agreement-status.mjs';
 import { createCipheriv, createDecipheriv, createHash, createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 
@@ -44,12 +45,12 @@ const summary = (sql) => sql`
   signature, signed_at AS "signedAt", client_signed_at AS "clientSignedAt",
   provider_signature AS "providerSignature", provider_signed_at AS "providerSignedAt",
   start_date::text AS "startDate", end_date::text AS "endDate", website,
-  delivery_status AS "deliveryStatus"
+  ${effectiveStatus(sql)} AS "effectiveStatus", delivery_status AS "deliveryStatus"
 `;
 
 export const listAgreements = () => {
   const sql = database();
-  return sql`SELECT ${summary(sql)}, signed_on::text AS "signedOn", import_status AS "importStatus",
+  return sql`SELECT ${summary(sql)}, a.organization_id AS "organizationId", signed_on::text AS "signedOn", import_status AS "importStatus",
     (SELECT m.sent_at FROM maintenance_agreements m WHERE m.id = a.id AND a.import_status IS NULL) AS "sentAt",
     (SELECT o.color FROM organizations o WHERE o.id = a.organization_id) AS "organizationColor"
     FROM agreement_directory a ORDER BY created_at DESC`;
@@ -69,7 +70,7 @@ export const readImportedAgreement = async id => {
   const sql = database();
   const [record] = await sql`
     SELECT a.id, a.title, a.organization, a.client_name AS "clientName", a.import_status AS "importStatus",
-           a.signed_on::text AS "signedOn", a.start_date::text AS "startDate", a.end_date::text AS "endDate"
+           ${effectiveStatus(sql)} AS "effectiveStatus", a.signed_on::text AS "signedOn", a.start_date::text AS "startDate", a.end_date::text AS "endDate"
     FROM agreement_directory a WHERE a.id = ${id} AND a.import_status IS NOT NULL`;
   return record;
 };
@@ -272,7 +273,7 @@ export const signAgreementAsProvider = async (id) => {
       AND provider_signature IS NULL
   `, sql`
     id, title, contact_id AS "contactId", ${invitationFields(sql)},
-      organization, website,
+      organization, website, ${effectiveStatus(sql)} AS "effectiveStatus",
       terms_content AS "termsContent", signature, client_signed_at AS "clientSignedAt",
       provider_signature AS "providerSignature", provider_signed_at AS "providerSignedAt",
       signed_at AS "signedAt", sent_at AS "sentAt", delivery_status AS "deliveryStatus",

@@ -157,6 +157,7 @@ meta_description: View a maintenance agreement.
 
   const renderAgreement = (agreement) => {
     page.querySelector('[data-agreement-title]').textContent = agreement.title || `${agreement.clientName} Maintenance Agreement`;
+    const effectiveLabel = { active: 'Active', expired: 'Expired', pending: 'Pending' }[agreement.effectiveStatus];
     if (agreement.importStatus) {
       const url = '/.netlify/functions/agreement-documents?id=' + encodeURIComponent(agreement.id);
       const form = page.querySelector('[data-title-form]');
@@ -208,8 +209,8 @@ meta_description: View a maintenance agreement.
       const company = page.querySelector('[data-import-company]');
       company.textContent = agreement.organization;
       company.hidden = false;
-      statusEl.classList.add('audience-detail-status', 'audience-detail-status--' + agreement.importStatus);
-      statusEl.textContent = agreement.importStatus === 'active' ? 'Active' : 'Expired';
+      statusEl.classList.add('audience-detail-status', 'audience-detail-status--' + agreement.effectiveStatus);
+      statusEl.textContent = effectiveLabel;
       const format = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'medium' });
       page.querySelector('[data-agreement-summary-client]').textContent = agreement.clientName || '—';
       const signed = page.querySelector('[data-agreement-summary-sent]');
@@ -247,14 +248,15 @@ meta_description: View a maintenance agreement.
     signProviderButton.setAttribute('aria-label', signProviderButton.title);
     clientSigningActions.hidden = agreement.deliveryStatus === 'draft' || Boolean(agreement.signature || agreement.signedAt);
     const agreementStatus = agreement.signedAt || (agreement.signature && agreement.providerSignature)
-      ? 'Signed'
+      ? effectiveLabel
       : agreement.providerSignature || agreement.signature || agreement.deliveryStatus === 'sent'
         ? 'Pending'
         : agreement.deliveryStatus === 'draft' ? 'Draft' : 'Delivery Unconfirmed';
     const statusColors = {
       Draft: 'bg-admin-border/50 text-admin-ink',
       Pending: 'bg-admin-creamsicle text-admin-coffee',
-      Signed: 'bg-green-100 text-green-800',
+      Expired: 'bg-red-100 text-red-800',
+      Active: 'bg-green-100 text-green-800',
       'Delivery Unconfirmed': 'bg-red-100 text-red-800',
     };
     statusEl.textContent = agreementStatus;

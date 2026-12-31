@@ -1,3 +1,4 @@
+import { effectiveStatus } from './_shared/agreement-status.mjs';
 import { neon } from '@neondatabase/serverless';
 import { requireAdmin } from './_shared/admin-auth.js';
 
@@ -20,6 +21,12 @@ export default async request => {
       if (new URL(request.url).searchParams.has('choices')) {
         return json({ organizations: await sql`SELECT id, name FROM organizations ORDER BY lower(name), name` });
       }
+      const agreementStatus = sql`CASE
+        WHEN import_status IS NOT NULL OR signed_at IS NOT NULL
+          OR (signature IS NOT NULL AND provider_signature IS NOT NULL) THEN ${effectiveStatus(sql)}
+        WHEN delivery_status = 'sent' THEN 'pending'
+        ELSE coalesce(delivery_status, 'none')
+      END`;
       if (id === null) {
         const organizations = await sql`
           SELECT o.id, o.name, o.website, o.address, o.color,
@@ -27,12 +34,7 @@ export default async request => {
             (SELECT count(*)::int FROM projects WHERE organization_id = o.id) AS projects,
             (SELECT count(*)::int FROM agreement_directory WHERE organization_id = o.id) AS agreements,
             (SELECT jsonb_object_agg(status, count) FROM (
-              SELECT CASE
-                WHEN import_status IS NOT NULL THEN import_status
-                WHEN signed_at IS NOT NULL THEN 'active'
-                WHEN delivery_status = 'sent' THEN 'pending'
-                ELSE coalesce(delivery_status, 'none')
-              END AS status, count(*)::int AS count
+              SELECT ${agreementStatus} AS status, count(*)::int AS count
               FROM agreement_directory WHERE organization_id = o.id
               GROUP BY 1
             ) maintenance_statuses) AS "maintenanceSummary",
@@ -53,7 +55,7 @@ export default async request => {
               coalesce(sum(extract(epoch FROM e.stopped_at - e.started_at) * 1000), 0)::float8 AS milliseconds
             FROM projects p JOIN organizations o ON o.id = p.organization_id LEFT JOIN time_entries e ON e.project_id = p.id
             WHERE p.organization_id = ${id} GROUP BY p.id, o.color ORDER BY lower(p.name)`,
-        sql`SELECT id, title, client_name AS "clientName", coalesce(import_status, delivery_status) AS status, signed_at AS "signedAt"
+        sql`SELECT id, title, client_name AS "clientName", ${agreementStatus} AS status, signed_at AS "signedAt"
             FROM agreement_directory WHERE organization_id = ${id} ORDER BY created_at DESC`,
       ], { readOnly: true, isolationLevel: 'RepeatableRead' });
       if (!organization) return json({ error: 'Organization not found.' }, 404);
